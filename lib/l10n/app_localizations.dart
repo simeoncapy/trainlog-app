@@ -2568,6 +2568,52 @@ abstract class AppLocalizations {
   /// **'No data recorded'**
   String get prerecorderNoData;
 
+  /// No description provided for @prerecorderHintPickArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the arrival Geolog'**
+  String get prerecorderHintPickArrival;
+
+  /// iOS Geolog page: the trip a valid departure / arrival pair makes, above the Create trip button
+  ///
+  /// In en, this message translates to:
+  /// **'{departure} → {arrival} · {duration}'**
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  );
+
+  /// No description provided for @prerecorderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Geologs'**
+  String get prerecorderEmptyTitle;
+
+  /// No description provided for @prerecorderEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Record at a station to save the place and time. Two Geologs make a trip.'**
+  String get prerecorderEmptyMessage;
+
+  /// No description provided for @prerecorderSortNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get prerecorderSortNewestFirst;
+
+  /// No description provided for @prerecorderSortOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get prerecorderSortOldestFirst;
+
+  /// No description provided for @prerecorderDeleteOneConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this Geolog? This cannot be undone.'**
+  String get prerecorderDeleteOneConfirm;
+
   /// No description provided for @prerecorderUnknownStation.
   ///
   /// In en, this message translates to:

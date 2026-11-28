@@ -1521,6 +1521,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prerecorderNoData => 'No data recorded';
 
   @override
+  String get prerecorderHintPickArrival => 'Tap the arrival Geolog';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'No Geologs';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'Tap Record at a station to save the place and time. Two Geologs make a trip.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Newest first';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Oldest first';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Delete this Geolog? This cannot be undone.';
+
+  @override
   String get prerecorderUnknownStation => 'Unknown station';
 
   @override

@@ -811,6 +811,21 @@
   "prerecorderRecordButton": "Record",
   "prerecorderCreateTripButton": "Create a trip",
   "prerecorderNoData": "No data recorded",
+  "prerecorderHintPickArrival": "Tap the arrival Geolog",
+  "prerecorderPairSummary": "{departure} → {arrival} · {duration}",
+  "@prerecorderPairSummary": {
+    "description": "iOS Geolog page: the trip a valid departure / arrival pair makes, above the Create trip button",
+    "placeholders": {
+      "departure": {"type": "String"},
+      "arrival": {"type": "String"},
+      "duration": {"type": "String"}
+    }
+  },
+  "prerecorderEmptyTitle": "No Geologs",
+  "prerecorderEmptyMessage": "Tap Record at a station to save the place and time. Two Geologs make a trip.",
+  "prerecorderSortNewestFirst": "Newest first",
+  "prerecorderSortOldestFirst": "Oldest first",
+  "prerecorderDeleteOneConfirm": "Delete this Geolog? This cannot be undone.",
   "prerecorderUnknownStation": "Unknown station",
   "prerecorderDeleteSelectionConfirm": "Are you sure to delete the selection? This action is irreversible.",
   "prerecorderDeleteAllConfirm": "Are you sure to delete all the recorded geologs? This action is irreversible.",

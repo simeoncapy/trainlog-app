@@ -1486,6 +1486,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prerecorderNoData => 'データは記録されていません';
 
   @override
+  String get prerecorderHintPickArrival => '到着のジオログをタップしてください';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'ジオログはありません';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      '駅で「記録」をタップすると、場所と時刻が保存されます。2つのジオログで旅行になります。';
+
+  @override
+  String get prerecorderSortNewestFirst => '新しい順';
+
+  @override
+  String get prerecorderSortOldestFirst => '古い順';
+
+  @override
+  String get prerecorderDeleteOneConfirm => 'このジオログを削除しますか？この操作は元に戻せません。';
+
+  @override
   String get prerecorderUnknownStation => '不明な駅';
 
   @override
