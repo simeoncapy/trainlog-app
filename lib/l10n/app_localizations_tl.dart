@@ -1138,6 +1138,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get statisticsTripsUnitBase => 'byahe';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'byahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => 'isang libong byahe';
 
   @override
@@ -1165,6 +1175,15 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsFilterYear => 'Taon';
+
+  @override
+  String get statisticsFilterMode => 'Moda';
+
+  @override
+  String get statisticsFilterUnit => 'Yunit';
 
   @override
   String get statisticsViewBar => 'Bar';

@@ -1129,6 +1129,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statisticsTripsUnitBase => '回';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '回',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => '千回';
 
   @override
@@ -1156,6 +1166,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statisticsTitle => '統計';
+
+  @override
+  String get statisticsFilterYear => '年';
+
+  @override
+  String get statisticsFilterMode => '交通手段';
+
+  @override
+  String get statisticsFilterUnit => '単位';
 
   @override
   String get statisticsViewBar => '棒グラフ';

@@ -1920,6 +1920,12 @@ abstract class AppLocalizations {
   /// **'trips'**
   String get statisticsTripsUnitBase;
 
+  /// Trips unit after a number (singular or plural).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{trip} other{trips}}'**
+  String statisticsTripsUnitFor(num count);
+
   /// No description provided for @statisticsTripsUnitKilo.
   ///
   /// In en, this message translates to:
@@ -1973,6 +1979,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statistics'**
   String get statisticsTitle;
+
+  /// No description provided for @statisticsFilterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get statisticsFilterYear;
+
+  /// No description provided for @statisticsFilterMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get statisticsFilterMode;
+
+  /// No description provided for @statisticsFilterUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get statisticsFilterUnit;
 
   /// No description provided for @statisticsViewBar.
   ///
