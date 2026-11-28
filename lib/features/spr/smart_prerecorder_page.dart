@@ -338,14 +338,13 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
     final prerecords = _prerecords;
     final deleteSelection = prerecords.hasSelection;
 
-    final confirmed = await AdaptiveDialog.confirm(
+    final confirmed = await AdaptiveDialog.confirmDelete(
       context: context,
       title: deleteSelection ? loc.deleteSelection : loc.deleteAll,
       message: deleteSelection
           ? loc.prerecorderDeleteSelectionConfirm
           : loc.prerecorderDeleteAllConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      destructive: true,
       // On iOS the page is pushed on the root navigator, which can pop.
       skipWhenRootCanPop: false,
     );
@@ -357,12 +356,11 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
 
   Future<void> _askForDeleteAll(AppLocalizations loc) async {
     final prerecords = _prerecords;
-    final confirmed = await AdaptiveDialog.confirm(
+    final confirmed = await AdaptiveDialog.confirmDelete(
       context: context,
       title: loc.deleteAll,
       message: loc.prerecorderDeleteAllConfirm,
       confirmLabel: loc.deleteButton,
-      destructive: true,
       // On iOS the page is pushed on the root navigator, which can pop.
       skipWhenRootCanPop: false,
     );
@@ -377,12 +375,11 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
   }) async {
     final prerecords = _prerecords;
     if (confirm) {
-      final confirmed = await AdaptiveDialog.confirm(
+      final confirmed = await AdaptiveDialog.confirmDelete(
         context: context,
         title: loc.deleteButton,
         message: loc.prerecorderDeleteOneConfirm,
         confirmLabel: loc.deleteButton,
-        destructive: true,
         skipWhenRootCanPop: false,
       );
       if (!confirmed) return;

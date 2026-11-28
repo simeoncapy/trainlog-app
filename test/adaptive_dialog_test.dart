@@ -108,4 +108,34 @@ void main() {
     await t.pumpAndSettle();
     expect(await result, AdaptiveDialogResult.cancelled);
   });
+
+  testWidgets('iOS: confirmDelete is the Delete / Cancel action sheet', (
+    t,
+  ) async {
+    AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
+    final ctx = await host(t);
+
+    var result = AdaptiveDialog.confirmDelete(
+      context: ctx,
+      title: 'Delete all',
+      message: 'This cannot be undone.',
+      confirmLabel: 'Material only',
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Delete all'), findsOneWidget);
+    expect(find.text('Material only'), findsNothing);
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    expect(await result, isTrue);
+
+    result = AdaptiveDialog.confirmDelete(
+      context: ctx,
+      title: 'Delete all',
+      message: 'This cannot be undone.',
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(await result, isFalse);
+  });
 }

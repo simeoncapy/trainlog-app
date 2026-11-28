@@ -215,12 +215,11 @@ class _GeologNotePageState extends State<GeologNotePage> {
 
   Future<void> _delete() async {
     final loc = AppLocalizations.of(context)!;
-    final confirmed = await AdaptiveDialog.confirm(
+    final confirmed = await AdaptiveDialog.confirmDelete(
       context: context,
       title: loc.geologNoteDeleteButton,
       message: loc.geologNoteDeleteConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      destructive: true,
       // This page sits on the root navigator, which can therefore always
       // pop: without this the confirmation would silently be skipped.
       skipWhenRootCanPop: false,
