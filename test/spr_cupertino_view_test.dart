@@ -209,10 +209,18 @@ void main() {
       expect(provider.selectedIds, [2]);
     });
 
+    testWidgets('the bin in the header deletes all', (t) async {
+      await pump(t);
+      await t.tap(find.bySemanticsLabel('Delete all'));
+      expect(calls, ['delete all']);
+    });
+
     testWidgets('no Geolog: the empty state above Record', (t) async {
       await pump(t, records: []);
       expect(find.text('No Geologs'), findsOneWidget);
       await t.tap(find.text('Record'));
+      // Nothing to delete: the bin is disabled.
+      await t.tap(find.bySemanticsLabel('Delete all'), warnIfMissed: false);
       expect(calls, ['record']);
     });
 

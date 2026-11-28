@@ -120,8 +120,8 @@ class SprCupertinoView extends StatelessWidget {
   }
 }
 
-/// Back on the left; ⓘ (how it works) and ↕ (order, delete all) in one
-/// glass capsule on the right; the page's large title under them.
+/// Back on the left; ⓘ (how it works), the red bin (delete all) and ↕
+/// (order) in one glass capsule on the right; the page's large title under them.
 class _Header extends StatelessWidget {
   const _Header({required this.actions});
 
@@ -136,6 +136,9 @@ class _Header extends StatelessWidget {
     );
     final label = CupertinoColors.label.resolveFrom(context);
     final deleteAll = actions.deleteAll;
+    final hasRecords = context.select<PreRecordProvider, bool>(
+      (p) => p.records.isNotEmpty,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,6 +166,13 @@ class _Header extends StatelessWidget {
                     maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                     child: const _Explanation(),
                   ),
+                  if (deleteAll != null)
+                    GlassGroupItem(
+                      icon: AdaptiveIcons.delete,
+                      color: CupertinoColors.systemRed.resolveFrom(context),
+                      semanticLabel: loc.deleteAll,
+                      onPressed: hasRecords ? deleteAll : null,
+                    ),
                   GlassMenuGroupItem(
                     icon: CupertinoIcons.arrow_up_arrow_down,
                     semanticLabel: loc.rankingSortMenu,
@@ -189,17 +199,6 @@ class _Header extends StatelessWidget {
                           ),
                         ],
                       ),
-                      if (deleteAll != null)
-                        AppMenuSection(
-                          entries: [
-                            AppMenuEntry(
-                              label: loc.deleteAll,
-                              isDestructive: true,
-                              trailing: Icon(AdaptiveIcons.delete),
-                              onTap: deleteAll,
-                            ),
-                          ],
-                        ),
                     ],
                   ),
                 ],

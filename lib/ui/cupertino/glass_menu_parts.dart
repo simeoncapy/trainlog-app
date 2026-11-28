@@ -17,7 +17,6 @@ class AppMenuEntry {
     this.leading,
     this.subtitle,
     this.submenu,
-    this.isDestructive = false,
   });
 
   /// An entry opening a submenu (e.g. "Year" in a filter menu), showing the
@@ -29,8 +28,7 @@ class AppMenuEntry {
     this.leading,
   })  : onTap = _noop,
         checked = false,
-        trailing = null,
-        isDestructive = false;
+        trailing = null;
 
   static void _noop() {}
 
@@ -45,9 +43,6 @@ class AppMenuEntry {
 
   /// The choices opened by this entry, on a card over the menu.
   final List<AppMenuSection>? submenu;
-
-  /// A destructive action (e.g. "Delete All"): title and icon in red.
-  final bool isDestructive;
 }
 
 /// A group of [AppMenuEntry]s, with an optional caption above it (as in the
@@ -61,7 +56,6 @@ class AppMenuSection {
 
 List<Widget> _menuItems(BuildContext context, List<AppMenuSection> sections) {
   final label = CupertinoColors.label.resolveFrom(context);
-  final destructive = CupertinoColors.systemRed.resolveFrom(context);
   final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
   final caption = Theme.of(context).textTheme.bodySmall?.copyWith(
     color: secondary,
@@ -83,12 +77,7 @@ List<Widget> _menuItems(BuildContext context, List<AppMenuSection> sections) {
         lg.GlassMenuItem(
           title: e.label,
           maxLines: 1,
-          titleStyle: TextStyle(
-            fontSize: 17,
-            color: e.isDestructive ? destructive : label,
-          ),
-          isDestructive: e.isDestructive,
-          iconColor: e.isDestructive ? destructive : null,
+          titleStyle: TextStyle(fontSize: 17, color: label),
           subtitle: e.subtitle,
           subtitleStyle: e.subtitle == null
               ? null
