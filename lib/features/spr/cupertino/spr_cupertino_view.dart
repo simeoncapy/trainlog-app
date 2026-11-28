@@ -619,8 +619,9 @@ class _HintPill extends StatelessWidget {
   }
 }
 
-/// "Record" alone, or "Delete (n)" and "Create trip" once Geologs are
-/// selected, in a floating glass capsule.
+/// "Record" alone, or "Delete (n)" (tinted red) and "Create trip" once
+/// Geologs are selected, in a floating glass capsule; Record and Create
+/// trip are glass with an amber icon and label, not solid amber.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.actions});
 
@@ -638,6 +639,8 @@ class _BottomBar extends StatelessWidget {
           ? GlassPrimaryButton(
               label: loc.prerecorderRecordButton,
               icon: CupertinoIcons.location_fill,
+              // Glass, not solid amber (Siméon's choice for this bar).
+              filled: false,
               onPressed: actions.record,
             )
           : Row(
@@ -655,6 +658,7 @@ class _BottomBar extends StatelessWidget {
                   child: GlassPrimaryButton(
                     label: loc.prerecorderCreateTripButton,
                     icon: AdaptiveIcons.add,
+                    filled: false,
                     onPressed: actions.isValidSelection
                         ? actions.createTrip
                         : null,

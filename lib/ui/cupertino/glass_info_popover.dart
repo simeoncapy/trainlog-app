@@ -66,6 +66,8 @@ class _GlassInfoButtonState extends State<GlassInfoButton> {
     );
     return Stack(
       clipBehavior: Clip.none,
+      // Centred in the space it is given (e.g. a toolbar capsule's height).
+      alignment: Alignment.center,
       children: [
         // The content laid out offstage at the popover's width, for its height.
         Offstage(
