@@ -247,6 +247,7 @@ class _GeologNotePageState extends State<GeologNotePage> {
           formatDateTime(context, record.dateTime, hasTime: false),
         ),
         tint: GeologNotePage.appBarColour(context),
+        appleModeIcon: AdaptiveIcons.note,
         actionIcon: !record.hasNote
             ? null
             : AdaptiveIcons.deleteOutline,

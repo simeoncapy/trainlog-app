@@ -16,6 +16,10 @@ class GlassInfoButton extends StatefulWidget {
     required this.child,
     this.width = 240,
     this.iconSize = 18,
+    this.icon = CupertinoIcons.info_circle,
+    this.iconColor,
+    this.padding = const EdgeInsets.only(left: 6),
+    this.maxHeight,
   });
 
   final String semanticLabel;
@@ -24,6 +28,18 @@ class GlassInfoButton extends StatefulWidget {
   final Widget child;
   final double width;
   final double iconSize;
+  final IconData icon;
+
+  /// The icon's colour; the theme's primary colour (amber) by default. A
+  /// toolbar button ([GlassButtonGroup]) takes the label colour.
+  final Color? iconColor;
+
+  /// Around the icon: a little space before it next to a figure, the
+  /// toolbar items' padding in a [GlassButtonGroup].
+  final EdgeInsetsGeometry padding;
+
+  /// Caps the popover's height; longer content scrolls inside it.
+  final double? maxHeight;
 
   static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 14);
 
@@ -65,20 +81,25 @@ class _GlassInfoButtonState extends State<GlassInfoButton> {
         ),
         lg.GlassPopover(
           popoverWidth: widget.width,
-          popoverHeight: _height,
+          popoverHeight: _height == null || widget.maxHeight == null
+              ? _height
+              : _height!.clamp(0, widget.maxHeight!).toDouble(),
           semanticLabel: widget.semanticLabel,
           triggerBuilder: (context, toggle) => CupertinoButton(
-            padding: const EdgeInsets.only(left: 6),
+            padding: widget.padding,
             minimumSize: const Size(28, 28),
             onPressed: toggle,
             child: Icon(
-              CupertinoIcons.info_circle,
+              widget.icon,
               size: widget.iconSize,
-              color: CupertinoTheme.of(context).primaryColor,
+              color:
+                  widget.iconColor ?? CupertinoTheme.of(context).primaryColor,
               semanticLabel: widget.semanticLabel,
             ),
           ),
-          contentBuilder: (context, close) => content,
+          contentBuilder: (context, close) => widget.maxHeight == null
+              ? content
+              : SingleChildScrollView(child: content),
         ),
       ],
     );

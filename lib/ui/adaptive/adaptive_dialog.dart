@@ -255,7 +255,7 @@ class AdaptiveDialog {
     await lg.showGlassActionSheet<void>(
       context: context,
       title: title.isEmpty ? null : title,
-      message: message,
+      message: message.isEmpty ? null : message,
       barrierDismissible: barrierDismissible,
       showCancelButton: cancel != null,
       cancelLabel: cancel?.label ?? '',

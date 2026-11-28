@@ -1570,6 +1570,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer ce géomémo ? Cette action est irréversible.';
 
   @override
+  String get prerecorderDayToday => 'Aujourd’hui';
+
+  @override
+  String get prerecorderDayYesterday => 'Hier';
+
+  @override
+  String get prerecorderNoteAction => 'Note';
+
+  @override
   String get prerecorderUnknownStation => 'Gare inconnue';
 
   @override

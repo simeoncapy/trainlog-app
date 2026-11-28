@@ -1514,6 +1514,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prerecorderDeleteOneConfirm => 'このジオログを削除しますか？この操作は元に戻せません。';
 
   @override
+  String get prerecorderDayToday => '今日';
+
+  @override
+  String get prerecorderDayYesterday => '昨日';
+
+  @override
+  String get prerecorderNoteAction => 'メモ';
+
+  @override
   String get prerecorderUnknownStation => '不明な駅';
 
   @override

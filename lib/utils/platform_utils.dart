@@ -59,6 +59,7 @@ class AdaptiveIcons {
   static IconData get filter =>      isA ? CupertinoIcons.line_horizontal_3_decrease : Icons.filter_alt;
   static IconData get search =>      isA ? CupertinoIcons.search : Icons.search;
   static IconData get edit =>        isA ? CupertinoIcons.square_pencil : Icons.edit;
+  static IconData get note =>        isA ? CupertinoIcons.doc_plaintext : Icons.sticky_note_2;
   static IconData get refresh =>     isA ? CupertinoIcons.refresh : Icons.refresh;
   static IconData get license =>     isA ? CupertinoIcons.doc_text : Icons.article;
   static IconData get chevronForward => isA ? CupertinoIcons.chevron_forward : Icons.chevron_right;

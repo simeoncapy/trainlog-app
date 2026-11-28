@@ -2614,6 +2614,24 @@ abstract class AppLocalizations {
   /// **'Delete this Geolog? This cannot be undone.'**
   String get prerecorderDeleteOneConfirm;
 
+  /// No description provided for @prerecorderDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get prerecorderDayToday;
+
+  /// No description provided for @prerecorderDayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get prerecorderDayYesterday;
+
+  /// No description provided for @prerecorderNoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get prerecorderNoteAction;
+
   /// No description provided for @prerecorderUnknownStation.
   ///
   /// In en, this message translates to:

@@ -9,14 +9,25 @@ import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/services/geolog_note_merger.dart';
+import 'package:trainlog_app/features/spr/cupertino/spr_dialogs_cupertino.dart';
+import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/trip_visibility_selector.dart';
 import 'package:trainlog_app/widgets/vehicle_energy_selector.dart';
 
 /// Lets the user disambiguate within the rail family (train/metro/rail).
-/// Returns null when dismissed.
-Future<VehicleType?> showRailDisambiguationDialog(BuildContext context) async {
+/// Returns null when dismissed. On iOS, an action sheet.
+Future<VehicleType?> showRailDisambiguationDialog(BuildContext context) =>
+    byDesign(
+      context,
+      material: () => _showRailDisambiguationMaterial(context),
+      cupertino: () => showRailDisambiguationCupertino(context),
+    );
+
+Future<VehicleType?> _showRailDisambiguationMaterial(
+  BuildContext context,
+) async {
   final loc = AppLocalizations.of(context)!;
 
   return AdaptiveDialog.showCustom<VehicleType>(
@@ -59,8 +70,17 @@ Future<VehicleType?> showRailDisambiguationDialog(BuildContext context) async {
 }
 
 /// Full vehicle type picker, used when both selected records have an
-/// unknown type. Returns null when dismissed.
-Future<VehicleType?> showVehicleTypePickerDialog(BuildContext context) async {
+/// unknown type. Returns null when dismissed. On iOS, a picker sheet.
+Future<VehicleType?> showVehicleTypePickerDialog(BuildContext context) =>
+    byDesign(
+      context,
+      material: () => _showVehicleTypePickerMaterial(context),
+      cupertino: () => showVehicleTypePickerCupertino(context),
+    );
+
+Future<VehicleType?> _showVehicleTypePickerMaterial(
+  BuildContext context,
+) async {
   final loc = AppLocalizations.of(context)!;
   VehicleType? selected;
 
@@ -135,8 +155,18 @@ Future<VehicleType?> showVehicleTypePickerDialog(BuildContext context) async {
 }
 
 /// Lets the user pick among several nearby station candidates, or declare
-/// the station unknown. Returns null when dismissed (tap outside).
+/// the station unknown. Returns null when dismissed (tap outside). On iOS,
+/// a picker sheet.
 Future<StationChoice?> showStationSelectionDialog(
+  BuildContext context,
+  List<StationCandidate> stations,
+) => byDesign(
+  context,
+  material: () => _showStationSelectionMaterial(context, stations),
+  cupertino: () => showStationSelectionCupertino(context, stations),
+);
+
+Future<StationChoice?> _showStationSelectionMaterial(
   BuildContext context,
   List<StationCandidate> stations,
 ) async {
@@ -263,8 +293,67 @@ Future<StationChoice?> showStationSelectionDialog(
 }
 
 /// Asks which Geolog of the pair a conflicting note field is taken from
-/// (see [GeologNoteMerger.conflicts]). Returns null when dismissed.
+/// (see [GeologNoteMerger.conflicts]). Returns null when dismissed. On iOS,
+/// an action sheet.
 Future<GeologNoteSide?> showNoteConflictDialog(
+  BuildContext context, {
+  required GeologNoteConflict conflict,
+  required GeologNote departure,
+  required GeologNote arrival,
+}) {
+  final loc = AppLocalizations.of(context)!;
+  return byDesign(
+    context,
+    material: () => _showNoteConflictMaterial(
+      context,
+      conflict: conflict,
+      departure: departure,
+      arrival: arrival,
+    ),
+    cupertino: () => showNoteConflictCupertino(
+      context,
+      title: noteConflictTitle(conflict, loc),
+      departureValue: noteConflictValue(context, conflict, departure),
+      arrivalValue: noteConflictValue(context, conflict, arrival),
+    ),
+  );
+}
+
+/// The title of the question on [conflict].
+String noteConflictTitle(GeologNoteConflict conflict, AppLocalizations loc) =>
+    switch (conflict) {
+      GeologNoteConflict.price => loc.geologNoteConflictPriceTitle,
+      GeologNoteConflict.energy => loc.geologNoteConflictEnergyTitle,
+      GeologNoteConflict.visibility => loc.geologNoteConflictVisibilityTitle,
+    };
+
+/// What [note] says for the conflicting field.
+String noteConflictValue(
+  BuildContext context,
+  GeologNoteConflict conflict,
+  GeologNote note,
+) {
+  final loc = AppLocalizations.of(context)!;
+  switch (conflict) {
+    case GeologNoteConflict.price:
+      final price = formatNumber(context, note.price ?? 0);
+      return note.currency == null ? price : '$price ${note.currency}';
+    case GeologNoteConflict.energy:
+      switch (note.energy) {
+        case EnergyType.electric:
+          return loc.energyElectric;
+        case EnergyType.thermic:
+          return loc.energyThermic;
+        case EnergyType.auto:
+        case null:
+          return loc.auto;
+      }
+    case GeologNoteConflict.visibility:
+      return (note.visibility ?? TripVisibility.private).label(loc);
+  }
+}
+
+Future<GeologNoteSide?> _showNoteConflictMaterial(
   BuildContext context, {
   required GeologNoteConflict conflict,
   required GeologNote departure,

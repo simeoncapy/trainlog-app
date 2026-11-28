@@ -89,18 +89,22 @@ class GlassSheetHeader extends StatelessWidget {
 }
 
 /// The sheet's main action: a full-width amber capsule with a leading icon
-/// and the liquid press response.
+/// and the liquid press response. With a [tint], a secondary action beside
+/// it instead: the capsule tinted with that colour, its text in it (e.g.
+/// Delete, tinted red).
 class GlassPrimaryButton extends StatelessWidget {
   const GlassPrimaryButton({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.tint,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
+  final Color? tint;
 
   static const double height = 50;
 
@@ -108,7 +112,8 @@ class GlassPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // A solid amber capsule: the tinted glass of the package rendered too
     // yellow in light mode and red-orange in dark, with poor contrast.
-    const fg = AppColors.navy;
+    final tint = this.tint;
+    final fg = tint ?? AppColors.navy;
     final enabled = onPressed != null;
     return Semantics(
       button: true,
@@ -122,15 +127,19 @@ class GlassPrimaryButton extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: ShapeDecoration(
-              color: AppColors.amber,
+              color: tint == null
+                  ? AppColors.amber
+                  : tint.withValues(alpha: 0.16),
               shape: const StadiumBorder(),
-              shadows: [
-                BoxShadow(
-                  color: AppColors.amber.withValues(alpha: 0.35),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              shadows: tint != null
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.amber.withValues(alpha: 0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -142,7 +151,7 @@ class GlassPrimaryButton extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: fg,

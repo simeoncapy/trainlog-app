@@ -1535,6 +1535,15 @@ class AppLocalizationsTl extends AppLocalizations {
       'Burahin ang Geolog na ito? Hindi na ito maibabalik.';
 
   @override
+  String get prerecorderDayToday => 'Ngayon';
+
+  @override
+  String get prerecorderDayYesterday => 'Kahapon';
+
+  @override
+  String get prerecorderNoteAction => 'Tala';
+
+  @override
   String get prerecorderUnknownStation => 'Hindi kilalang station';
 
   @override
