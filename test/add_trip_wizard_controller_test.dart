@@ -166,6 +166,43 @@ void main() {
     });
   });
 
+  group('skip or continue', () {
+    test('an optional step reads Skip until the user changes it', () {
+      final c = make();
+      expect(c.showsSkip, isFalse); // vehicle type cannot be skipped
+      c.skip(); // route
+      c.skip(); // operator
+      expect(c.step, AddTripStep.operator);
+      expect(c.showsSkip, isTrue);
+      model.setOperators(['SNCF']);
+      expect(c.showsSkip, isFalse);
+      model.setOperators([]);
+      expect(c.showsSkip, isTrue);
+
+      c.skip(); // when
+      expect(c.showsSkip, isFalse);
+      c.skip(); // details
+      expect(c.showsSkip, isTrue);
+      model.line = 'TGV';
+      c.stepEdited();
+      expect(c.showsSkip, isFalse);
+      model.line = '';
+      c.stepEdited();
+      expect(c.showsSkip, isTrue);
+    });
+
+    test('a step already filled reads Continue', () {
+      final c = make();
+      for (var i = 0; i < 4; i++) {
+        c.skip();
+      }
+      model.line = 'TGV';
+      c.skip(); // ticket
+      c.back(); // details, filled
+      expect(c.showsSkip, isFalse);
+    });
+  });
+
   group('vehicle type', () {
     test('a picked vehicle moves on; no Continue on that step', () {
       final c = make();

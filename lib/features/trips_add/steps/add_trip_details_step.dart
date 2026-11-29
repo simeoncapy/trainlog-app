@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
@@ -21,6 +22,9 @@ class AddTripDetailsStep extends StatefulWidget {
 }
 
 class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
+  /// Lets the wizard turn "Skip" into "Continue".
+  void _edited() => context.read<AddTripWizardController?>()?.stepEdited();
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
@@ -57,6 +61,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
                 initialValue: model.line,
                 onChanged: (value) {
                   setState(() => model.line = value);
+                  _edited();
                 },
               ),
               TripFormFieldTile(
@@ -65,6 +70,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
                 initialValue: model.material,
                 onChanged: (value) {
                   setState(() => model.material = value);
+                  _edited();
                 },
               ),
               TripFormFieldTile(
@@ -73,6 +79,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
                 initialValue: model.registration,
                 onChanged: (value) {
                   setState(() => model.registration = value);
+                  _edited();
                 },
               ),
               TripFormFieldTile(
@@ -81,6 +88,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
                 initialValue: model.seat,
                 onChanged: (value) {
                   setState(() => model.seat = value);
+                  _edited();
                 },
               ),
             ],
@@ -93,6 +101,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
             initialValue: model.notes,
             onChanged: (value) {
               setState(() => model.notes = value);
+                  _edited();
             },
           ),
         ],

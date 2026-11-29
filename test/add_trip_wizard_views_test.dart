@@ -8,6 +8,7 @@ import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_wizard_cupertino_view.dart';
@@ -65,6 +66,7 @@ Future<void> _pump(
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         ChangeNotifierProvider<TrainlogProvider>.value(value: trainlog),
         ChangeNotifierProvider<TripFormModel>.value(value: _model),
+        ChangeNotifierProvider(create: (_) => TripsProvider()),
         ChangeNotifierProvider<AddTripWizardController>.value(
           value: _controller,
         ),
@@ -111,6 +113,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(_model.vehicleType, VehicleType.bus);
       expect(_controller.step, AddTripStep.route);
+      expect(find.byKey(const ValueKey('add-trip-continue')), findsOneWidget);
+    });
+
+    testWidgets('an optional step: Skip, then Continue once changed', (
+      tester,
+    ) async {
+      await _pump(tester, const AddTripWizardCupertinoView());
+      _controller
+        ..skip()
+        ..skip(); // operator
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-trip-skip')), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-trip-continue')), findsNothing);
+      _model.setOperators(['SNCF']);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-trip-skip')), findsNothing);
       expect(find.byKey(const ValueKey('add-trip-continue')), findsOneWidget);
     });
 

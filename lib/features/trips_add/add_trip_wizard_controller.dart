@@ -86,6 +86,8 @@ class AddTripWizardController extends ChangeNotifier {
        _deletePreRecords = deletePreRecords {
     // Continuing from Geologs: the vehicle type is already known.
     _currentStep = isFromSmartPreRecorder ? 1 : 0;
+    _enterStep();
+    model.addListener(_onModelChanged);
   }
 
   final TripFormModel model;
@@ -116,6 +118,49 @@ class AddTripWizardController extends ChangeNotifier {
   bool get isFirstStep => _currentStep == 0;
   bool get isLastStep => _currentStep == totalSteps - 1;
   bool get canSkip => step.canSkip;
+
+  /// What the current step held when it was shown, to tell whether the
+  /// user changed it.
+  String? _stepSnapshot;
+  bool _stepUnchanged = true;
+
+  /// The fields an optional step edits, as one comparable value.
+  String? _stepSignature() => switch (step) {
+    AddTripStep.operator => model.selectedOperators.join('\u0000'),
+    AddTripStep.details => [
+      model.line,
+      model.material,
+      model.registration,
+      model.seat,
+      model.notes,
+    ].map((v) => v ?? '').join('\u0000'),
+    _ => null,
+  };
+
+  void _enterStep() {
+    _stepSnapshot = _stepSignature();
+    _stepUnchanged = true;
+  }
+
+  void _onModelChanged() => stepEdited();
+
+  /// A field of the current step changed (text fields do not notify the
+  /// model's listeners, so their views call this).
+  void stepEdited() {
+    if (!canSkip) return;
+    final unchanged = _stepSignature() == _stepSnapshot;
+    if (unchanged == _stepUnchanged) return;
+    _stepUnchanged = unchanged;
+    _notify();
+  }
+
+  /// On an optional step shown empty and left as it was, the bar's button
+  /// reads "Skip" (and skips); once the user changes something, or when the
+  /// step was already filled (going back, a duplicated trip), "Continue".
+  bool get showsSkip =>
+      canSkip &&
+      _stepUnchanged &&
+      (_stepSnapshot ?? '').replaceAll('\u0000', '').trim().isEmpty;
 
   /// Picking a vehicle moves on to the next step, so the first step has no
   /// Continue button. Set to false to bring the button back (both designs).
@@ -160,6 +205,7 @@ class AddTripWizardController extends ChangeNotifier {
     if (!step.validate(model)) return AddTripNextResult.invalid;
     if (isLastStep) return AddTripNextResult.isLastStep;
     _currentStep++;
+    _enterStep();
     _notify();
     return AddTripNextResult.moved;
   }
@@ -168,6 +214,7 @@ class AddTripWizardController extends ChangeNotifier {
   void skip() {
     if (isLastStep) return;
     _currentStep++;
+    _enterStep();
     _notify();
   }
 
@@ -176,6 +223,7 @@ class AddTripWizardController extends ChangeNotifier {
   bool back() {
     if (isFirstStep) return false;
     _currentStep--;
+    _enterStep();
     // The router of the last step starts again when it is shown again.
     _hasRoutingError = false;
     _isRouterLoading = false;
@@ -332,6 +380,7 @@ class AddTripWizardController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    model.removeListener(_onModelChanged);
     super.dispose();
   }
 }

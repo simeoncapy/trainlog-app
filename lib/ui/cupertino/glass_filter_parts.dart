@@ -653,7 +653,8 @@ class _GlassFormMenuRowState<T> extends State<GlassFormMenuRow<T>> {
 }
 
 /// iOS compact date button (as in Calendar): grey rounded rectangle holding
-/// the date, tinted when set. [onClear] adds a small clear button after it.
+/// the date, tinted when set ([tinted]; the label colour otherwise, as the
+/// system picker). [onClear] adds a small clear button after it.
 class GlassDateButton extends StatelessWidget {
   const GlassDateButton({
     super.key,
@@ -661,12 +662,14 @@ class GlassDateButton extends StatelessWidget {
     required this.isSet,
     required this.onTap,
     this.onClear,
+    this.tinted = true,
   });
 
   final String text;
   final bool isSet;
   final VoidCallback onTap;
   final VoidCallback? onClear;
+  final bool tinted;
 
   @override
   Widget build(BuildContext context) {
@@ -689,9 +692,11 @@ class GlassDateButton extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: 17,
-                color: isSet
+                color: !isSet
+                    ? CupertinoColors.secondaryLabel.resolveFrom(context)
+                    : tinted
                     ? tint
-                    : CupertinoColors.secondaryLabel.resolveFrom(context),
+                    : CupertinoColors.label.resolveFrom(context),
               ),
             ),
           ),

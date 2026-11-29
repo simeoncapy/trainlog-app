@@ -89,6 +89,9 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
   @override
   void initState() {
     super.initState();
+    // What the search offers before anything is typed (e.g. every
+    // currency); nothing for the searches that need a query.
+    _onChanged('');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });

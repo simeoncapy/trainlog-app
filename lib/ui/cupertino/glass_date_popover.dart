@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
-import 'package:trainlog_app/ui/tokens/app_colors.dart';
 
 /// iOS: the graphical calendar of the compact date picker, in a popover
 /// card. Tapping a day picks it and closes; tapping outside cancels.
@@ -77,96 +76,61 @@ Future<DateTime?> showGlassDatePopover(
 String _capitalize(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-/// iOS: a wheel picker in a bottom card, as the Calendar app's: a glass ✕,
-/// the [title] and an amber ✓ above the wheels. Resolves to the value the
-/// wheels show when ✓ is tapped, null on ✕ or a tap outside.
+/// iOS: the wheels of the compact time picker, in a popover card like the
+/// date one: the value follows the wheels and is kept when the popover is
+/// closed by a tap outside, as on iOS (no Cancel / Done). Resolves to the
+/// value shown, or null when the wheels were not moved.
 Future<T?> _showWheelSheet<T>(
   BuildContext context, {
   required String title,
   required T initial,
   required Widget Function(ValueChanged<T> onChanged) wheels,
-}) {
-  var value = initial;
-  final material = MaterialLocalizations.of(context);
-  return showCupertinoModalPopup<T>(
+}) async {
+  T? picked;
+  await showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
-    builder: (ctx) {
-      final label = CupertinoColors.label.resolveFrom(ctx);
-      return SafeArea(
-        top: false,
+    barrierDismissible: true,
+    barrierLabel: title,
+    barrierColor: const Color(0x14000000),
+    transitionDuration: const Duration(milliseconds: 220),
+    transitionBuilder: (ctx, anim, _, child) => FadeTransition(
+      opacity: anim,
+      child: ScaleTransition(
+        scale: Tween(
+          begin: 0.92,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ),
+    pageBuilder: (ctx, _, __) => Center(
+      child: Semantics(
+        label: title,
         child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          width: 320,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: ShapeDecoration(
-            color: CupertinoColors.systemBackground.resolveFrom(ctx),
+            color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+              ctx,
+            ),
             shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(32)),
+              borderRadius: BorderRadius.all(Radius.circular(26)),
             ),
             shadows: [
               BoxShadow(
-                color: CupertinoColors.black.withValues(alpha: 0.2),
+                color: CupertinoColors.black.withValues(alpha: 0.18),
                 blurRadius: 30,
-                offset: Offset(0, 10),
+                offset: const Offset(0, 10),
               ),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  lg.GlassIconButton(
-                    icon: Icon(CupertinoIcons.xmark, size: 17, color: label),
-                    size: 40,
-                    useOwnLayer: true,
-                    quality: lg.GlassQuality.premium,
-                    semanticLabel: material.cancelButtonLabel,
-                    onPressed: () => Navigator.of(ctx).pop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                        color: label,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: material.okButtonLabel,
-                    child: GestureDetector(
-                      key: const ValueKey('wheel-sheet-done'),
-                      onTap: () => Navigator.of(ctx).pop(value),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: CupertinoTheme.of(ctx).primaryColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          CupertinoIcons.checkmark,
-                          size: 18,
-                          color: AppColors.navy,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SizedBox(height: 216, child: wheels((v) => value = v)),
-            ],
-          ),
+          child: SizedBox(height: 216, child: wheels((v) => picked = v)),
         ),
-      );
-    },
+      ),
+    ),
   );
+  return picked;
 }
 
 /// iOS: picks a time of day on wheels (24-hour clock when the device uses

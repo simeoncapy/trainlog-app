@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Theme;
+import 'package:currency_picker/currency_picker.dart';
+import 'package:flutter/material.dart' show MaterialLocalizations, Theme;
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/energy_type.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
@@ -9,9 +10,9 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/settings/settings_controller.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
-import 'package:trainlog_app/ui/adaptive/bottom_sheet_picker.dart';
 import 'package:trainlog_app/ui/cupertino/glass_date_popover.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -53,21 +54,34 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
     super.dispose();
   }
 
+  /// The currencies Trainlog accepts (all of them until the list is
+  /// loaded), searched by code or name, each with its flag, as the Android
+  /// picker; in the glass search above the keyboard.
   Future<void> _pickCurrency(TripFormModel model) async {
-    final loc = AppLocalizations.of(context)!;
-    final codes = context.read<TrainlogProvider>().availableCurrencies;
-    final current = model.currencyCode ?? '';
-    final options = {...codes, if (current.isNotEmpty) current}.toList()
-      ..sort();
-    await showBottomSheetPicker<String>(
-      context: context,
-      title: loc.addTripCurrency,
-      options: [
-        for (final c in options) BottomSheetPickerOption(value: c, label: c),
-      ],
-      selected: current,
-      onChanged: (c) => setState(() => model.currencyCode = c),
+    final accepted = context.read<TrainlogProvider>().availableCurrencies;
+    final all = CurrencyService().getAll();
+    final offered = accepted.isEmpty
+        ? all
+        : all.where((c) => accepted.contains(c.code)).toList();
+    final picked = await showGlassSearchPage<Currency>(
+      context,
+      placeholder: MaterialLocalizations.of(context).searchFieldLabel,
+      search: (query) {
+        final q = query.trim().toLowerCase();
+        if (q.isEmpty) return offered;
+        return offered
+            .where(
+              (c) =>
+                  c.code.toLowerCase().contains(q) ||
+                  c.name.toLowerCase().contains(q),
+            )
+            .toList();
+      },
+      title: (c) => c.name,
+      subtitle: (c) => '${c.code} · ${c.symbol}',
+      leading: (c) => CurrencyFlag(currency: c),
     );
+    if (picked != null) setState(() => model.currencyCode = picked.code);
   }
 
   Future<void> _pickPurchaseDate(TripFormModel model) async {
@@ -122,8 +136,10 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
                   ),
                   const SizedBox(width: 8),
                   GlassDateButton(
-                    text: model.currencyCode ?? '—',
+                    key: const ValueKey('ticket-currency'),
+                    text: _currencyLabel(model.currencyCode),
                     isSet: true,
+                    tinted: false,
                     onTap: () => _pickCurrency(model),
                   ),
                 ],
@@ -136,6 +152,7 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
                     ? loc.addTripDurationNotSet
                     : formatDateTime(context, purchase, hasTime: false),
                 isSet: purchase != null,
+                tinted: false,
                 onTap: () => _pickPurchaseDate(model),
                 onClear: purchase == null
                     ? null
@@ -185,6 +202,41 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
           onChanged: model.setVisibility,
         ),
       ],
+    );
+  }
+}
+
+/// "🇪🇺 EUR": the currency's flag (an emoji when it has one) and its code.
+String _currencyLabel(String? code) {
+  if (code == null || code.isEmpty) return '—';
+  final currency = CurrencyService().findByCode(code);
+  final flag = currency?.flag;
+  if (currency == null || flag == null || currency.isFlagImage) return code;
+  return '${CurrencyUtils.currencyToEmoji(currency)} $code';
+}
+
+/// A currency's flag, as the currency picker draws it: an emoji, or the
+/// package's image for the currencies of several countries.
+class CurrencyFlag extends StatelessWidget {
+  const CurrencyFlag({super.key, required this.currency});
+
+  final Currency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final flag = currency.flag;
+    if (flag == null || currency.isFlagImage) {
+      return Image.asset(
+        'lib/src/res/${flag ?? 'no_flag.png'}',
+        package: 'currency_picker',
+        width: 27,
+      );
+    }
+    return Text(
+      CurrencyUtils.currencyToEmoji(currency),
+      style: TextStyle(
+        fontSize: Theme.of(context).textTheme.headlineSmall?.fontSize,
+      ),
     );
   }
 }

@@ -232,6 +232,7 @@ class _EndTimes extends StatelessWidget {
                         ? loc.addTripDurationNotSet
                         : formatDateTime(context, date, hasTime: false),
                     isSet: date != null,
+                    tinted: false,
                     onTap: () => _pickDate(context, c),
                   ),
                   const SizedBox(width: 6),
@@ -245,6 +246,7 @@ class _EndTimes extends StatelessWidget {
                             timeOnly: true,
                           ),
                     isSet: time != null,
+                    tinted: false,
                     onTap: () => _pickTime(context, c),
                   ),
                 ],
@@ -280,6 +282,7 @@ class _EndTimes extends StatelessWidget {
                                 : ' ${loc.daySingleCharacter}'
                                       '${shift > 0 ? '+' : ''}$shift'),
                   isSet: actual != null,
+                  tinted: false,
                   onTap: () => _pickActual(context, c),
                 ),
               ),
@@ -411,6 +414,7 @@ class _DurationRow extends StatelessWidget {
             ? loc.addTripDurationNotSet
             : formatDurationFixed(duration),
         isSet: duration != null,
+        tinted: false,
         onTap: pick,
         onClear: duration == null
             ? null
@@ -455,6 +459,7 @@ class _DateOnlySection extends StatelessWidget {
                     ? loc.addTripDurationNotSet
                     : formatDateTime(context, day, hasTime: false),
                 isSet: day != null,
+                tinted: false,
                 onTap: pick,
               ),
             ),

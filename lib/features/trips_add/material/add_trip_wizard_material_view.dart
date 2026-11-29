@@ -205,41 +205,20 @@ class _AddTripWizardMaterialViewState extends State<AddTripWizardMaterialView> {
       );
     }
 
-    final theme = Theme.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Optional-step hint: skipping is redundant with Continue (which
-        // already progresses without input) but makes it explicit.
-        if (_controller.canSkip) ...[
-          TextButton(
-            onPressed: () {
-              _closeKeyboard();
-              _controller.skip();
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.onSurfaceVariant,
-              minimumSize: Size.zero,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              loc.addTripSkipButton,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        PrimaryActionButton(
-          label: loc.continueButton,
-          onPressed: _nextStep,
-        ),
-      ],
+    // An optional step left as it was shown: the button skips it; once
+    // the user changed something, it continues.
+    if (_controller.showsSkip) {
+      return PrimaryActionButton(
+        label: loc.addTripSkipShort,
+        onPressed: () {
+          _closeKeyboard();
+          _controller.skip();
+        },
+      );
+    }
+    return PrimaryActionButton(
+      label: loc.continueButton,
+      onPressed: _nextStep,
     );
   }
 

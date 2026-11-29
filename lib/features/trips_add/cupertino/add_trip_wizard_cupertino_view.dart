@@ -16,10 +16,14 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_action_tile.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 
 const double _barPadding = 6;
+
+/// Height of [AppActionTile].
+const double _actionTileHeight = 64;
 
 /// The "Add Trip" wizard, iOS (Liquid Glass): a glass back button, the
 /// amber progress segments and a glass ✕ at the top; one page per
@@ -169,12 +173,12 @@ class _AddTripWizardCupertinoViewState
             ? media.viewInsets.bottom
             : media.padding.bottom) +
         8;
-    final barButtons = c.isLastStep ? 2 : (c.showsContinue ? 1 : 0);
-    final barHeight = barButtons == 0
+    final showsBar = c.isLastStep || c.showsContinue;
+    final barHeight = !showsBar
         ? 0.0
-        : barButtons * GlassPrimaryButton.height +
-              (barButtons - 1) * 8 +
-              2 * _barPadding;
+        : c.isLastStep
+        ? _actionTileHeight
+        : GlassPrimaryButton.height + 2 * _barPadding;
 
     return CupertinoPageScaffold(
       resizeToAvoidBottomInset: false,
@@ -208,7 +212,7 @@ class _AddTripWizardCupertinoViewState
             ],
           ),
           // The page fades out under the bar.
-          if (barButtons > 0)
+          if (showsBar)
             Positioned(
               left: 0,
               right: 0,
@@ -229,14 +233,14 @@ class _AddTripWizardCupertinoViewState
                 ),
               ),
             ),
-          if (barButtons > 0)
+          if (showsBar)
             Positioned(
               left: 16,
               right: 16,
               bottom: barBottom,
               child: _BottomBar(
                 isLastStep: c.isLastStep,
-                canSkip: c.canSkip,
+                showsSkip: c.showsSkip,
                 saveEnabled: c.saveActionsEnabled && !c.isSubmitting,
                 onNext: _next,
                 onSkip: () {
@@ -326,10 +330,15 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// The floating bar. On the last step, two action tiles as in the trip
+/// details sheet: "Save and continue" tinted amber and "Save" filled amber.
+/// Otherwise one glass button with an amber label (not solid amber, as on
+/// the Geolog page): "Skip" on an optional step left as it was, "Continue"
+/// once the user changed it, or on a step that cannot be skipped.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.isLastStep,
-    required this.canSkip,
+    required this.showsSkip,
     required this.saveEnabled,
     required this.onNext,
     required this.onSkip,
@@ -338,7 +347,7 @@ class _BottomBar extends StatelessWidget {
   });
 
   final bool isLastStep;
-  final bool canSkip;
+  final bool showsSkip;
   final bool saveEnabled;
   final VoidCallback onNext;
   final VoidCallback onSkip;
@@ -348,56 +357,51 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final Widget content;
     if (isLastStep) {
-      content = Column(
-        mainAxisSize: MainAxisSize.min,
+      final accent = CupertinoTheme.of(context).primaryColor;
+      return Row(
         children: [
-          GlassPrimaryButton(
-            key: const ValueKey('add-trip-save-continue'),
-            label: loc.continueTripButton,
-            icon: CupertinoIcons.arrow_turn_down_right,
-            filled: false,
-            onPressed: saveEnabled ? onSaveAndContinue : null,
+          Expanded(
+            child: AppActionTile(
+              key: const ValueKey('add-trip-save-continue'),
+              icon: CupertinoIcons.arrow_turn_down_right,
+              label: loc.continueTripButton,
+              background: accent.withValues(alpha: 0.16),
+              foreground: accent,
+              onTap: saveEnabled ? onSaveAndContinue : null,
+            ),
           ),
-          const SizedBox(height: 8),
-          GlassPrimaryButton(
-            key: const ValueKey('add-trip-save'),
-            label: loc.validateButton,
-            icon: CupertinoIcons.checkmark,
-            onPressed: saveEnabled ? onSave : null,
+          const SizedBox(width: 8),
+          Expanded(
+            child: AppActionTile(
+              key: const ValueKey('add-trip-save'),
+              icon: CupertinoIcons.checkmark,
+              label: loc.validateButton,
+              background: accent,
+              foreground: AppColors.navy,
+              onTap: saveEnabled ? onSave : null,
+            ),
           ),
         ],
       );
-    } else {
-      final next = GlassPrimaryButton(
-        key: const ValueKey('add-trip-continue'),
-        label: loc.continueButton,
-        icon: CupertinoIcons.arrow_right,
-        onPressed: onNext,
-      );
-      content = canSkip
-          ? Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: GlassPrimaryButton(
-                    key: const ValueKey('add-trip-skip'),
-                    label: loc.addTripSkipShort,
-                    icon: CupertinoIcons.forward_end,
-                    filled: false,
-                    onPressed: onSkip,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(flex: 3, child: next),
-              ],
-            )
-          : next;
     }
     return LiquidGlass(
       padding: const EdgeInsets.all(_barPadding),
-      child: content,
+      child: showsSkip
+          ? GlassPrimaryButton(
+              key: const ValueKey('add-trip-skip'),
+              label: loc.addTripSkipShort,
+              icon: CupertinoIcons.forward_end,
+              filled: false,
+              onPressed: onSkip,
+            )
+          : GlassPrimaryButton(
+              key: const ValueKey('add-trip-continue'),
+              label: loc.continueButton,
+              icon: CupertinoIcons.arrow_right,
+              filled: false,
+              onPressed: onNext,
+            ),
     );
   }
 }
