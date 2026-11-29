@@ -9,9 +9,10 @@ import 'package:trainlog_app/features/trips_add/add_trip_wizard_page.dart';
 /// the root navigator: on iOS the tab's own navigator sits under the floating
 /// tab bar, which would cover the wizard's footer button.
 Future<bool> openAddTripWizard(BuildContext context) async {
-  final didSave = await Navigator.of(context, rootNavigator: true).push<bool>(
-    _wizardRoute(TripFormModel()),
-  );
+  final didSave = await Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push<bool>(_wizardRoute(TripFormModel()));
   return didSave == true;
 }
 

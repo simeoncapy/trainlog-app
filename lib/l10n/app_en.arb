@@ -625,6 +625,8 @@
     }
   },
   "addTripSkipButton": "Skip — I don't know",
+  "addTripSkipShort": "Skip",
+  "addTripCurrency": "Currency",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"
   },

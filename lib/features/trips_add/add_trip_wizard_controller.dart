@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 import 'package:trainlog_app/core/data/models/polyline_entry.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 
@@ -214,6 +215,71 @@ class AddTripWizardController extends ChangeNotifier {
   Future<void> _deleteGeologs() async {
     if (!isFromSmartPreRecorder) return;
     await _deletePreRecords?.call(preRecorderIdsToDelete!);
+  }
+
+  /// Groups of vehicle types sharing the same station kind: switching within
+  /// a group keeps the stations already chosen.
+  static const similarVehicleTypes = [
+    {
+      VehicleType.train,
+      VehicleType.metro,
+      VehicleType.funicular,
+      VehicleType.rail,
+    },
+  ];
+
+  /// Picks the vehicle type; the stations are cleared when the new type
+  /// uses another kind of station (a bus stop is not a train station).
+  void selectVehicleType(VehicleType type) {
+    if (type == model.vehicleType) return;
+
+    final keepStations = similarVehicleTypes.any(
+      (group) => group.contains(type) && group.contains(model.vehicleType),
+    );
+
+    model.setVehicleType(type);
+    if (keepStations) return;
+
+    model.setDeparture(
+      name: null,
+      lat: null,
+      long: null,
+      address: null,
+      geoMode: false,
+    );
+    model.setArrival(
+      name: null,
+      lat: null,
+      long: null,
+      address: null,
+      geoMode: false,
+    );
+  }
+
+  /// Account setting value of each default trip visibility.
+  static const _visibilityByAccountSetting = {
+    0: TripVisibility.private,
+    1: TripVisibility.friends,
+    2: TripVisibility.public,
+  };
+
+  /// Defaults of the ticket step: the currency from the app settings, and
+  /// the visibility from the account settings unless the trip has one.
+  /// Defaulting is not the user editing the form.
+  Future<void> prepareTicketDefaults({
+    required String defaultCurrency,
+    required Future<Map<String, String>> Function() fetchAccountSettings,
+    required String visibilitySettingKey,
+  }) async {
+    model.initCurrencyCode(model.currencyCode ?? defaultCurrency);
+    if (model.tripVisibility != null) return;
+    final settings = await fetchAccountSettings();
+    if (model.tripVisibility != null) return;
+    final value = int.tryParse(settings[visibilitySettingKey] ?? '');
+    model.setVisibility(
+      _visibilityByAccountSetting[value] ?? TripVisibility.private,
+      init: true,
+    );
   }
 
   /// The form of the next leg of the journey: the arrival becomes the

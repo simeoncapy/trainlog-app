@@ -469,6 +469,8 @@
     }
   },
   "addTripSkipButton": "Laktawan — hindi ko alam",
+  "addTripSkipShort": "Laktawan",
+  "addTripCurrency": "Pera",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"
   },

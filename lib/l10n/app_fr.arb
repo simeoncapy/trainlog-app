@@ -361,6 +361,8 @@
   "addTripAddCustomOperator": "Ajouter comme transporteur personnalisé",
   "addTripOperatorTripCount": "{count, plural, =1 {1 trajet} other {{count} trajets}}",
   "addTripSkipButton": "Passer — je ne sais pas",
+  "addTripSkipShort": "Passer",
+  "addTripCurrency": "Devise",
   "addTripExitConfirmationDialogueTitle": "Arrêter la création ?",
   "addTripExitConfirmationDialogueContent": "Les données du trajet ont été modifiées et seront perdues. Voulez-vous vraiment quitter la création du trajet ?",
   "addTripTransportationMode": "Moyen de transport",

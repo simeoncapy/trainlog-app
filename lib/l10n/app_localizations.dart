@@ -2112,6 +2112,18 @@ abstract class AppLocalizations {
   /// **'Skip — I don\'t know'**
   String get addTripSkipButton;
 
+  /// No description provided for @addTripSkipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get addTripSkipShort;
+
+  /// No description provided for @addTripCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get addTripCurrency;
+
   /// No description provided for @addTripExitConfirmationDialogueTitle.
   ///
   /// In en, this message translates to:

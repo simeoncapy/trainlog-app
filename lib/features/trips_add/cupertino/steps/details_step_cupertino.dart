@@ -1,0 +1,169 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Icons, Theme;
+import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
+import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+
+/// Optional details, iOS: line, material, registration and seat as text
+/// rows of one inset group, each with an amber icon, then the note in its
+/// own group, growing with its text.
+class DetailsStepCupertino extends StatelessWidget {
+  const DetailsStepCupertino({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final model = context.read<TripFormModel>();
+
+    return AddTripStepPage(
+      title: loc.addTripDetailsTitle,
+      subtitle: loc.addTripDetailsSubtitle,
+      children: [
+        GlassFormGroup(
+          children: [
+            AddTripTextRow(
+              icon: Icons.route,
+              placeholder: loc.addTripLineName,
+              initialValue: model.line,
+              onChanged: (v) => model.line = v,
+            ),
+            AddTripTextRow(
+              icon: CupertinoIcons.tag,
+              placeholder: loc.material,
+              initialValue: model.material,
+              onChanged: (v) => model.material = v,
+            ),
+            AddTripTextRow(
+              icon: CupertinoIcons.number,
+              placeholder: loc.addTripRegistrationNumber,
+              initialValue: model.registration,
+              onChanged: (v) => model.registration = v,
+            ),
+            AddTripTextRow(
+              icon: Icons.event_seat_outlined,
+              placeholder: loc.seat,
+              initialValue: model.seat,
+              onChanged: (v) => model.seat = v,
+            ),
+          ],
+        ),
+        AddTripSectionTitle(loc.addTripNotes),
+        GlassFormGroup(
+          children: [
+            AddTripTextRow(
+              placeholder: loc.addTripNotes,
+              initialValue: model.notes,
+              minLines: 4,
+              onChanged: (v) => model.notes = v,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A text row of an inset group: optional amber icon, a borderless field
+/// showing its label as placeholder.
+class AddTripTextRow extends StatelessWidget {
+  const AddTripTextRow({
+    super.key,
+    this.icon,
+    required this.placeholder,
+    required this.initialValue,
+    required this.onChanged,
+    this.minLines,
+    this.keyboardType,
+  });
+
+  final IconData? icon;
+  final String placeholder;
+  final String? initialValue;
+  final ValueChanged<String> onChanged;
+  final int? minLines;
+  final TextInputType? keyboardType;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final multiline = minLines != null;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        crossAxisAlignment: multiline
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          if (icon != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Icon(icon, size: 20, color: theme.colorScheme.primary),
+            ),
+          Expanded(
+            child: _InitialTextField(
+              initialValue: initialValue,
+              placeholder: placeholder,
+              minLines: minLines,
+              keyboardType: keyboardType,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A borderless [CupertinoTextField] owning its controller, filled once
+/// from [initialValue].
+class _InitialTextField extends StatefulWidget {
+  const _InitialTextField({
+    required this.initialValue,
+    required this.placeholder,
+    required this.onChanged,
+    this.minLines,
+    this.keyboardType,
+  });
+
+  final String? initialValue;
+  final String placeholder;
+  final ValueChanged<String> onChanged;
+  final int? minLines;
+  final TextInputType? keyboardType;
+
+  @override
+  State<_InitialTextField> createState() => _InitialTextFieldState();
+}
+
+class _InitialTextFieldState extends State<_InitialTextField> {
+  late final _text = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final multiline = widget.minLines != null;
+    return CupertinoTextField.borderless(
+      controller: _text,
+      placeholder: widget.placeholder,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      minLines: widget.minLines,
+      maxLines: multiline ? null : 1,
+      keyboardType:
+          widget.keyboardType ??
+          (multiline ? TextInputType.multiline : TextInputType.text),
+      textCapitalization: TextCapitalization.sentences,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        color: CupertinoColors.label.resolveFrom(context),
+        letterSpacing: 0,
+      ),
+      onChanged: widget.onChanged,
+    );
+  }
+}

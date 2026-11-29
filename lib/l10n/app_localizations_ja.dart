@@ -1244,6 +1244,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripSkipButton => 'スキップ — わからない';
 
   @override
+  String get addTripSkipShort => 'スキップ';
+
+  @override
+  String get addTripCurrency => '通貨';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => '終了しますか？';
 
   @override

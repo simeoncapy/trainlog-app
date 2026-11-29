@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
@@ -162,6 +163,70 @@ void main() {
       expect(await c.submit(), isA<AddTripBusy>());
       await first;
       expect(routing.calls, 1);
+    });
+  });
+
+  group('vehicle type', () {
+    void setStations() {
+      model.setDeparture(name: 'Paris', lat: 48.8, long: 2.3, geoMode: false);
+      model.setArrival(name: 'Lyon', lat: 45.7, long: 4.8, geoMode: false);
+    }
+
+    test('a similar type keeps the stations', () {
+      model.vehicleType = VehicleType.train;
+      setStations();
+      make().selectVehicleType(VehicleType.metro);
+      expect(model.vehicleType, VehicleType.metro);
+      expect(model.departureStationName, 'Paris');
+    });
+
+    test('another kind of station clears them', () {
+      model.vehicleType = VehicleType.train;
+      setStations();
+      make().selectVehicleType(VehicleType.bus);
+      expect(model.vehicleType, VehicleType.bus);
+      expect(model.departureStationName, isNull);
+      expect(model.arrivalLat, isNull);
+    });
+  });
+
+  group('ticket defaults', () {
+    test('currency and visibility from the settings', () async {
+      await make().prepareTicketDefaults(
+        defaultCurrency: 'CHF',
+        fetchAccountSettings: () async => {'share_level': '1'},
+        visibilitySettingKey: 'share_level',
+      );
+      expect(model.currencyCode, 'CHF');
+      expect(model.tripVisibility, TripVisibility.friends);
+      expect(model.hasBeenChanged, isFalse);
+    });
+
+    test('a visibility the trip has is kept; unknown is private', () async {
+      model.setVisibility(TripVisibility.public);
+      var asked = 0;
+      await make().prepareTicketDefaults(
+        defaultCurrency: 'EUR',
+        fetchAccountSettings: () async {
+          asked++;
+          return {};
+        },
+        visibilitySettingKey: 'share_level',
+      );
+      expect(model.tripVisibility, TripVisibility.public);
+      expect(asked, 0);
+
+      final other = TripFormModel();
+      await AddTripWizardController(
+        model: other,
+        routingController: routing,
+        insertTrip: (_) async {},
+      ).prepareTicketDefaults(
+        defaultCurrency: 'EUR',
+        fetchAccountSettings: () async => {},
+        visibilitySettingKey: 'share_level',
+      );
+      expect(other.tripVisibility, TripVisibility.private);
     });
   });
 

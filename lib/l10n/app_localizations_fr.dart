@@ -1290,6 +1290,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTripSkipButton => 'Passer — je ne sais pas';
 
   @override
+  String get addTripSkipShort => 'Passer';
+
+  @override
+  String get addTripCurrency => 'Devise';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Arrêter la création ?';
 
   @override

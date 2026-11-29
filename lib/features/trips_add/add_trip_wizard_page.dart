@@ -5,6 +5,7 @@ import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/pre_record_service.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/add_trip_wizard_cupertino_view.dart';
 import 'package:trainlog_app/features/trips_add/material/add_trip_wizard_material_view.dart';
 import 'package:trainlog_app/ui/design.dart';
 
@@ -45,9 +46,7 @@ class _AddTripWizardPageState extends State<AddTripWizardPage> {
       },
       child: PlatformView(
         material: (_) => const AddTripWizardMaterialView(),
-        // The iOS view is being written; until then iOS shows the
-        // Material wizard, as before.
-        cupertino: (_) => const AddTripWizardMaterialView(),
+        cupertino: (_) => const AddTripWizardCupertinoView(),
       ),
     );
   }

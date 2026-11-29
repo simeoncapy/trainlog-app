@@ -1256,6 +1256,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripSkipButton => 'Laktawan — hindi ko alam';
 
   @override
+  String get addTripSkipShort => 'Laktawan';
+
+  @override
+  String get addTripCurrency => 'Pera';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Gusto mo umexit?';
 
   @override

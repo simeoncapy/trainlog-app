@@ -361,6 +361,8 @@
   "addTripAddCustomOperator": "カスタム運行会社として追加",
   "addTripOperatorTripCount": "{count, plural, other {{count} 件の旅行}}",
   "addTripSkipButton": "スキップ — わからない",
+  "addTripSkipShort": "スキップ",
+  "addTripCurrency": "通貨",
   "addTripExitConfirmationDialogueTitle": "終了しますか？",
   "addTripExitConfirmationDialogueContent": "旅行データが変更されました。データは失われます。旅行の作成を本当に終了しますか？",
   "addTripTransportationMode": "交通手段",

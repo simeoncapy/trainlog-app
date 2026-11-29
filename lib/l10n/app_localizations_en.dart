@@ -1272,6 +1272,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTripSkipButton => 'Skip — I don\'t know';
 
   @override
+  String get addTripSkipShort => 'Skip';
+
+  @override
+  String get addTripCurrency => 'Currency';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Do you want to exit?';
 
   @override
