@@ -125,8 +125,9 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
         label: (_) => loc.addTripPlaceOnMap,
         icon: CupertinoIcons.map_pin_ellipse,
         value: (_) => const _PlaceOnMap(),
-        pickedOnSubmit: false,
       ),
+      // Return only closes the keyboard: a station is picked by a tap.
+      pickOnSubmit: false,
     );
     if (!mounted || picked == null) return;
     switch (picked) {

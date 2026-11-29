@@ -12,14 +12,9 @@ class GlassSearchExtraRow<T> {
     required this.label,
     required this.icon,
     required this.value,
-    this.pickedOnSubmit = true,
   });
 
   final String Function(String query) label;
-
-  /// Whether Return picks this row (the typed name as a custom operator);
-  /// false picks the first result instead (e.g. "Place on the map").
-  final bool pickedOnSubmit;
   final IconData icon;
 
   /// The value picked from the query; null hides the row (e.g. blank query).
@@ -39,6 +34,7 @@ Future<T?> showGlassSearchPage<T>(
   Widget Function(T item)? leading,
   GlassSearchExtraRow<T>? extraRow,
   String? emptyHint,
+  bool pickOnSubmit = true,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     PageRouteBuilder<T>(
@@ -56,6 +52,7 @@ Future<T?> showGlassSearchPage<T>(
         leading: leading,
         extraRow: extraRow,
         emptyHint: emptyHint,
+        pickOnSubmit: pickOnSubmit,
       ),
     ),
   );
@@ -70,6 +67,7 @@ class _GlassSearchPage<T> extends StatefulWidget {
     this.leading,
     this.extraRow,
     this.emptyHint,
+    this.pickOnSubmit = true,
   });
 
   final String placeholder;
@@ -79,6 +77,10 @@ class _GlassSearchPage<T> extends StatefulWidget {
   final Widget Function(T item)? leading;
   final GlassSearchExtraRow<T>? extraRow;
   final String? emptyHint;
+
+  /// Whether Return picks the extra row, else the first result; false
+  /// makes Return only close the keyboard.
+  final bool pickOnSubmit;
 
   @override
   State<_GlassSearchPage<T>> createState() => _GlassSearchPageState<T>();
@@ -228,7 +230,8 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
               placeholder: widget.placeholder,
               onChanged: _onChanged,
               onSubmitted: (q) {
-                if (extraValue != null && extra!.pickedOnSubmit) {
+                if (!widget.pickOnSubmit) return;
+                if (extraValue != null) {
                   _close(extraValue);
                 } else if (_results.isNotEmpty) {
                   _close(_results.first);
