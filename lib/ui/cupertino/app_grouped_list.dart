@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/material.dart' show Colors, Theme;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 // An iOS inset grouped list built on liquid_glass_widgets: [AppListTile] is
@@ -180,6 +180,7 @@ class AppListTile extends StatefulWidget {
     this.swipeActions = const [],
     this.contextMenuActions = const [],
     this.boldTitle = true,
+    this.background,
   });
 
   /// The package's iOS disclosure chevron, for [trailing].
@@ -196,6 +197,11 @@ class AppListTile extends StatefulWidget {
   /// Semibold title (a list of items); regular for a plain menu row.
   final bool boldTitle;
 
+  /// Fills the row instead of the section's surface (e.g. a selected row).
+  /// Left out while the row is swiped open, so the page shows around the
+  /// buttons as for the other rows.
+  final Color? background;
+
   @override
   State<AppListTile> createState() => _AppListTileState();
 }
@@ -205,6 +211,23 @@ class _AppListTileState extends State<AppListTile> {
   // a full swipe; its state still reads "full swipe" when a swipe runs it.
   var _swipeState = lg.GlassSwipeState.idle;
 
+  void _onSwipeStateChanged(lg.GlassSwipeState state) {
+    final wasIdle = _swipeState == lg.GlassSwipeState.idle;
+    _swipeState = state;
+    final isIdle = state == lg.GlassSwipeState.idle;
+    if (widget.background == null || wasIdle == isIdle) return;
+    void apply() {
+      if (mounted) setState(() {});
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      apply();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -212,7 +235,7 @@ class _AppListTileState extends State<AppListTile> {
     final labelStyle = CupertinoTheme.of(
       context,
     ).textTheme.tabLabelTextStyle.copyWith(letterSpacing: 0);
-    return lg.GlassListTile(
+    final tile = lg.GlassListTile(
       leading: widget.leading,
       title: widget.title,
       subtitle: widget.subtitle,
@@ -226,7 +249,7 @@ class _AppListTileState extends State<AppListTile> {
         Theme.of(context).colorScheme.surface,
       ),
       onSwipeStateChanged: (state) {
-        _swipeState = state;
+        _onSwipeStateChanged(state);
         _SectionRowSlot.maybeOf(
           context,
         )?.onOpenChanged(state != lg.GlassSwipeState.idle);
@@ -267,6 +290,15 @@ class _AppListTileState extends State<AppListTile> {
                   ),
                 ),
             ],
+    );
+    // Always the same tree, so the tile keeps its swipe state when the
+    // fill comes and goes.
+    final background = widget.background;
+    return ColoredBox(
+      color: background == null || _swipeState != lg.GlassSwipeState.idle
+          ? Colors.transparent
+          : background,
+      child: tile,
     );
   }
 }

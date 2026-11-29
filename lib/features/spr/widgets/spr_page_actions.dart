@@ -21,6 +21,9 @@ class SprPageActions {
     required this.sortIcon,
     required this.sortTooltip,
     required this.deleteLabel,
+    this.selectionHint,
+    this.deleteAll,
+    this.deleteOne,
   });
 
   /// Hands the shell the actions of its bar.
@@ -45,6 +48,28 @@ class SprPageActions {
   final IconData sortIcon;
   final String sortTooltip;
   final String Function({bool short}) deleteLabel;
+
+  /// One line on the current selection, for the iOS bar: what to tap next,
+  /// what the pair would make, or why it cannot become a trip. Null while
+  /// nothing is selected.
+  final SprSelectionHint? selectionHint;
+
+  /// Deletes every record, selected or not (after confirmation).
+  final VoidCallback? deleteAll;
+
+  /// Deletes one record; asks first unless [confirm] is false (a full
+  /// swipe, which is deliberate).
+  final void Function(PreRecordModel record, {bool confirm})? deleteOne;
+}
+
+/// See [SprPageActions.selectionHint].
+class SprSelectionHint {
+  const SprSelectionHint(this.text, {this.isError = false});
+
+  final String text;
+
+  /// The selection cannot become a trip (shown in red).
+  final bool isError;
 }
 
 /// The page under the shell, the same on both designs: the explanation,

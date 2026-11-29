@@ -1541,6 +1541,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prerecorderNoData => 'Aucune données enregistrées';
 
   @override
+  String get prerecorderHintPickArrival => 'Touchez le géomémo d’arrivée';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'Aucun géomémo';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'Touchez Enregistrer en gare pour noter l’endroit et l’heure. Deux géomémos font un trajet.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Plus récents d’abord';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Plus anciens d’abord';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Supprimer ce géomémo ? Cette action est irréversible.';
+
+  @override
+  String get prerecorderDayToday => 'Aujourd’hui';
+
+  @override
+  String get prerecorderDayYesterday => 'Hier';
+
+  @override
+  String get prerecorderNoteAction => 'Note';
+
+  @override
   String get prerecorderUnknownStation => 'Gare inconnue';
 
   @override

@@ -129,11 +129,14 @@ class _CupertinoShellState extends State<CupertinoShell> {
             (_, __) => const FriendsPage());
         break;
       case AppPageId.smartPrerecorder:
-        _pushSubPage(
-            context,
-            (c) => AppLocalizations.of(c)!.menuSmartPrerecorderTitle,
-            (_, setActions) =>
-                SmartPrerecorderPage(onPrimaryActionsReady: setActions));
+        // Draws its own header (back, ⓘ and sort capsule, large title).
+        Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => _ShellBareSubPage(
+              child: SmartPrerecorderPage(onPrimaryActionsReady: (_) {}),
+            ),
+          ),
+        );
         break;
       case AppPageId.about:
         _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuAboutTitle,
@@ -440,6 +443,22 @@ class _ShellSubPageState extends State<_ShellSubPage> {
         child: widget.builder(context, _sink.set),
       ),
     );
+  }
+}
+
+/// Full-screen sub-page that draws its own header (glass back button, large
+/// title), as the ranking drill-down pages do: only a transparent Material
+/// for the Material widgets it uses, no navigation bar. The page is pushed
+/// over the shell, tab bar included, so it pads itself with
+/// `MediaQuery.padding` (status bar, home indicator).
+class _ShellBareSubPage extends StatelessWidget {
+  const _ShellBareSubPage({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(type: MaterialType.transparency, child: child);
   }
 }
 

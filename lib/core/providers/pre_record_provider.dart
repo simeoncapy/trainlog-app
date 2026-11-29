@@ -110,6 +110,14 @@ class PreRecordProvider with ChangeNotifier {
     await _service.saveAll(_records);
   }
 
+  /// Deletes the single record [id] (and drops it from the selection).
+  Future<void> deleteRecord(int id) async {
+    _records.removeWhere((r) => r.id == id);
+    _selectedIds.remove(id);
+    notifyListeners();
+    await _service.saveAll(_records);
+  }
+
   void _sortRecords() {
     _records.sort((a, b) => _ascending
         ? a.effectiveDateTimeUtc.compareTo(b.effectiveDateTimeUtc)

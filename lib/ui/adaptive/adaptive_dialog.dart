@@ -255,7 +255,7 @@ class AdaptiveDialog {
     await lg.showGlassActionSheet<void>(
       context: context,
       title: title.isEmpty ? null : title,
-      message: message,
+      message: message.isEmpty ? null : message,
       barrierDismissible: barrierDismissible,
       showCancelButton: cancel != null,
       cancelLabel: cancel?.label ?? '',
@@ -305,6 +305,51 @@ class AdaptiveDialog {
     );
 
     return res == AdaptiveDialogResult.primary;
+  }
+
+  /// Confirms a deletion, the same way on every page. iOS: an action sheet
+  /// with Delete in the destructive red and a separate Cancel, as Photos
+  /// and Mail confirm a deletion; a tap outside cancels it. Material: the
+  /// [confirm] alert, with [confirmLabel] (OK when null).
+  static Future<bool> confirmDelete({
+    required BuildContext context,
+    String? title,
+    required String message,
+    String? confirmLabel,
+    bool skipWhenRootCanPop = true,
+  }) async {
+    if (!AppPlatform.isApple) {
+      return confirm(
+        context: context,
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        destructive: true,
+        skipWhenRootCanPop: skipWhenRootCanPop,
+      );
+    }
+    final loc = AppLocalizations.of(context)!;
+    final result = await show(
+      context: context,
+      title: title,
+      message: message,
+      useActionSheetOnIOS: true,
+      barrierDismissible: true,
+      skipWhenRootCanPop: skipWhenRootCanPop,
+      actions: [
+        AdaptiveDialogAction(
+          label: loc.deleteButton,
+          result: AdaptiveDialogResult.primary,
+          isDestructive: true,
+        ),
+        AdaptiveDialogAction(
+          label: CupertinoLocalizations.of(context).cancelButtonLabel,
+          result: AdaptiveDialogResult.cancelled,
+          isDefault: true,
+        ),
+      ],
+    );
+    return result == AdaptiveDialogResult.primary;
   }
 
   /// Close the dialog shown by AdaptiveDialog (always uses rootNavigator).

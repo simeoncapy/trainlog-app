@@ -1506,6 +1506,44 @@ class AppLocalizationsTl extends AppLocalizations {
   String get prerecorderNoData => 'Walang data';
 
   @override
+  String get prerecorderHintPickArrival => 'I-tap ang Geolog ng pagdating';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'Walang Geolog';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'I-tap ang Record sa istasyon para i-save ang lugar at oras. Dalawang Geolog ang bumubuo ng isang byahe.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Pinakabago muna';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Pinakaluma muna';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Burahin ang Geolog na ito? Hindi na ito maibabalik.';
+
+  @override
+  String get prerecorderDayToday => 'Ngayon';
+
+  @override
+  String get prerecorderDayYesterday => 'Kahapon';
+
+  @override
+  String get prerecorderNoteAction => 'Tala';
+
+  @override
   String get prerecorderUnknownStation => 'Hindi kilalang station';
 
   @override

@@ -20,6 +20,7 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/geo_permission_service.dart';
 import 'package:trainlog_app/core/services/geolog_note_merger.dart';
 import 'package:trainlog_app/ui/design.dart';
+import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/error_banner.dart';
 
@@ -106,6 +107,10 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
       sortTooltip: _sortTooltip(prerecords, loc),
       deleteLabel: ({bool short = false}) =>
           _deleteButtonLabel(prerecords, loc, short: short),
+      selectionHint: _selectionHint(prerecords, loc),
+      deleteAll: () => _askForDeleteAll(loc),
+      deleteOne: (record, {bool confirm = true}) =>
+          _deleteOne(record, loc, confirm: confirm),
     );
     return PlatformView(
       material: (_) => SprMaterialView(actions: actions),
@@ -146,6 +151,38 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
       case SelectionError.typeMismatch:
         return loc.prerecorderErrorTypeSameForDepartureArrival;
     }
+  }
+
+  /// The iOS bar's line on the selection: the next record to tap, the trip
+  /// a valid pair makes, or why it cannot make one.
+  SprSelectionHint? _selectionHint(
+    PreRecordProvider prerecords,
+    AppLocalizations loc,
+  ) {
+    final validation = prerecords.validateSelection();
+    if (validation.isEmpty) return null;
+    if (validation.isValid) {
+      final departure = prerecords.recordById(prerecords.selectedIds[0]);
+      final arrival = prerecords.recordById(prerecords.selectedIds[1]);
+      return SprSelectionHint(
+        loc.prerecorderPairSummary(
+          departure.stationName ?? loc.prerecorderUnknownStation,
+          arrival.stationName ?? loc.prerecorderUnknownStation,
+          formatDurationFixed(
+            arrival.effectiveDateTimeUtc.difference(
+              departure.effectiveDateTimeUtc,
+            ),
+          ),
+        ),
+      );
+    }
+    if (prerecords.selectedIds.length == 1) {
+      return SprSelectionHint(loc.prerecorderHintPickArrival);
+    }
+    return SprSelectionHint(
+      validation.errors.map((e) => _errorText(e, loc)).join('\n'),
+      isError: true,
+    );
   }
 
   _TripSelectionUiState _buildTripSelectionUiState(
@@ -301,18 +338,52 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
     final prerecords = _prerecords;
     final deleteSelection = prerecords.hasSelection;
 
-    final confirmed = await AdaptiveDialog.confirm(
+    final confirmed = await AdaptiveDialog.confirmDelete(
       context: context,
       title: deleteSelection ? loc.deleteSelection : loc.deleteAll,
       message: deleteSelection
           ? loc.prerecorderDeleteSelectionConfirm
           : loc.prerecorderDeleteAllConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      destructive: true,
+      // On iOS the page is pushed on the root navigator, which can pop.
+      skipWhenRootCanPop: false,
     );
 
     if (!confirmed) return;
 
     await prerecords.deleteRecords(selectionOnly: deleteSelection);
+  }
+
+  Future<void> _askForDeleteAll(AppLocalizations loc) async {
+    final prerecords = _prerecords;
+    final confirmed = await AdaptiveDialog.confirmDelete(
+      context: context,
+      title: loc.deleteAll,
+      message: loc.prerecorderDeleteAllConfirm,
+      confirmLabel: loc.deleteButton,
+      // On iOS the page is pushed on the root navigator, which can pop.
+      skipWhenRootCanPop: false,
+    );
+    if (!confirmed) return;
+    await prerecords.deleteRecords(selectionOnly: false);
+  }
+
+  Future<void> _deleteOne(
+    PreRecordModel record,
+    AppLocalizations loc, {
+    required bool confirm,
+  }) async {
+    final prerecords = _prerecords;
+    if (confirm) {
+      final confirmed = await AdaptiveDialog.confirmDelete(
+        context: context,
+        title: loc.deleteButton,
+        message: loc.prerecorderDeleteOneConfirm,
+        confirmLabel: loc.deleteButton,
+        skipWhenRootCanPop: false,
+      );
+      if (!confirmed) return;
+    }
+    await prerecords.deleteRecord(record.id);
   }
 }
