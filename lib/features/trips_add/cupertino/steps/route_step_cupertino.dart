@@ -125,6 +125,7 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
         label: (_) => loc.addTripPlaceOnMap,
         icon: CupertinoIcons.map_pin_ellipse,
         value: (_) => const _PlaceOnMap(),
+        pickedOnSubmit: false,
       ),
     );
     if (!mounted || picked == null) return;

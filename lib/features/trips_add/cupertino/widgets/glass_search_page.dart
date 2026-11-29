@@ -12,9 +12,14 @@ class GlassSearchExtraRow<T> {
     required this.label,
     required this.icon,
     required this.value,
+    this.pickedOnSubmit = true,
   });
 
   final String Function(String query) label;
+
+  /// Whether Return picks this row (the typed name as a custom operator);
+  /// false picks the first result instead (e.g. "Place on the map").
+  final bool pickedOnSubmit;
   final IconData icon;
 
   /// The value picked from the query; null hides the row (e.g. blank query).
@@ -223,7 +228,7 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
               placeholder: widget.placeholder,
               onChanged: _onChanged,
               onSubmitted: (q) {
-                if (extraValue != null) {
+                if (extraValue != null && extra!.pickedOnSubmit) {
                   _close(extraValue);
                 } else if (_results.isNotEmpty) {
                   _close(_results.first);
