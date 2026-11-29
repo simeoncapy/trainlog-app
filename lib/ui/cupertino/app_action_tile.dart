@@ -9,7 +9,7 @@ class AppActionTile extends StatefulWidget {
   final String label;
   final Color background;
   final Color foreground;
-  /// Null dims the tile and disables it.
+  /// Null disables the tile, which turns grey (opaque, not dimmed).
   final VoidCallback? onTap;
 
   const AppActionTile({
@@ -34,7 +34,13 @@ class _AppActionTileState extends State<AppActionTile> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.foreground;
+    final enabled = widget.onTap != null;
+    final fg = enabled
+        ? widget.foreground
+        : CupertinoColors.tertiaryLabel.resolveFrom(context);
+    final bg = enabled
+        ? widget.background
+        : CupertinoColors.systemGrey5.resolveFrom(context);
     // A plain tap recognizer (not CupertinoButton, which keeps the pointer):
     // a vertical drag starting on a tile must still move the sheet.
     return Semantics(
@@ -44,16 +50,16 @@ class _AppActionTileState extends State<AppActionTile> {
       onTap: widget.onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
+        onTapDown: enabled ? (_) => _setPressed(true) : null,
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),
         onTap: widget.onTap,
         child: AnimatedOpacity(
-          opacity: widget.onTap == null ? 0.4 : (_pressed ? 0.45 : 1),
+          opacity: _pressed ? 0.45 : 1,
           duration: Duration(milliseconds: _pressed ? 10 : 150),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: widget.background,
+              color: bg,
               shape: const RoundedSuperellipseBorder(
                 borderRadius: BorderRadius.all(Radius.circular(16)),
               ),

@@ -25,6 +25,9 @@ const double _barPadding = 6;
 /// Height of [AppActionTile].
 const double _actionTileHeight = 64;
 
+/// Space above the last step's tiles, in their footer.
+const double _footerTopPadding = 12;
+
 /// The "Add Trip" wizard, iOS (Liquid Glass): a glass back button, the
 /// amber progress segments and a glass ✕ at the top; one page per
 /// [AddTripStep] with its large title; a floating glass bar with Continue
@@ -177,7 +180,7 @@ class _AddTripWizardCupertinoViewState
     final barHeight = !showsBar
         ? 0.0
         : c.isLastStep
-        ? _actionTileHeight
+        ? _actionTileHeight + _footerTopPadding
         : GlassPrimaryButton.height + 2 * _barPadding;
 
     return CupertinoPageScaffold(
@@ -212,7 +215,7 @@ class _AddTripWizardCupertinoViewState
             ],
           ),
           // The page fades out under the bar.
-          if (showsBar)
+          if (showsBar && !c.isLastStep)
             Positioned(
               left: 0,
               right: 0,
@@ -233,22 +236,51 @@ class _AddTripWizardCupertinoViewState
                 ),
               ),
             ),
-          if (showsBar)
+          if (c.isLastStep)
+            // The save tiles are pinned to the bottom on a solid footer,
+            // as the trip details sheet's actions.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: background,
+                  border: Border(
+                    top: BorderSide(
+                      color: CupertinoColors.separator.resolveFrom(context),
+                      width: 0,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    _footerTopPadding,
+                    16,
+                    barBottom,
+                  ),
+                  child: _SaveTiles(
+                    background: background,
+                    enabled: c.saveActionsEnabled && !c.isSubmitting,
+                    onSave: () => _save(),
+                    onSaveAndContinue: () => _save(continueTrip: true),
+                  ),
+                ),
+              ),
+            )
+          else if (showsBar)
             Positioned(
               left: 16,
               right: 16,
               bottom: barBottom,
               child: _BottomBar(
-                isLastStep: c.isLastStep,
                 showsSkip: c.showsSkip,
-                saveEnabled: c.saveActionsEnabled && !c.isSubmitting,
                 onNext: _next,
                 onSkip: () {
                   _closeKeyboard();
                   c.skip();
                 },
-                onSave: () => _save(),
-                onSaveAndContinue: () => _save(continueTrip: true),
               ),
             ),
           if (c.isSubmitting) _SubmittingOverlay(background: background),
@@ -330,61 +362,24 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The floating bar. On the last step, two action tiles as in the trip
-/// details sheet: "Save and continue" tinted amber and "Save" filled amber.
-/// Otherwise one glass button with an amber label (not solid amber, as on
-/// the Geolog page): "Skip" on an optional step left as it was, "Continue"
-/// once the user changed it, or on a step that cannot be skipped.
+/// The floating bar: one glass button with an amber label (not solid
+/// amber, as on the Geolog page): "Skip" on an optional step left as it
+/// was, "Continue" once the user changed it, or on a step that cannot be
+/// skipped.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
-    required this.isLastStep,
     required this.showsSkip,
-    required this.saveEnabled,
     required this.onNext,
     required this.onSkip,
-    required this.onSave,
-    required this.onSaveAndContinue,
   });
 
-  final bool isLastStep;
   final bool showsSkip;
-  final bool saveEnabled;
   final VoidCallback onNext;
   final VoidCallback onSkip;
-  final VoidCallback onSave;
-  final VoidCallback onSaveAndContinue;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    if (isLastStep) {
-      final accent = CupertinoTheme.of(context).primaryColor;
-      return Row(
-        children: [
-          Expanded(
-            child: AppActionTile(
-              key: const ValueKey('add-trip-save-continue'),
-              icon: CupertinoIcons.arrow_turn_down_right,
-              label: loc.continueTripButton,
-              background: accent.withValues(alpha: 0.16),
-              foreground: accent,
-              onTap: saveEnabled ? onSaveAndContinue : null,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: AppActionTile(
-              key: const ValueKey('add-trip-save'),
-              icon: CupertinoIcons.checkmark,
-              label: loc.validateButton,
-              background: accent,
-              foreground: AppColors.navy,
-              onTap: saveEnabled ? onSave : null,
-            ),
-          ),
-        ],
-      );
-    }
     return LiquidGlass(
       padding: const EdgeInsets.all(_barPadding),
       child: showsSkip
@@ -402,6 +397,57 @@ class _BottomBar extends StatelessWidget {
               filled: false,
               onPressed: onNext,
             ),
+    );
+  }
+}
+
+/// The last step's actions, as the trip details sheet's action tiles:
+/// "Save and continue" tinted amber and "Save" filled amber, both opaque.
+class _SaveTiles extends StatelessWidget {
+  const _SaveTiles({
+    required this.background,
+    required this.enabled,
+    required this.onSave,
+    required this.onSaveAndContinue,
+  });
+
+  final Color background;
+  final bool enabled;
+  final VoidCallback onSave;
+  final VoidCallback onSaveAndContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final accent = CupertinoTheme.of(context).primaryColor;
+    return Row(
+      children: [
+        Expanded(
+          child: AppActionTile(
+            key: const ValueKey('add-trip-save-continue'),
+            icon: CupertinoIcons.arrow_turn_down_right,
+            label: loc.continueTripButton,
+            // The tint laid on the footer, so the tile is not see-through.
+            background: Color.alphaBlend(
+              accent.withValues(alpha: 0.16),
+              background,
+            ),
+            foreground: accent,
+            onTap: enabled ? onSaveAndContinue : null,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: AppActionTile(
+            key: const ValueKey('add-trip-save'),
+            icon: CupertinoIcons.checkmark,
+            label: loc.validateButton,
+            background: accent,
+            foreground: AppColors.navy,
+            onTap: enabled ? onSave : null,
+          ),
+        ),
+      ],
     );
   }
 }
