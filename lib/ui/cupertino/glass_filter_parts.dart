@@ -420,7 +420,11 @@ class GlassFormGroup extends StatelessWidget {
             for (int i = 0; i < children.length; i++) ...[
               if (i > 0)
                 Padding(
-                  padding: EdgeInsetsDirectional.only(start: separatorIndent),
+                  // Stops short of the trailing edge, as AppGroupedSection.
+                  padding: EdgeInsetsDirectional.only(
+                    start: separatorIndent,
+                    end: 16,
+                  ),
                   child: Container(height: 0.5, color: separator),
                 ),
               children[i],
