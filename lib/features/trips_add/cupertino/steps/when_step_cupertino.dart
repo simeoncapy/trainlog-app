@@ -212,6 +212,14 @@ class _EndTimes extends StatelessWidget {
     final delayed = c.delayed(departure);
     final actual = c.actualTime(departure);
     final shift = c.dayShift(departure);
+    // Rebuilt when Continue is refused, to point at what is missing.
+    context.select<TripFormModel, bool>((m) => m.dateHasError);
+    final missing = switch (c.missing(departure)) {
+      WhenMissing.date => loc.addTripMissingDate,
+      WhenMissing.time => loc.addTripMissingTime,
+      WhenMissing.dateAndTime => loc.addTripMissingDateAndTime,
+      null => null,
+    };
     final mono = Theme.of(
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: AppTheme.monoFont.fontFamily);
@@ -293,11 +301,18 @@ class _EndTimes extends StatelessWidget {
             ],
           ],
         ),
-        AddTripFootnote(
-          delayed
-              ? loc.addTripDelayHelper
-              : '${loc.addTripTimezoneLabel} ${c.timezone(departure)}',
-        ),
+        if (missing != null)
+          AddTripFootnote(
+            missing,
+            key: ValueKey('when-missing-$_suffix'),
+            color: CupertinoColors.systemRed.resolveFrom(context),
+          )
+        else
+          AddTripFootnote(
+            delayed
+                ? loc.addTripDelayHelper
+                : '${loc.addTripTimezoneLabel} ${c.timezone(departure)}',
+          ),
       ],
     );
   }
@@ -436,6 +451,7 @@ class _DateOnlySection extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final c = context.watch<WhenStepController>();
     final day = c.dateOnly;
+    context.select<TripFormModel, bool>((m) => m.dateHasError);
 
     Future<void> pick() async {
       final picked = await showGlassDatePopover(
@@ -470,7 +486,13 @@ class _DateOnlySection extends StatelessWidget {
             const _DurationRow(type: DateType.date),
           ],
         ),
-        AddTripFootnote(loc.addTripDateOnlyHelper),
+        if (c.dateOnlyMissing)
+          AddTripFootnote(
+            loc.addTripMissingDate,
+            color: CupertinoColors.systemRed.resolveFrom(context),
+          )
+        else
+          AddTripFootnote(loc.addTripDateOnlyHelper),
       ],
     );
   }

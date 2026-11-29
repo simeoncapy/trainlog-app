@@ -1330,6 +1330,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripDepartureAfterArrival => '出発時間は到着時間より後です!';
 
   @override
+  String get addTripMissingDate => '日付を選んでください';
+
+  @override
+  String get addTripMissingTime => '時刻を選んでください';
+
+  @override
+  String get addTripMissingDateAndTime => '日付と時刻を選んでください';
+
+  @override
   String get addTripNotes => 'メモ';
 
   @override

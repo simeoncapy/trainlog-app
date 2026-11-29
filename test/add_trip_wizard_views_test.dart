@@ -187,6 +187,17 @@ void main() {
       expect(find.byKey(const ValueKey('when-actual-dep')), findsOneWidget);
     });
 
+    testWidgets('when: a refused Continue shows what is missing in red', (
+      tester,
+    ) async {
+      await _pump(tester, const _Host(WhenStepCupertino()), prepare: _stations);
+      expect(find.byKey(const ValueKey('when-missing-arr')), findsNothing);
+      _model.validateDate();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('when-missing-arr')), findsOneWidget);
+      expect(find.byKey(const ValueKey('when-missing-dep')), findsNothing);
+    });
+
     testWidgets('when: date mode shows the day and the duration', (
       tester,
     ) async {

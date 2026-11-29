@@ -406,15 +406,17 @@ class TripFormModel extends ChangeNotifier {
     return !basicsHasError;
   }
 
+  /// Validates the When step; a failure is kept in [dateHasError] so the
+  /// step can point at what is missing.
   bool validateDate() {
-    switch(dateType) {
-      case DateType.date:
-        return departureDayDateOnly != null;
-      case DateType.unknown: // Nothing is mandatory
-        return true;
-      case DateType.precise:
-        return _checkDateAndTime();
-    }
+    final valid = switch (dateType) {
+      DateType.date => departureDayDateOnly != null,
+      DateType.unknown => true, // Nothing is mandatory
+      DateType.precise => _checkDateAndTime(),
+    };
+    dateHasError = !valid;
+    notifyListeners();
+    return valid;
   }
 
   bool validateDetails() {

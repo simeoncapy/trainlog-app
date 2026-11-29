@@ -12,6 +12,9 @@ typedef ClockTime = ({int hour, int minute});
 /// changes it.
 typedef DurationSummary = ({Duration actual, Duration scheduled});
 
+/// What an end of a precise trip lacks.
+enum WhenMissing { date, time, dateAndTime }
+
 /// State and actions of the "When" step, shared by its views: the mode
 /// (precise / date / unknown), the scheduled date and time of each end in
 /// its own timezone, the delays (minutes and actual time kept in step), the
@@ -52,6 +55,25 @@ class WhenStepController extends ChangeNotifier {
   ClockTime? time(bool departure) => departure ? departureTime : arrivalTime;
   bool delayed(bool departure) => departure ? departureDelayed : arrivalDelayed;
   int? delay(bool departure) => departure ? departureDelay : arrivalDelay;
+
+  /// What an end lacks, once Continue was refused (null otherwise, or when
+  /// nothing is missing).
+  WhenMissing? missing(bool departure) {
+    if (!model.dateHasError || mode != DateType.precise) return null;
+    // What the step shows: a departure filled from now counts as set.
+    final hasDate = date(departure) != null;
+    final hasTime = time(departure) != null;
+    return switch ((hasDate, hasTime)) {
+      (true, true) => null,
+      (false, false) => WhenMissing.dateAndTime,
+      (false, true) => WhenMissing.date,
+      (true, false) => WhenMissing.time,
+    };
+  }
+
+  /// The day of a date-only trip is missing, once Continue was refused.
+  bool get dateOnlyMissing =>
+      model.dateHasError && mode == DateType.date && dateOnly == null;
 
   /// Timezone of an end. Both ends have a position by now; UTC only guards
   /// against an unreadable one.

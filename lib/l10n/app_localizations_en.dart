@@ -1359,6 +1359,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTripDepartureAfterArrival => 'Departure after arrival!';
 
   @override
+  String get addTripMissingDate => 'Select the date';
+
+  @override
+  String get addTripMissingTime => 'Select the time';
+
+  @override
+  String get addTripMissingDateAndTime => 'Select the date and time';
+
+  @override
   String get addTripNotes => 'Note';
 
   @override

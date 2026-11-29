@@ -1343,6 +1343,15 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripDepartureAfterArrival => 'Departure pagkatapos ng arrival!';
 
   @override
+  String get addTripMissingDate => 'Pumili ng petsa';
+
+  @override
+  String get addTripMissingTime => 'Pumili ng oras';
+
+  @override
+  String get addTripMissingDateAndTime => 'Pumili ng petsa at oras';
+
+  @override
   String get addTripNotes => 'Note';
 
   @override

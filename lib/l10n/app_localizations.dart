@@ -2280,6 +2280,24 @@ abstract class AppLocalizations {
   /// **'Departure after arrival!'**
   String get addTripDepartureAfterArrival;
 
+  /// Red footnote under an end of the when step when its date is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date'**
+  String get addTripMissingDate;
+
+  /// No description provided for @addTripMissingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the time'**
+  String get addTripMissingTime;
+
+  /// No description provided for @addTripMissingDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date and time'**
+  String get addTripMissingDateAndTime;
+
   /// No description provided for @addTripNotes.
   ///
   /// In en, this message translates to:

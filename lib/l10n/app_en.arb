@@ -677,6 +677,12 @@
   "addTripFuture": "Future",
   "timezoneInformation": "The time zones are based on the coordinates of the departure and the arrival.",
   "addTripDepartureAfterArrival": "Departure after arrival!",
+  "addTripMissingDate": "Select the date",
+  "addTripMissingTime": "Select the time",
+  "addTripMissingDateAndTime": "Select the date and time",
+  "@addTripMissingDate": {
+    "description": "Red footnote under an end of the when step when its date is missing"
+  },
   "addTripNotes": "Note",
   "addTripTicketTitle": "Ticket",
   "addTripPurchaseDate": "Purchase date",

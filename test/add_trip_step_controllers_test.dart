@@ -159,6 +159,16 @@ void main() {
       expect(model.departureDate?.toUtc().hour, 7);
     });
 
+    test('a refused Continue points at the arrival time', () {
+      final c = make();
+      expect(c.missing(false), isNull); // nothing shown before Continue
+      expect(model.validateDate(), isFalse);
+      expect(c.missing(true), isNull);
+      expect(c.missing(false), WhenMissing.time);
+      c.setScheduledTime(false, (hour: 12, minute: 0));
+      expect(c.missing(false), isNull);
+    });
+
     test('picking the departure date also dates the arrival', () {
       final c = make();
       c.setScheduledDate(true, DateTime(2026, 4, 1));
