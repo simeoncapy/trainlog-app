@@ -1,0 +1,256 @@
+import 'package:flutter/foundation.dart';
+import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
+import 'package:trainlog_app/core/data/models/polyline_entry.dart';
+import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/utils/date_utils.dart';
+
+/// The pages of the "Add Trip" wizard, in order. Each view builds one page
+/// per step; the step count and the progress indicator follow this list.
+enum AddTripStep {
+  vehicleType,
+  route,
+  operator,
+  when,
+  details,
+  ticket,
+  checkRoute;
+
+  /// Validates the data the step owns before the wizard moves on. Steps
+  /// without a check always pass.
+  bool validate(TripFormModel model) => switch (this) {
+    AddTripStep.vehicleType => model.vehicleType != null,
+    AddTripStep.route => model.validateBasics(),
+    AddTripStep.when => model.validateDate(),
+    AddTripStep.ticket => model.validateDetails(),
+    _ => true,
+  };
+
+  /// Optional steps show a "Skip" action next to Continue.
+  bool get canSkip =>
+      this == AddTripStep.operator || this == AddTripStep.details;
+}
+
+/// What [AddTripWizardController.next] did.
+enum AddTripNextResult {
+  /// The current step is not valid: the view says which fields to fill.
+  invalid,
+
+  /// The wizard moved to the next step.
+  moved,
+
+  /// The current step is the last one: the view submits the trip.
+  isLastStep,
+}
+
+/// Result of [AddTripWizardController.submit]. The view turns it into a
+/// message and closes the wizard (or starts the next leg) on success.
+sealed class AddTripSubmitResult {
+  const AddTripSubmitResult();
+}
+
+/// The trip was saved and added to the local trips.
+class AddTripSaved extends AddTripSubmitResult {
+  const AddTripSaved();
+}
+
+/// The trip was saved, but the server's answer did not describe it: the
+/// user should refresh to see it.
+class AddTripSavedWithoutFeedback extends AddTripSubmitResult {
+  const AddTripSavedWithoutFeedback();
+}
+
+/// The trip was not saved; [errorCode] is the HTTP status, or "unknown".
+class AddTripFailed extends AddTripSubmitResult {
+  const AddTripFailed(this.errorCode);
+  final String errorCode;
+}
+
+/// A submission is already running: nothing was done.
+class AddTripBusy extends AddTripSubmitResult {
+  const AddTripBusy();
+}
+
+/// State and actions of the "Add Trip" wizard, shared by its Material and
+/// iOS views: the current step, the router state of the last step, and the
+/// submission of the trip. The trip data itself lives in [model].
+class AddTripWizardController extends ChangeNotifier {
+  AddTripWizardController({
+    required this.model,
+    required this.routingController,
+    required Future<void> Function(Trips trip) insertTrip,
+    Future<void> Function(List<int> ids)? deletePreRecords,
+    this.preRecorderIdsToDelete,
+  }) : _insertTrip = insertTrip,
+       _deletePreRecords = deletePreRecords {
+    // Continuing from Geologs: the vehicle type is already known.
+    _currentStep = isFromSmartPreRecorder ? 1 : 0;
+  }
+
+  final TripFormModel model;
+
+  /// Drives the routing web view of the last step and submits the trip.
+  final TrainlogWebPageController routingController;
+
+  final Future<void> Function(Trips trip) _insertTrip;
+  final Future<void> Function(List<int> ids)? _deletePreRecords;
+
+  /// Geologs to delete once the trip is saved (Smart Prerecorder).
+  final List<int>? preRecorderIdsToDelete;
+
+  static const List<AddTripStep> steps = AddTripStep.values;
+
+  int _currentStep = 0;
+  bool _isRouterLoading = false;
+  bool _hasRoutingError = false;
+  bool _isSubmitting = false;
+  bool _disposed = false;
+
+  bool get isFromSmartPreRecorder =>
+      preRecorderIdsToDelete != null && preRecorderIdsToDelete!.isNotEmpty;
+
+  int get currentStep => _currentStep;
+  int get totalSteps => steps.length;
+  AddTripStep get step => steps[_currentStep];
+  bool get isFirstStep => _currentStep == 0;
+  bool get isLastStep => _currentStep == totalSteps - 1;
+  bool get canSkip => step.canSkip;
+
+  bool get isRouterLoading => _isRouterLoading;
+  bool get hasRoutingError => _hasRoutingError;
+  bool get isSubmitting => _isSubmitting;
+
+  /// The last step's save buttons are off while the route is computed or
+  /// when the router failed.
+  bool get saveActionsEnabled => !_isRouterLoading && !_hasRoutingError;
+
+  /// Leaving the wizard asks first once the trip data was changed.
+  bool get needsExitConfirmation => model.hasBeenChanged;
+
+  set isRouterLoading(bool value) {
+    if (_isRouterLoading == value) return;
+    _isRouterLoading = value;
+    _notify();
+  }
+
+  set hasRoutingError(bool value) {
+    if (_hasRoutingError == value) return;
+    _hasRoutingError = value;
+    _notify();
+  }
+
+  /// Validates the current step and moves to the next one.
+  AddTripNextResult next() {
+    if (!step.validate(model)) return AddTripNextResult.invalid;
+    if (isLastStep) return AddTripNextResult.isLastStep;
+    _currentStep++;
+    _notify();
+    return AddTripNextResult.moved;
+  }
+
+  /// Moves to the next step without validating the current one.
+  void skip() {
+    if (isLastStep) return;
+    _currentStep++;
+    _notify();
+  }
+
+  /// Moves to the previous step. Returns false on the first step, where the
+  /// view leaves the wizard instead.
+  bool back() {
+    if (isFirstStep) return false;
+    _currentStep--;
+    // The router of the last step starts again when it is shown again.
+    _hasRoutingError = false;
+    _isRouterLoading = false;
+    _notify();
+    return true;
+  }
+
+  /// Submits the trip through the routing web view, adds it to the local
+  /// trips and deletes the Geologs it came from.
+  Future<AddTripSubmitResult> submit() async {
+    if (_isSubmitting) return const AddTripBusy();
+    _isSubmitting = true;
+    _notify();
+    try {
+      final res = await routingController.submitTrip(
+        timeout: const Duration(seconds: 25),
+      );
+      if (!res.ok) {
+        final m = RegExp(
+          r'\bstatus\s*:\s*(\d{3})\s*,',
+        ).firstMatch(res.error ?? '');
+        return AddTripFailed(m?.group(1) ?? 'unknown');
+      }
+
+      final payload = res.payload as Map<String, dynamic>;
+      final newTrip = payload['newTrip'] as Map<String, dynamic>?;
+      if (newTrip == null) {
+        await _deleteGeologs();
+        return const AddTripSavedWithoutFeedback();
+      }
+
+      // TODO: if trip is future change Trip display page to show future trips
+      newTrip['uid'] = newTrip['trip_id']; // Trips model expects "uid"
+      if (model.dateType == DateType.unknown) {
+        // Unknown date: -1 for past trips and 1 for future trips, which
+        // Trips.fromJson understands.
+        newTrip['start_datetime'] = model.isPast ? '-1' : '1';
+        newTrip['end_datetime'] = model.isPast ? '-1' : '1';
+      }
+      final path = PolylineTools.toLatLngList(newTrip['path']);
+      newTrip['path'] = PolylineTools.encodePath(path);
+
+      await _insertTrip(Trips.fromJson(newTrip));
+      await _deleteGeologs();
+      return const AddTripSaved();
+    } finally {
+      _isSubmitting = false;
+      _notify();
+    }
+  }
+
+  Future<void> _deleteGeologs() async {
+    if (!isFromSmartPreRecorder) return;
+    await _deletePreRecords?.call(preRecorderIdsToDelete!);
+  }
+
+  /// The form of the next leg of the journey: the arrival becomes the
+  /// departure, with the same vehicle type and date.
+  TripFormModel continuationModel() {
+    final next = TripFormModel();
+
+    next.vehicleType = model.vehicleType;
+
+    next.departureAddress = model.arrivalAddress;
+    next.departureGeoMode = model.arrivalGeoMode;
+    next.departureLat = model.arrivalLat;
+    next.departureLong = model.arrivalLong;
+    next.departureStationName = model.arrivalStationName;
+
+    next.dateType = model.dateType;
+    switch (next.dateType) {
+      case DateType.precise:
+        next.departureDate = model.arrivalDate;
+        next.departureDateLocal = model.arrivalDateLocal;
+      case DateType.date:
+        next.departureDayDateOnly = model.departureDayDateOnly;
+      case DateType.unknown:
+        next.isPast = model.isPast;
+    }
+
+    next.initState(); // Toggle hasBeenModified
+    return next;
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}

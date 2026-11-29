@@ -10,14 +10,22 @@ import 'package:trainlog_app/features/trips_add/add_trip_wizard_page.dart';
 /// tab bar, which would cover the wizard's footer button.
 Future<bool> openAddTripWizard(BuildContext context) async {
   final didSave = await Navigator.of(context, rootNavigator: true).push<bool>(
-    PageRouteBuilder(
-      pageBuilder: (_, __, ___) => ChangeNotifierProvider(
-        create: (_) => TripFormModel(),
-        child: const AddTripWizardPage(),
-      ),
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-    ),
+    _wizardRoute(TripFormModel()),
   );
   return didSave == true;
 }
+
+/// Replaces the wizard with a new one for the next leg of the journey,
+/// filled from [model] (see `AddTripWizardController.continuationModel`).
+void continueAddTripWizard(BuildContext context, TripFormModel model) {
+  Navigator.of(context).pushReplacement(_wizardRoute(model));
+}
+
+PageRouteBuilder<bool> _wizardRoute(TripFormModel model) => PageRouteBuilder(
+  pageBuilder: (_, __, ___) => ChangeNotifierProvider(
+    create: (_) => model,
+    child: const AddTripWizardPage(),
+  ),
+  transitionDuration: Duration.zero,
+  reverseTransitionDuration: Duration.zero,
+);

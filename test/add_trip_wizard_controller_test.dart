@@ -1,0 +1,184 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
+import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
+import 'package:trainlog_app/utils/date_utils.dart';
+
+class _FakeRouting extends TrainlogWebPageController {
+  _FakeRouting(this.result);
+  TrainlogSubmitResult result;
+  int calls = 0;
+
+  @override
+  Future<TrainlogSubmitResult> submitTrip({
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
+    calls++;
+    return result;
+  }
+}
+
+void main() {
+  late TripFormModel model;
+  late _FakeRouting routing;
+  late List<Trips> inserted;
+  late List<List<int>> deleted;
+
+  AddTripWizardController make({List<int>? geologs}) => AddTripWizardController(
+    model: model,
+    routingController: routing,
+    insertTrip: (t) async => inserted.add(t),
+    deletePreRecords: (ids) async => deleted.add(ids),
+    preRecorderIdsToDelete: geologs,
+  );
+
+  setUp(() {
+    model = TripFormModel();
+    routing = _FakeRouting(const TrainlogSubmitResult(ok: false));
+    inserted = [];
+    deleted = [];
+  });
+
+  group('steps', () {
+    test('starts on the vehicle type, or on the route from Geologs', () {
+      expect(make().step, AddTripStep.vehicleType);
+      expect(make(geologs: [1, 2]).step, AddTripStep.route);
+      expect(make(geologs: []).step, AddTripStep.vehicleType);
+    });
+
+    test('next is refused while the step is not valid', () {
+      model.vehicleType = null;
+      final c = make();
+      expect(c.next(), AddTripNextResult.invalid);
+      expect(c.currentStep, 0);
+
+      model.vehicleType = VehicleType.train;
+      expect(c.next(), AddTripNextResult.moved);
+      expect(c.step, AddTripStep.route);
+    });
+
+    test('skip moves on without validating; only optional steps skip', () {
+      final c = make();
+      expect(c.canSkip, isFalse);
+      c.skip();
+      c.skip();
+      expect(c.step, AddTripStep.operator);
+      expect(c.canSkip, isTrue);
+    });
+
+    test('back returns false on the first step and resets the router', () {
+      final c = make();
+      expect(c.back(), isFalse);
+
+      for (var i = 0; i < c.totalSteps - 1; i++) {
+        c.skip();
+      }
+      expect(c.isLastStep, isTrue);
+      expect(c.next(), AddTripNextResult.isLastStep);
+
+      c.isRouterLoading = true;
+      c.hasRoutingError = true;
+      expect(c.saveActionsEnabled, isFalse);
+      expect(c.back(), isTrue);
+      expect(c.isRouterLoading, isFalse);
+      expect(c.hasRoutingError, isFalse);
+    });
+
+    test('notifies on every move', () {
+      final c = make();
+      var n = 0;
+      c.addListener(() => n++);
+      c.skip();
+      c.back();
+      expect(n, 2);
+    });
+  });
+
+  group('submit', () {
+    test('a failure gives the HTTP status', () async {
+      routing.result = const TrainlogSubmitResult(
+        ok: false,
+        error: 'Error { status: 502, body: x }',
+      );
+      final c = make(geologs: [3]);
+      final r = await c.submit();
+      expect(r, isA<AddTripFailed>());
+      expect((r as AddTripFailed).errorCode, '502');
+      expect(c.isSubmitting, isFalse);
+      expect(inserted, isEmpty);
+      expect(deleted, isEmpty);
+    });
+
+    test('an unreadable failure is "unknown"', () async {
+      final r = await make().submit();
+      expect((r as AddTripFailed).errorCode, 'unknown');
+    });
+
+    test('saved without feedback still deletes the Geologs', () async {
+      routing.result = const TrainlogSubmitResult(
+        ok: true,
+        payload: <String, dynamic>{},
+      );
+      final r = await make(geologs: [4, 5]).submit();
+      expect(r, isA<AddTripSavedWithoutFeedback>());
+      expect(inserted, isEmpty);
+      expect(deleted, [
+        [4, 5],
+      ]);
+    });
+
+    test('saved: inserts the trip, past unknown date as -1', () async {
+      model.dateType = DateType.unknown;
+      model.isPast = true;
+      routing.result = TrainlogSubmitResult(
+        ok: true,
+        payload: {
+          'newTrip': <String, dynamic>{
+            'trip_id': 42,
+            'origin_station': 'Paris',
+            'destination_station': 'Lyon',
+            'type': 'train',
+            'path': [
+              [48.84, 2.37],
+              [45.76, 4.86],
+            ],
+          },
+        },
+      );
+      final c = make(geologs: [7]);
+      expect(await c.submit(), isA<AddTripSaved>());
+      expect(inserted.single.uid, '42');
+      expect(inserted.single.originStation, 'Paris');
+      expect(deleted, [
+        [7],
+      ]);
+    });
+
+    test('a second submit while one runs does nothing', () async {
+      final c = make();
+      final first = c.submit();
+      expect(c.isSubmitting, isTrue);
+      expect(await c.submit(), isA<AddTripBusy>());
+      await first;
+      expect(routing.calls, 1);
+    });
+  });
+
+  test('the next leg starts from the arrival', () {
+    model.vehicleType = VehicleType.bus;
+    model.arrivalStationName = 'Lyon';
+    model.arrivalLat = 45.76;
+    model.arrivalLong = 4.86;
+    model.dateType = DateType.unknown;
+    model.isPast = false;
+
+    final next = make().continuationModel();
+    expect(next.vehicleType, VehicleType.bus);
+    expect(next.departureStationName, 'Lyon');
+    expect(next.departureLat, 45.76);
+    expect(next.arrivalStationName, isNull);
+    expect(next.dateType, DateType.unknown);
+    expect(next.isPast, isFalse);
+  });
+}
