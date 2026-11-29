@@ -198,6 +198,41 @@ void main() {
       expect(find.byKey(const ValueKey('when-duration')), findsOneWidget);
     });
 
+    testWidgets('route: typing a manual name keeps the field focused', (
+      tester,
+    ) async {
+      await _pump(tester, const AddTripWizardCupertinoView());
+      _controller.pickVehicleType(VehicleType.train); // to the route step
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manual').first);
+      await tester.pumpAndSettle();
+      final field = find.byType(EditableText).first;
+      await tester.tap(field);
+      await tester.pump();
+      for (final text in ['G', 'Ga', 'Gar', 'Gare']) {
+        await tester.enterText(find.byType(EditableText).first, text);
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText).first)
+              .focusNode
+              .hasFocus,
+          isTrue,
+          reason: 'focus lost after "$text"',
+        );
+      }
+      expect(_model.departureStationName, 'Gare');
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        'Gare',
+      );
+    });
+
     testWidgets('route: a station row for each end', (tester) async {
       await _pump(tester, const _Host(RouteStepCupertino()));
       expect(find.byKey(const ValueKey('station-row-dep')), findsOneWidget);

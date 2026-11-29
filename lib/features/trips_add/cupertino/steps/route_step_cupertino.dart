@@ -127,6 +127,8 @@ class _EndpointState extends State<_Endpoint> {
   late final TextEditingController _name;
   late final TextEditingController _lat;
   late final TextEditingController _long;
+  final _latFocus = FocusNode();
+  final _longFocus = FocusNode();
   Timer? _debounce;
 
   RouteEndpointController get _end => widget.endpoint;
@@ -146,6 +148,8 @@ class _EndpointState extends State<_Endpoint> {
     _name.dispose();
     _lat.dispose();
     _long.dispose();
+    _latFocus.dispose();
+    _longFocus.dispose();
     super.dispose();
   }
 
@@ -235,7 +239,7 @@ class _EndpointState extends State<_Endpoint> {
                 Expanded(
                   child: _FieldRow(
                     label: loc.addTripLatitudeShort,
-                    child: _coordField(_lat, (v) {
+                    child: _coordField(_lat, _latFocus, (v) {
                       _end.setManualCoordinates(lat: v);
                     }),
                   ),
@@ -248,7 +252,7 @@ class _EndpointState extends State<_Endpoint> {
                 Expanded(
                   child: _FieldRow(
                     label: loc.addTripLongitudeShort,
-                    child: _coordField(_long, (v) {
+                    child: _coordField(_long, _longFocus, (v) {
                       _end.setManualCoordinates(long: v);
                     }),
                   ),
@@ -271,13 +275,7 @@ class _EndpointState extends State<_Endpoint> {
                 markerColor: isDeparture ? Colors.green : Colors.red,
                 marker: isDeparture ? Icons.location_pin : Icons.where_to_vote,
                 isCoordinateMovable: manual,
-                onCoordinateChanged: (lat, long) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _end.moveMarker(lat, long);
-                    _lat.text = lat.toString();
-                    _long.text = long.toString();
-                  });
-                },
+                onCoordinateChanged: _onMapMoved,
               ),
             ),
           ),
@@ -350,9 +348,36 @@ class _EndpointState extends State<_Endpoint> {
     );
   }
 
-  Widget _coordField(TextEditingController c, ValueChanged<String> onChanged) {
+  /// The map reports its centre on every move, its own too (a rebuild, the
+  /// recentring on typed coordinates): only a real move is written, and the
+  /// coordinate fields are not rewritten while one of them is being typed
+  /// in, or typing would loop through the map and lose the text.
+  void _onMapMoved(double lat, double long) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_end.manual) return;
+      final d = _end.current;
+      const epsilon = 1e-7;
+      if (d.lat != null &&
+          d.long != null &&
+          (d.lat! - lat).abs() < epsilon &&
+          (d.long! - long).abs() < epsilon) {
+        return;
+      }
+      if (_latFocus.hasFocus || _longFocus.hasFocus) return;
+      _end.moveMarker(lat, long);
+      _lat.text = lat.toStringAsFixed(6);
+      _long.text = long.toStringAsFixed(6);
+    });
+  }
+
+  Widget _coordField(
+    TextEditingController c,
+    FocusNode focus,
+    ValueChanged<String> onChanged,
+  ) {
     return CupertinoTextField.borderless(
       controller: c,
+      focusNode: focus,
       padding: const EdgeInsets.symmetric(vertical: 12),
       keyboardType: const TextInputType.numberWithOptions(
         decimal: true,
