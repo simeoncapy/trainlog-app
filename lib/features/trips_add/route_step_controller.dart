@@ -92,6 +92,17 @@ class RouteEndpointController extends ChangeNotifier {
     _write();
   }
 
+  /// A point placed by hand on the map, with its name.
+  void placeManually({
+    required String name,
+    required double lat,
+    required double long,
+  }) {
+    _manual = true;
+    _byHand = EndpointDraft(name: name, lat: lat, long: long);
+    _write();
+  }
+
   void setManualName(String name) {
     _byHand.name = name;
     _write();

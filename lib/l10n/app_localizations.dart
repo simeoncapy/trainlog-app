@@ -2130,6 +2130,36 @@ abstract class AppLocalizations {
   /// **'Delay (min)'**
   String get addTripDelayMinutes;
 
+  /// Row of the iOS station search that opens a full-screen map to place the point by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Place on the map'**
+  String get addTripPlaceOnMap;
+
+  /// Title of the iOS map picker for the departure
+  ///
+  /// In en, this message translates to:
+  /// **'Place the departure'**
+  String get addTripPlaceDeparture;
+
+  /// Title of the iOS map picker for the arrival
+  ///
+  /// In en, this message translates to:
+  /// **'Place the arrival'**
+  String get addTripPlaceArrival;
+
+  /// Button of the iOS map picker confirming the point under the pin
+  ///
+  /// In en, this message translates to:
+  /// **'Use this point'**
+  String get addTripConfirmPoint;
+
+  /// Under a station placed by hand on the map (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Placed on the map'**
+  String get addTripPlacedOnMap;
+
   /// No description provided for @addTripCurrency.
   ///
   /// In en, this message translates to:

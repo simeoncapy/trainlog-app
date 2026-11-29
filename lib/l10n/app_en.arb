@@ -634,6 +634,26 @@
   "@addTripDelayMinutes": {
     "description": "Label of the signed delay in minutes (negative: early)"
   },
+  "addTripPlaceOnMap": "Place on the map",
+  "@addTripPlaceOnMap": {
+    "description": "Row of the iOS station search that opens a full-screen map to place the point by hand"
+  },
+  "addTripPlaceDeparture": "Place the departure",
+  "@addTripPlaceDeparture": {
+    "description": "Title of the iOS map picker for the departure"
+  },
+  "addTripPlaceArrival": "Place the arrival",
+  "@addTripPlaceArrival": {
+    "description": "Title of the iOS map picker for the arrival"
+  },
+  "addTripConfirmPoint": "Use this point",
+  "@addTripConfirmPoint": {
+    "description": "Button of the iOS map picker confirming the point under the pin"
+  },
+  "addTripPlacedOnMap": "Placed on the map",
+  "@addTripPlacedOnMap": {
+    "description": "Under a station placed by hand on the map (iOS)"
+  },
   "addTripCurrency": "Currency",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"

@@ -1253,6 +1253,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripDelayMinutes => '遅延（分）';
 
   @override
+  String get addTripPlaceOnMap => '地図上に配置';
+
+  @override
+  String get addTripPlaceDeparture => '出発地を配置';
+
+  @override
+  String get addTripPlaceArrival => '到着地を配置';
+
+  @override
+  String get addTripConfirmPoint => 'この地点を使用';
+
+  @override
+  String get addTripPlacedOnMap => '地図上に配置済み';
+
+  @override
   String get addTripCurrency => '通貨';
 
   @override

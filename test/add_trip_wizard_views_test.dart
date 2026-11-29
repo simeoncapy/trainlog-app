@@ -198,39 +198,27 @@ void main() {
       expect(find.byKey(const ValueKey('when-duration')), findsOneWidget);
     });
 
-    testWidgets('route: typing a manual name keeps the field focused', (
+    testWidgets('route: a point placed on the map names the departure', (
       tester,
     ) async {
       await _pump(tester, const AddTripWizardCupertinoView());
       _controller.pickVehicleType(VehicleType.train); // to the route step
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Manual').first);
+      await tester.tap(find.byKey(const ValueKey('station-row-dep')));
       await tester.pumpAndSettle();
-      final field = find.byType(EditableText).first;
-      await tester.tap(field);
-      await tester.pump();
-      for (final text in ['G', 'Ga', 'Gar', 'Gare']) {
-        await tester.enterText(find.byType(EditableText).first, text);
-        for (var i = 0; i < 5; i++) {
-          await tester.pump(const Duration(milliseconds: 50));
-        }
-        expect(
-          tester
-              .widget<EditableText>(find.byType(EditableText).first)
-              .focusNode
-              .hasFocus,
-          isTrue,
-          reason: 'focus lost after "$text"',
-        );
-      }
-      expect(_model.departureStationName, 'Gare');
-      expect(
-        tester
-            .widget<EditableText>(find.byType(EditableText).first)
-            .controller
-            .text,
+      await tester.tap(find.text('Place on the map'));
+      await tester.pumpAndSettle();
+      final confirm = find.byKey(const ValueKey('map-picker-confirm'));
+      expect(confirm, findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('map-picker-name')),
         'Gare',
       );
+      await tester.pump();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(_model.departureStationName, 'Gare');
+      expect(find.text('Gare'), findsOneWidget);
     });
 
     testWidgets('route: a station row for each end', (tester) async {

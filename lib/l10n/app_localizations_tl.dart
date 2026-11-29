@@ -1265,6 +1265,21 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripDelayMinutes => 'Pagkaantala (min)';
 
   @override
+  String get addTripPlaceOnMap => 'Ilagay sa mapa';
+
+  @override
+  String get addTripPlaceDeparture => 'Ilagay ang pag-alis';
+
+  @override
+  String get addTripPlaceArrival => 'Ilagay ang pagdating';
+
+  @override
+  String get addTripConfirmPoint => 'Gamitin ang puntong ito';
+
+  @override
+  String get addTripPlacedOnMap => 'Inilagay sa mapa';
+
+  @override
   String get addTripCurrency => 'Pera';
 
   @override

@@ -1299,6 +1299,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTripDelayMinutes => 'Retard (min)';
 
   @override
+  String get addTripPlaceOnMap => 'Placer sur la carte';
+
+  @override
+  String get addTripPlaceDeparture => 'Placer le départ';
+
+  @override
+  String get addTripPlaceArrival => 'Placer l’arrivée';
+
+  @override
+  String get addTripConfirmPoint => 'Valider ce point';
+
+  @override
+  String get addTripPlacedOnMap => 'Placé sur la carte';
+
+  @override
   String get addTripCurrency => 'Devise';
 
   @override

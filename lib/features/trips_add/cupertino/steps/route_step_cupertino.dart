@@ -1,30 +1,34 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Colors, Icons, Theme;
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_map_picker.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/widgets/route_overview_map.dart';
 import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
-import 'package:trainlog_app/features/trips_add/widgets/mini_map_box.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
-import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
-import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 
-/// Departure and arrival, iOS: per end a section title with its route
-/// marker and a "By name | Manual" segmented control, an inset group with
-/// the station row (opening the glass search) or the name and coordinates,
-/// and a mini map; a round glass swap button between the two ends.
+/// Departure and arrival, iOS, as the directions of Apple Maps: one inset
+/// group with the two ends (their marker, "Departure" / "Arrival" as a
+/// caption, the station), joined by a dotted line, with a round glass swap
+/// button at the trailing edge; one map below showing both points.
+///
+/// A row opens the glass search above the keyboard; its first row, "Place
+/// on the map", opens a full-screen map to place the point by hand (the
+/// former "Manual" mode).
 class RouteStepCupertino extends StatefulWidget {
   const RouteStepCupertino({super.key});
 
@@ -32,11 +36,25 @@ class RouteStepCupertino extends StatefulWidget {
   State<RouteStepCupertino> createState() => _RouteStepCupertinoState();
 }
 
+/// What the station search resolves to: a station, or "place on the map".
+sealed class _Pick {
+  const _Pick();
+}
+
+class _StationPick extends _Pick {
+  const _StationPick(this.station);
+  final StationInfo station;
+}
+
+class _PlaceOnMap extends _Pick {
+  const _PlaceOnMap();
+}
+
 class _RouteStepCupertinoState extends State<RouteStepCupertino> {
   late final TripFormModel _model;
   late final RouteEndpointController _departure;
   late final RouteEndpointController _arrival;
-  int _generation = 0;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -48,6 +66,7 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _departure.dispose();
     _arrival.dispose();
     super.dispose();
@@ -58,8 +77,101 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
     _model.switchDepartureArrival();
     _departure.reload();
     _arrival.reload();
-    // New text fields, filled from the swapped values.
-    setState(() => _generation++);
+  }
+
+  /// Station search with the same pause as on Android, so typing does not
+  /// send one request per letter.
+  Future<List<_Pick>> _searchStations(String query, VehicleType vehicle) {
+    _debounce?.cancel();
+    if (query.trim().isEmpty) return Future.value(const []);
+    final done = Completer<List<_Pick>>();
+    final trainlog = context.read<TrainlogProvider>();
+    _debounce = Timer(const Duration(milliseconds: 400), () async {
+      final stations = await trainlog.fetchStations(query, vehicle);
+      done.complete([for (final s in stations) _StationPick(s)]);
+    });
+    return done.future;
+  }
+
+  Future<void> _edit(
+    RouteEndpointController end,
+    VehicleType vehicle,
+    Color colour,
+  ) async {
+    final loc = AppLocalizations.of(context)!;
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final picked = await showGlassSearchPage<_Pick>(
+      context,
+      placeholder: loc.searchStationHint(vehicle.name),
+      search: (q) => _searchStations(q, vehicle),
+      title: (p) => switch (p) {
+        _StationPick(:final station) => station.$2,
+        _PlaceOnMap() => loc.addTripPlaceOnMap,
+      },
+      subtitle: (p) => switch (p) {
+        _StationPick(:final station) =>
+          station.$5 ? loc.manual : (station.$4.isEmpty ? null : station.$4),
+        _PlaceOnMap() => null,
+      },
+      leading: (p) => switch (p) {
+        _StationPick(:final station) => Icon(
+          station.$5 ? CupertinoIcons.pencil : CupertinoIcons.location_solid,
+          color: station.$5 ? red : secondary,
+        ),
+        _PlaceOnMap() => const SizedBox.shrink(),
+      },
+      extraRow: GlassSearchExtraRow<_Pick>(
+        label: (_) => loc.addTripPlaceOnMap,
+        icon: CupertinoIcons.map_pin_ellipse,
+        value: (_) => const _PlaceOnMap(),
+      ),
+    );
+    if (!mounted || picked == null) return;
+    switch (picked) {
+      case _StationPick(:final station):
+        final (name, displayName, coords, address, isManual) = station;
+        end.pickStation(
+          name: name,
+          displayName: displayName,
+          lat: coords.latitude,
+          long: coords.longitude,
+          address: isManual ? loc.manual : address,
+        );
+      case _PlaceOnMap():
+        await _placeOnMap(end, vehicle, colour);
+    }
+  }
+
+  /// A point placed on the map, or null when the end has none yet.
+  static LatLng? _pointOf(EndpointDraft d) {
+    final lat = d.lat, long = d.long;
+    if (lat == null || long == null || d.name.isEmpty) return null;
+    return LatLng(lat, long);
+  }
+
+  Future<void> _placeOnMap(
+    RouteEndpointController end,
+    VehicleType vehicle,
+    Color colour,
+  ) async {
+    final loc = AppLocalizations.of(context)!;
+    final other = end.isDeparture ? _arrival : _departure;
+    final point = await showGlassMapPicker(
+      context,
+      title: end.isDeparture
+          ? loc.addTripPlaceDeparture
+          : loc.addTripPlaceArrival,
+      nameLabel: loc.nameField,
+      namePlaceholder: loc.manualNameStation(vehicle.name),
+      confirmLabel: loc.addTripConfirmPoint,
+      pinColour: colour,
+      // Start where this end is, else near the other one.
+      initial: _pointOf(end.current) ?? _pointOf(other.current),
+      initialName: end.manual ? end.current.name : '',
+    );
+    if (point == null) return;
+    end.placeManually(name: point.name, lat: point.lat, long: point.long);
   }
 
   @override
@@ -75,351 +187,240 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
     );
     final colour = palette[vehicle] ?? AppColors.amber;
 
-    return AddTripStepPage(
-      title: loc.addTripRouteTitle,
-      subtitle: loc.addTripRouteSubtitle,
-      children: [
-        _Endpoint(
-          key: ValueKey('departure-$_generation-${vehicle.name}'),
-          endpoint: _departure,
-          vehicle: vehicle,
-          colour: colour,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Center(
-            child: GlassIconButton(
-              key: const ValueKey('route-swap'),
-              icon: CupertinoIcons.arrow_up_arrow_down,
-              tooltip: loc.addTripSwapTooltip,
-              onPressed: _swap,
+    return ListenableBuilder(
+      listenable: Listenable.merge([_departure, _arrival, _model]),
+      builder: (context, _) {
+        final missing = _departure.hasError
+            ? _departure
+            : (_arrival.hasError ? _arrival : null);
+        return AddTripStepPage(
+          title: loc.addTripRouteTitle,
+          subtitle: loc.addTripRouteSubtitle,
+          children: [
+            Stack(
+              children: [
+                GlassFormGroup(
+                  separatorIndent: _EndRow.textIndent,
+                  children: [
+                    _EndRow(
+                      key: const ValueKey('station-row-dep'),
+                      end: _departure,
+                      vehicle: vehicle,
+                      colour: colour,
+                      onTap: () => _edit(_departure, vehicle, colour),
+                    ),
+                    _EndRow(
+                      key: const ValueKey('station-row-arr'),
+                      end: _arrival,
+                      vehicle: vehicle,
+                      colour: colour,
+                      onTap: () => _edit(_arrival, vehicle, colour),
+                    ),
+                  ],
+                ),
+                // The dotted line from one marker to the other.
+                PositionedDirectional(
+                  start: _EndRow.markerStart + _EndRow.markerSize / 2 - 1,
+                  top: _EndRow.height / 2 + _EndRow.markerSize / 2 + 5,
+                  height: _EndRow.height - _EndRow.markerSize - 10,
+                  child: IgnorePointer(
+                    child: _DottedLine(
+                      colour: CupertinoColors.systemGrey2.resolveFrom(context),
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  end: 12,
+                  top: _EndRow.height - 20,
+                  child: GlassIconButton(
+                    key: const ValueKey('route-swap'),
+                    icon: CupertinoIcons.arrow_up_arrow_down,
+                    size: 40,
+                    iconSize: 17,
+                    tooltip: loc.addTripSwapTooltip,
+                    onPressed: _swap,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ),
-        _Endpoint(
-          key: ValueKey('arrival-$_generation-${vehicle.name}'),
-          endpoint: _arrival,
-          vehicle: vehicle,
-          colour: colour,
-        ),
-      ],
+            if (missing != null)
+              AddTripFootnote(
+                loc.enterStation(
+                  missing.isDeparture ? 'departure' : 'arrival',
+                  vehicle.name,
+                ),
+                color: CupertinoColors.systemRed.resolveFrom(context),
+              ),
+            const SizedBox(height: 20),
+            ClipRSuperellipse(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(GlassFormGroup.radius),
+              ),
+              child: RouteOverviewMap(
+                departure: _pointOf(_departure.current),
+                arrival: _pointOf(_arrival.current),
+                colour: colour,
+                emptyMessage: loc.enterStation('departure', vehicle.name),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _Endpoint extends StatefulWidget {
-  const _Endpoint({
+/// One end in the group: its marker, "Departure" / "Arrival" as a caption,
+/// the station (or the search placeholder), and under it the address, or
+/// "Placed on the map" with the coordinates of a point placed by hand.
+class _EndRow extends StatefulWidget {
+  const _EndRow({
     super.key,
-    required this.endpoint,
+    required this.end,
     required this.vehicle,
     required this.colour,
+    required this.onTap,
   });
 
-  final RouteEndpointController endpoint;
+  final RouteEndpointController end;
   final VehicleType vehicle;
   final Color colour;
+  final VoidCallback onTap;
+
+  static const double height = 72;
+  static const double markerStart = 18;
+  static const double markerSize = 14;
+
+  /// Where the text starts: after the marker.
+  static const double textIndent = markerStart + markerSize + 14;
 
   @override
-  State<_Endpoint> createState() => _EndpointState();
+  State<_EndRow> createState() => _EndRowState();
 }
 
-class _EndpointState extends State<_Endpoint> {
-  late final TextEditingController _name;
-  late final TextEditingController _lat;
-  late final TextEditingController _long;
-  final _latFocus = FocusNode();
-  final _longFocus = FocusNode();
-  Timer? _debounce;
+class _EndRowState extends State<_EndRow> {
+  bool _pressed = false;
 
-  RouteEndpointController get _end => widget.endpoint;
-
-  @override
-  void initState() {
-    super.initState();
-    final manual = _end.manual ? _end.current : EndpointDraft(lat: 0, long: 0);
-    _name = TextEditingController(text: _end.manual ? manual.name : '');
-    _lat = TextEditingController(text: manual.lat?.toString() ?? '');
-    _long = TextEditingController(text: manual.long?.toString() ?? '');
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _name.dispose();
-    _lat.dispose();
-    _long.dispose();
-    _latFocus.dispose();
-    _longFocus.dispose();
-    super.dispose();
-  }
-
-  /// Station search with the same pause as on Android, so typing does not
-  /// send one request per letter.
-  Future<List<StationInfo>> _searchStations(String query) {
-    _debounce?.cancel();
-    if (query.trim().isEmpty) return Future.value(const []);
-    final done = Completer<List<StationInfo>>();
-    final trainlog = context.read<TrainlogProvider>();
-    _debounce = Timer(const Duration(milliseconds: 400), () async {
-      done.complete(await trainlog.fetchStations(query, widget.vehicle));
-    });
-    return done.future;
-  }
-
-  Future<void> _openSearch() async {
-    final loc = AppLocalizations.of(context)!;
-    final picked = await showGlassSearchPage<StationInfo>(
-      context,
-      placeholder: loc.searchStationHint(widget.vehicle.name),
-      search: _searchStations,
-      title: (s) => s.$2,
-      subtitle: (s) => s.$5 ? loc.manual : (s.$4.isEmpty ? null : s.$4),
-      leading: (s) => Icon(
-        s.$5 ? CupertinoIcons.pencil : CupertinoIcons.location_solid,
-        color: s.$5
-            ? CupertinoColors.systemRed.resolveFrom(context)
-            : CupertinoColors.secondaryLabel.resolveFrom(context),
-      ),
-    );
-    if (picked == null) return;
-    final (name, displayName, coords, address, isManual) = picked;
-    _end.pickStation(
-      name: name,
-      displayName: displayName,
-      lat: coords.latitude,
-      long: coords.longitude,
-      address: isManual && mounted ? loc.manual : address,
-    );
+  void _set(bool v) {
+    if (_pressed != v) setState(() => _pressed = v);
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
+    final end = widget.end;
+    final d = end.current;
+    final hasStation = d.name.isNotEmpty;
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final label = CupertinoColors.label.resolveFrom(context);
-    final isDeparture = _end.isDeparture;
+    final detail = !hasStation
+        ? null
+        : end.manual
+        ? '${loc.addTripPlacedOnMap} · '
+              '${d.lat?.toStringAsFixed(4)}, ${d.long?.toStringAsFixed(4)}'
+        : (d.address.isEmpty ? null : d.address);
 
-    return ListenableBuilder(
-      listenable: Listenable.merge([_end, _end.model]),
-      builder: (context, _) {
-        final d = _end.current;
-        final manual = _end.manual;
-        final hasStation = d.name.isNotEmpty;
-        final error = _end.hasError;
-
-        final rows = <Widget>[
-          if (!manual)
-            GlassFormRow(
-              key: ValueKey('station-row-${isDeparture ? 'dep' : 'arr'}'),
-              title: hasStation
-                  ? d.name
-                  : loc.searchStationHint(widget.vehicle.name),
-              leading: Icon(
-                CupertinoIcons.search,
-                size: 18,
-                color: hasStation ? AppColors.amber : secondary,
-              ),
-              trailing: const GlassDisclosure(),
-              onTap: _openSearch,
-            )
-          else ...[
-            _FieldRow(
-              label: loc.nameField,
-              child: CupertinoTextField.borderless(
-                controller: _name,
-                placeholder: loc.manualNameStation(widget.vehicle.name),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                style: text.bodyLarge?.copyWith(color: label, letterSpacing: 0),
-                onChanged: _end.setManualName,
-              ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: _FieldRow(
-                    label: loc.addTripLatitudeShort,
-                    child: _coordField(_lat, _latFocus, (v) {
-                      _end.setManualCoordinates(lat: v);
-                    }),
-                  ),
-                ),
-                Container(
-                  width: 0.5,
-                  height: 32,
-                  color: CupertinoColors.separator.resolveFrom(context),
-                ),
-                Expanded(
-                  child: _FieldRow(
-                    label: loc.addTripLongitudeShort,
-                    child: _coordField(_long, _longFocus, (v) {
-                      _end.setManualCoordinates(long: v);
-                    }),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: ClipRSuperellipse(
-              borderRadius: BorderRadius.circular(16),
-              child: MiniMapBox(
-                height: 120,
-                lat: d.lat,
-                long: d.long,
-                emptyMessage: loc.enterStation(
-                  isDeparture ? 'departure' : 'arrival',
-                  widget.vehicle.name,
-                ),
-                markerColor: isDeparture ? Colors.green : Colors.red,
-                marker: isDeparture ? Icons.location_pin : Icons.where_to_vote,
-                isCoordinateMovable: manual,
-                onCoordinateChanged: _onMapMoved,
-              ),
-            ),
-          ),
-        ];
-
-        final footnote = error
-            ? loc.enterStation(
-                isDeparture ? 'departure' : 'arrival',
-                widget.vehicle.name,
-              )
-            : manual
-            ? loc.addTripMapUsageHelper
-            : (d.address.isNotEmpty ? d.address : null);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _set(true),
+      onTapUp: (_) => _set(false),
+      onTapCancel: () => _set(false),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: _pressed ? 0 : 250),
+        color: _pressed
+            ? CupertinoColors.systemGrey4.resolveFrom(context)
+            : CupertinoColors.systemGrey4.resolveFrom(context).withAlpha(0),
+        height: _EndRow.height,
+        // The swap button sits over the trailing edge.
+        padding: const EdgeInsetsDirectional.only(
+          start: _EndRow.markerStart,
+          end: 64,
+        ),
+        child: Row(
           children: [
-            AddTripSectionTitle(
-              isDeparture ? loc.addTripDeparture : loc.addTripArrival,
-              leading: RouteEndpointMarker(
-                colour: widget.colour,
-                filled: !isDeparture,
-              ),
-              trailing: SizedBox(
-                width: 190,
-                child: AdaptiveSegmentedButton.build<bool>(
-                  context: context,
-                  segments: [
-                    AdaptiveSegmentedButtonSegment(
-                      value: false,
-                      label: Text(loc.addTripModeByName),
-                    ),
-                    AdaptiveSegmentedButtonSegment(
-                      value: true,
-                      label: Text(loc.addTripModeManual),
-                    ),
-                  ],
-                  selectedValue: manual,
-                  onChanged: _end.setManual,
-                ),
-              ),
+            RouteEndpointMarker(
+              colour: widget.colour,
+              filled: !end.isDeparture,
+              size: _EndRow.markerSize,
             ),
-            DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: ShapeDecoration(
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: const BorderRadius.all(
-                    Radius.circular(GlassFormGroup.radius),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    end.isDeparture ? loc.addTripDeparture : loc.addTripArrival,
+                    style: text.labelMedium?.copyWith(
+                      color: end.hasError
+                          ? CupertinoColors.systemRed.resolveFrom(context)
+                          : secondary,
+                      letterSpacing: 0,
+                    ),
                   ),
-                  side: error
-                      ? BorderSide(
-                          color: CupertinoColors.systemRed.resolveFrom(context),
-                          width: 1.5,
-                        )
-                      : BorderSide.none,
-                ),
+                  Text(
+                    hasStation
+                        ? d.name
+                        : loc.searchStationHint(widget.vehicle.name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: hasStation ? FontWeight.w600 : null,
+                      color: hasStation
+                          ? CupertinoColors.label.resolveFrom(context)
+                          : CupertinoColors.placeholderText.resolveFrom(
+                              context,
+                            ),
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: secondary,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                ],
               ),
-              child: GlassFormGroup(children: rows),
             ),
-            if (footnote != null)
-              AddTripFootnote(
-                footnote,
-                color: error
-                    ? CupertinoColors.systemRed.resolveFrom(context)
-                    : null,
-              ),
           ],
-        );
-      },
-    );
-  }
-
-  /// The map reports its centre on every move, its own too (a rebuild, the
-  /// recentring on typed coordinates): only a real move is written, and the
-  /// coordinate fields are not rewritten while one of them is being typed
-  /// in, or typing would loop through the map and lose the text.
-  void _onMapMoved(double lat, double long) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_end.manual) return;
-      final d = _end.current;
-      const epsilon = 1e-7;
-      if (d.lat != null &&
-          d.long != null &&
-          (d.lat! - lat).abs() < epsilon &&
-          (d.long! - long).abs() < epsilon) {
-        return;
-      }
-      if (_latFocus.hasFocus || _longFocus.hasFocus) return;
-      _end.moveMarker(lat, long);
-      _lat.text = lat.toStringAsFixed(6);
-      _long.text = long.toStringAsFixed(6);
-    });
-  }
-
-  Widget _coordField(
-    TextEditingController c,
-    FocusNode focus,
-    ValueChanged<String> onChanged,
-  ) {
-    return CupertinoTextField.borderless(
-      controller: c,
-      focusNode: focus,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      keyboardType: const TextInputType.numberWithOptions(
-        decimal: true,
-        signed: true,
+        ),
       ),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d*$')),
-      ],
-      style: AppTheme.monoFont.copyWith(
-        fontSize: Theme.of(context).textTheme.bodyLarge?.fontSize,
-        fontWeight: FontWeight.w700,
-        color: CupertinoColors.label.resolveFrom(context),
-      ),
-      onChanged: onChanged,
     );
   }
 }
 
-/// A row of a form group with a grey label before its field.
-class _FieldRow extends StatelessWidget {
-  const _FieldRow({required this.label, required this.child});
+/// A vertical dotted line filling its height.
+class _DottedLine extends StatelessWidget {
+  const _DottedLine({required this.colour});
 
-  final String label;
-  final Widget child;
+  final Color colour;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: CupertinoColors.secondaryLabel.resolveFrom(context),
-              letterSpacing: 0,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: child),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final count = (constraints.maxHeight / 6).floor().clamp(2, 40);
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < count; i++)
+              Container(
+                width: 2,
+                height: 2,
+                decoration: BoxDecoration(
+                  color: colour,
+                  shape: BoxShape.circle,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
