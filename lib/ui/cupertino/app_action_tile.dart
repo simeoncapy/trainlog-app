@@ -23,12 +23,13 @@ class AppActionTile extends StatefulWidget {
     this.wide = false,
   });
 
-  /// A full-width tile: the icon before the label, on one shorter line.
+  /// A full-width capsule: the icon at the leading edge, the label centred
+  /// (as Apple Maps' "Share My Location").
   final bool wide;
 
   /// Height of a tile, and of a [wide] one.
   static const double height = 64;
-  static const double wideHeight = 50;
+  static const double wideHeight = 52;
 
   @override
   State<AppActionTile> createState() => _AppActionTileState();
@@ -69,43 +70,77 @@ class _AppActionTileState extends State<AppActionTile> {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: bg,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
+              // Wide: a capsule, as Apple Maps' "Share My Location".
+              shape: widget.wide
+                  ? const StadiumBorder()
+                  : const RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
             ),
             child: SizedBox(
               height: widget.wide
                   ? AppActionTile.wideHeight
                   : AppActionTile.height,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Flex(
-                  direction: widget.wide ? Axis.horizontal : Axis.vertical,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(widget.icon, color: fg, size: 22),
-                    SizedBox(
-                      width: widget.wide ? 8 : 0,
-                      height: widget.wide ? 0 : 4,
-                    ),
-                    Flexible(
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0,
-                          fontSize: widget.wide
-                              ? Theme.of(context).textTheme.bodyLarge?.fontSize
-                              : null,
-                        ),
+              child: widget.wide
+                  // The icon at the leading edge, the label centred.
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            child: Icon(widget.icon, color: fg, size: 24),
+                          ),
+                          Expanded(
+                            child: Text(
+                              widget.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0,
+                                    fontSize: widget.wide
+                                        ? Theme.of(
+                                            context,
+                                          ).textTheme.bodyLarge?.fontSize
+                                        : null,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(width: 28),
+                        ],
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(widget.icon, color: fg, size: 22),
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0,
+                                  fontSize: widget.wide
+                                      ? Theme.of(
+                                          context,
+                                        ).textTheme.bodyLarge?.fontSize
+                                      : null,
+                                ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
             ),
           ),
         ),
