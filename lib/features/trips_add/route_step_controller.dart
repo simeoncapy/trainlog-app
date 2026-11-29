@@ -74,7 +74,7 @@ class RouteEndpointController extends ChangeNotifier {
     _write();
   }
 
-  /// A station picked in the search.
+  /// A station picked in the search; it replaces a point placed by hand.
   void pickStation({
     required String name,
     required String displayName,
@@ -82,6 +82,7 @@ class RouteEndpointController extends ChangeNotifier {
     required double long,
     required String address,
   }) {
+    _manual = false;
     _byName = EndpointDraft(
       name: displayName,
       baseName: name,

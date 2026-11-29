@@ -88,6 +88,24 @@ void main() {
       expect(model.departureGeoMode, isFalse);
     });
 
+    test('a station picked after a point placed by hand replaces it', () {
+      final model = TripFormModel();
+      final c = RouteEndpointController(model: model, isDeparture: true);
+      c.placeManually(name: 'Quai', lat: 45.0, long: 5.0);
+      expect(model.departureGeoMode, isTrue);
+      c.pickStation(
+        name: 'Lyon Part-Dieu',
+        displayName: 'Lyon Part-Dieu (FR)',
+        lat: 45.76,
+        long: 4.86,
+        address: 'Lyon',
+      );
+      expect(c.manual, isFalse);
+      expect(model.departureGeoMode, isFalse);
+      expect(model.departureStationName, 'Lyon Part-Dieu (FR)');
+      expect(model.departureLat, 45.76);
+    });
+
     test('each mode keeps its values', () {
       final model = TripFormModel();
       final c = RouteEndpointController(model: model, isDeparture: false);
