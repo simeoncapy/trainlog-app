@@ -9,6 +9,7 @@ class AppActionTile extends StatefulWidget {
   final String label;
   final Color background;
   final Color foreground;
+
   /// Null disables the tile, which turns grey (opaque, not dimmed).
   final VoidCallback? onTap;
 
@@ -19,7 +20,15 @@ class AppActionTile extends StatefulWidget {
     required this.background,
     required this.foreground,
     required this.onTap,
+    this.wide = false,
   });
+
+  /// A full-width tile: the icon before the label, on one shorter line.
+  final bool wide;
+
+  /// Height of a tile, and of a [wide] one.
+  static const double height = 64;
+  static const double wideHeight = 50;
 
   @override
   State<AppActionTile> createState() => _AppActionTileState();
@@ -65,22 +74,33 @@ class _AppActionTileState extends State<AppActionTile> {
               ),
             ),
             child: SizedBox(
-              height: 64,
+              height: widget.wide
+                  ? AppActionTile.wideHeight
+                  : AppActionTile.height,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
+                child: Flex(
+                  direction: widget.wide ? Axis.horizontal : Axis.vertical,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(widget.icon, color: fg, size: 22),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0,
+                    SizedBox(
+                      width: widget.wide ? 8 : 0,
+                      height: widget.wide ? 0 : 4,
+                    ),
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: fg,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0,
+                          fontSize: widget.wide
+                              ? Theme.of(context).textTheme.bodyLarge?.fontSize
+                              : null,
+                        ),
                       ),
                     ),
                   ],

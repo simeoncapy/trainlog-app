@@ -33,7 +33,6 @@ class VehicleTypeStepCupertino extends StatelessWidget {
 
     return AddTripStepPage(
       title: loc.addTripVehicleTypeTitle,
-      subtitle: loc.addTripVehicleTypeSubtitle,
       children: [
         GridView.count(
           crossAxisCount: 3,

@@ -22,9 +22,6 @@ import 'package:trainlog_app/ui/tokens/app_colors.dart';
 
 const double _barPadding = 6;
 
-/// Height of [AppActionTile].
-const double _actionTileHeight = 64;
-
 /// Space above the last step's tiles, in their footer.
 const double _footerTopPadding = 12;
 
@@ -180,7 +177,7 @@ class _AddTripWizardCupertinoViewState
     final barHeight = !showsBar
         ? 0.0
         : c.isLastStep
-        ? _actionTileHeight + _footerTopPadding
+        ? 2 * AppActionTile.wideHeight + 8 + _footerTopPadding
         : GlassPrimaryButton.height + 2 * _barPadding;
 
     return CupertinoPageScaffold(
@@ -402,7 +399,8 @@ class _BottomBar extends StatelessWidget {
 }
 
 /// The last step's actions, as the trip details sheet's action tiles:
-/// "Save and continue" tinted amber and "Save" filled amber, both opaque.
+/// "Save and continue" tinted amber above "Save" filled amber, full width
+/// (their labels are too long side by side), both opaque.
 class _SaveTiles extends StatelessWidget {
   const _SaveTiles({
     required this.background,
@@ -420,32 +418,32 @@ class _SaveTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final accent = CupertinoTheme.of(context).primaryColor;
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: AppActionTile(
-            key: const ValueKey('add-trip-save-continue'),
-            icon: CupertinoIcons.arrow_turn_down_right,
-            label: loc.continueTripButton,
-            // The tint laid on the footer, so the tile is not see-through.
-            background: Color.alphaBlend(
-              accent.withValues(alpha: 0.16),
-              background,
-            ),
-            foreground: accent,
-            onTap: enabled ? onSaveAndContinue : null,
+        AppActionTile(
+          key: const ValueKey('add-trip-save-continue'),
+          icon: CupertinoIcons.arrow_turn_down_right,
+          label: loc.continueTripButton,
+          // The tint laid on the footer, so the tile is not see-through.
+          background: Color.alphaBlend(
+            accent.withValues(alpha: 0.16),
+            background,
           ),
+          foreground: accent,
+          onTap: enabled ? onSaveAndContinue : null,
+          wide: true,
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: AppActionTile(
-            key: const ValueKey('add-trip-save'),
-            icon: CupertinoIcons.checkmark,
-            label: loc.validateButton,
-            background: accent,
-            foreground: AppColors.navy,
-            onTap: enabled ? onSave : null,
-          ),
+        const SizedBox(height: 8),
+        AppActionTile(
+          key: const ValueKey('add-trip-save'),
+          icon: CupertinoIcons.checkmark,
+          label: loc.validateButton,
+          background: accent,
+          foreground: AppColors.navy,
+          onTap: enabled ? onSave : null,
+          wide: true,
         ),
       ],
     );

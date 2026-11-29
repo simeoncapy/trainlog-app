@@ -33,13 +33,6 @@ class AddTripVehicleTypeStep extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            loc.addTripVehicleTypeSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
           const SizedBox(height: 20),
           VehicleTypeGrid(
             selected: model.vehicleType,
