@@ -20,7 +20,13 @@ class GlassInfoButton extends StatefulWidget {
     this.iconColor,
     this.padding = const EdgeInsets.only(left: 6),
     this.maxHeight,
+    this.overPlatformView = false,
   });
+
+  /// The popover opens over a platform view (a web view, a native map),
+  /// which the glass shader cannot read: it then blurs it with the live
+  /// backdrop filter instead (the package's `platformViewBackdrop`).
+  final bool overPlatformView;
 
   final String semanticLabel;
 
@@ -83,6 +89,7 @@ class _GlassInfoButtonState extends State<GlassInfoButton> {
         ),
         lg.GlassPopover(
           popoverWidth: widget.width,
+          platformViewBackdrop: widget.overPlatformView,
           popoverHeight: _height == null || widget.maxHeight == null
               ? _height
               : _height!.clamp(0, widget.maxHeight!).toDouble(),

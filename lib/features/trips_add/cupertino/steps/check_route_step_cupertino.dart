@@ -126,6 +126,8 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
                         semanticLabel: loc.helpTitle,
                         width: 300,
                         maxHeight: 360,
+                        // It opens over the routing web view.
+                        overPlatformView: true,
                         padding: const EdgeInsets.only(right: 10),
                         child: Text(
                           loc.addTripPathHelp,
