@@ -24,6 +24,8 @@ class DetailsStepCupertino extends StatelessWidget {
       subtitle: loc.addTripDetailsSubtitle,
       children: [
         GlassFormGroup(
+          // Under the text, past the icons.
+          separatorIndent: AddTripTextRow.textIndent,
           children: [
             AddTripTextRow(
               icon: Icons.route,
@@ -102,6 +104,10 @@ class AddTripTextRow extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final int? minLines;
   final TextInputType? keyboardType;
+
+  /// Where the text of a row with an icon starts: the icon's 16 + 20, and
+  /// the field's own 12.
+  static const double textIndent = 48;
 
   @override
   Widget build(BuildContext context) => _InitialTextField(

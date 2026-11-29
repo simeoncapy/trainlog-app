@@ -193,6 +193,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
             ),
           AddTripSectionTitle(loc.graphTypeItinerary),
           GlassFormGroup(
+            separatorIndent: 48, // under the text, past the icons
             children: [
               _StopRow(
                 name: model.departureStationName ?? '',
@@ -245,6 +246,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
     Icon icon(IconData data) => Icon(data, size: 20, color: secondary);
 
     return GlassFormGroup(
+      separatorIndent: 48, // under the text, past the icons
       children: [
         GlassFormRow(
           title: loc.addTripSummaryVehicle,

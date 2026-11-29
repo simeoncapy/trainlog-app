@@ -90,6 +90,17 @@ class _GlassInfoButtonState extends State<GlassInfoButton> {
         lg.GlassPopover(
           popoverWidth: widget.width,
           platformViewBackdrop: widget.overPlatformView,
+          // Over a platform view the plain blur leaves the text hard to
+          // read: a stronger blur and a frosted tint of the page colour.
+          settings: widget.overPlatformView
+              ? lg.LiquidGlassSettings(
+                  blur: 30,
+                  thickness: 10,
+                  glassColor: CupertinoColors.systemBackground
+                      .resolveFrom(context)
+                      .withValues(alpha: 0.72),
+                )
+              : null,
           popoverHeight: _height == null || widget.maxHeight == null
               ? _height
               : _height!.clamp(0, widget.maxHeight!).toDouble(),

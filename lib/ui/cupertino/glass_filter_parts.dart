@@ -391,9 +391,17 @@ class FilterPageDots extends StatelessWidget {
 /// iOS inset grouped section without icons: rounded card, hairline
 /// separators starting under the text.
 class GlassFormGroup extends StatelessWidget {
-  const GlassFormGroup({super.key, required this.children});
+  const GlassFormGroup({
+    super.key,
+    required this.children,
+    this.separatorIndent = 16,
+  });
 
   final List<Widget> children;
+
+  /// Where the separators start: under the text of rows that lead with an
+  /// icon, as in iOS lists.
+  final double separatorIndent;
 
   static const double radius = 26;
 
@@ -412,7 +420,7 @@ class GlassFormGroup extends StatelessWidget {
             for (int i = 0; i < children.length; i++) ...[
               if (i > 0)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 16),
+                  padding: EdgeInsetsDirectional.only(start: separatorIndent),
                   child: Container(height: 0.5, color: separator),
                 ),
               children[i],
