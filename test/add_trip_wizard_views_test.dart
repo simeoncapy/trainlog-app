@@ -12,12 +12,15 @@ import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_wizard_cupertino_view.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/details_step_cupertino.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/route_step_cupertino.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/material/add_trip_wizard_material_view.dart';
 import 'package:trainlog_app/features/trips_add/widgets/wizard_step_indicator.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 import 'fake_trainlog_server.dart';
@@ -30,6 +33,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget page, {
   DesignLanguage design = DesignLanguage.cupertino,
+  void Function(TripFormModel model)? prepare,
 }) async {
   AppPlatform.debugDesignOverride = design;
   // An iPhone-sized screen, so the grid is not under the bar.
@@ -47,6 +51,7 @@ Future<void> _pump(
     trainlog = TrainlogProvider(client: client);
   });
   _model = TripFormModel()..initState();
+  prepare?.call(_model);
   _controller = AddTripWizardController(
     model: _model,
     routingController: TrainlogWebPageController(),
@@ -138,6 +143,45 @@ void main() {
       expect(_model.visibility, TripVisibility.public);
       expect(find.byKey(const ValueKey('ticket-price')), findsOneWidget);
     });
+
+    testWidgets('when: a delay typed in minutes goes into the trip', (
+      tester,
+    ) async {
+      await _pump(tester, const _Host(WhenStepCupertino()), prepare: _stations);
+      expect(find.text('Departure'), findsOneWidget);
+      expect(find.text('Arrival'), findsOneWidget);
+      expect(find.byKey(const ValueKey('when-delay-dep')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('when-delayed-dep')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('when-delay-dep')),
+          matching: find.byType(EditableText),
+        ),
+        '+12',
+      );
+      expect(_model.delayDepartureMinute, 12);
+      expect(find.byKey(const ValueKey('when-actual-dep')), findsOneWidget);
+    });
+
+    testWidgets('when: date mode shows the day and the duration', (
+      tester,
+    ) async {
+      await _pump(tester, const _Host(WhenStepCupertino()), prepare: _stations);
+      await tester.tap(find.text('Date'));
+      await tester.pumpAndSettle();
+      expect(_model.dateType, DateType.date);
+      expect(find.byKey(const ValueKey('when-date-only')), findsOneWidget);
+      expect(find.byKey(const ValueKey('when-duration')), findsOneWidget);
+    });
+
+    testWidgets('route: a station row for each end', (tester) async {
+      await _pump(tester, const _Host(RouteStepCupertino()));
+      expect(find.byKey(const ValueKey('station-row-dep')), findsOneWidget);
+      expect(find.byKey(const ValueKey('station-row-arr')), findsOneWidget);
+      expect(find.byKey(const ValueKey('route-swap')), findsOneWidget);
+    });
   });
 
   testWidgets('Android wizard keeps its step indicator', (tester) async {
@@ -149,6 +193,34 @@ void main() {
     expect(find.byType(WizardStepIndicator), findsOneWidget);
     expect(find.text('How did you travel?'), findsOneWidget);
   });
+}
+
+void _stations(TripFormModel m) {
+  m.setDeparture(
+    name: 'Paris Gare de Lyon',
+    baseName: 'Paris Gare de Lyon',
+    lat: 48.8443,
+    long: 2.3744,
+    geoMode: false,
+    address: '',
+  );
+  m.setArrival(
+    name: 'Lyon Part-Dieu',
+    baseName: 'Lyon Part-Dieu',
+    lat: 45.7606,
+    long: 4.86,
+    geoMode: false,
+    address: '',
+  );
+}
+
+class _Host extends StatelessWidget {
+  const _Host(this.step);
+
+  final Widget step;
+
+  @override
+  Widget build(BuildContext context) => Material(child: step);
 }
 
 /// A step alone, as the wizard shows it.

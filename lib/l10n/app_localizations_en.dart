@@ -1275,6 +1275,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTripSkipShort => 'Skip';
 
   @override
+  String get addTripScheduled => 'Scheduled';
+
+  @override
+  String get addTripDelayMinutes => 'Delay (min)';
+
+  @override
   String get addTripCurrency => 'Currency';
 
   @override

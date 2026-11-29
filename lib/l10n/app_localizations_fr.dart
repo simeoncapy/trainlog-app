@@ -1293,6 +1293,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTripSkipShort => 'Passer';
 
   @override
+  String get addTripScheduled => 'Prévu';
+
+  @override
+  String get addTripDelayMinutes => 'Retard (min)';
+
+  @override
   String get addTripCurrency => 'Devise';
 
   @override

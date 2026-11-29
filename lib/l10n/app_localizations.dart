@@ -2118,6 +2118,18 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get addTripSkipShort;
 
+  /// Label of the scheduled date and time row of one end of a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get addTripScheduled;
+
+  /// Label of the signed delay in minutes (negative: early)
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (min)'**
+  String get addTripDelayMinutes;
+
   /// No description provided for @addTripCurrency.
   ///
   /// In en, this message translates to:

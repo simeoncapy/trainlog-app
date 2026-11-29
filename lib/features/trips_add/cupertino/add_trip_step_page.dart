@@ -30,39 +30,61 @@ class AddTripStepPage extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.children,
+    this.keepChildrenAlive = false,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> children;
 
+  /// Builds every child even off screen (a web view that must keep its
+  /// state while scrolled away), instead of a lazy list.
+  final bool keepChildrenAlive;
+
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16, 8, 16, AddTripBarInset.of(context) + 16),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            title,
-            style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
-          ),
+    final padding = EdgeInsets.fromLTRB(
+      16,
+      8,
+      16,
+      AddTripBarInset.of(context) + 16,
+    );
+    final content = [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          title,
+          style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
         ),
-        if (subtitle != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-            child: Text(
-              subtitle!,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                letterSpacing: 0,
-              ),
+      ),
+      if (subtitle != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+          child: Text(
+            subtitle!,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              letterSpacing: 0,
             ),
           ),
-        const SizedBox(height: 20),
-        ...children,
-      ],
+        ),
+      const SizedBox(height: 20),
+      ...children,
+    ];
+    if (keepChildrenAlive) {
+      return SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: content,
+        ),
+      );
+    }
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: padding,
+      children: content,
     );
   }
 }

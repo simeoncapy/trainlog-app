@@ -4,14 +4,14 @@ import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/check_route_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/details_step_cupertino.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/operator_step_cupertino.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/route_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/vehicle_type_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/open_add_trip_wizard.dart';
-import 'package:trainlog_app/features/trips_add/steps/add_trip_check_route_step.dart';
-import 'package:trainlog_app/features/trips_add/steps/add_trip_operator_step.dart';
-import 'package:trainlog_app/features/trips_add/steps/add_trip_route_step.dart';
-import 'package:trainlog_app/features/trips_add/steps/add_trip_when_step.dart';
+import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupertino.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
@@ -66,12 +66,12 @@ class _AddTripWizardCupertinoViewState
 
   Widget _stepPage(AddTripStep step) => switch (step) {
     AddTripStep.vehicleType => const VehicleTypeStepCupertino(),
-    AddTripStep.route => const AddTripRouteStep(),
-    AddTripStep.operator => const AddTripOperatorStep(),
-    AddTripStep.when => const AddTripWhenStep(),
+    AddTripStep.route => const RouteStepCupertino(),
+    AddTripStep.operator => const OperatorStepCupertino(),
+    AddTripStep.when => const WhenStepCupertino(),
     AddTripStep.details => const DetailsStepCupertino(),
     AddTripStep.ticket => const TicketStepCupertino(),
-    AddTripStep.checkRoute => AddTripCheckRouteStep(
+    AddTripStep.checkRoute => CheckRouteStepCupertino(
       routingController: _controller.routingController,
       onLoading: (value) {
         if (mounted) _controller.isRouterLoading = value;

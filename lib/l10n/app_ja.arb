@@ -362,6 +362,8 @@
   "addTripOperatorTripCount": "{count, plural, other {{count} 件の旅行}}",
   "addTripSkipButton": "スキップ — わからない",
   "addTripSkipShort": "スキップ",
+  "addTripScheduled": "予定",
+  "addTripDelayMinutes": "遅延（分）",
   "addTripCurrency": "通貨",
   "addTripExitConfirmationDialogueTitle": "終了しますか？",
   "addTripExitConfirmationDialogueContent": "旅行データが変更されました。データは失われます。旅行の作成を本当に終了しますか？",

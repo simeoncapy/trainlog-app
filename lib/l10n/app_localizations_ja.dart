@@ -1247,6 +1247,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripSkipShort => 'スキップ';
 
   @override
+  String get addTripScheduled => '予定';
+
+  @override
+  String get addTripDelayMinutes => '遅延（分）';
+
+  @override
   String get addTripCurrency => '通貨';
 
   @override

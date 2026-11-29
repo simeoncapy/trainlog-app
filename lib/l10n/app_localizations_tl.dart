@@ -1259,6 +1259,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripSkipShort => 'Laktawan';
 
   @override
+  String get addTripScheduled => 'Nakaiskedyul';
+
+  @override
+  String get addTripDelayMinutes => 'Pagkaantala (min)';
+
+  @override
   String get addTripCurrency => 'Pera';
 
   @override

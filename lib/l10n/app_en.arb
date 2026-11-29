@@ -626,6 +626,14 @@
   },
   "addTripSkipButton": "Skip — I don't know",
   "addTripSkipShort": "Skip",
+  "addTripScheduled": "Scheduled",
+  "@addTripScheduled": {
+    "description": "Label of the scheduled date and time row of one end of a trip"
+  },
+  "addTripDelayMinutes": "Delay (min)",
+  "@addTripDelayMinutes": {
+    "description": "Label of the signed delay in minutes (negative: early)"
+  },
   "addTripCurrency": "Currency",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"
