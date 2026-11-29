@@ -12,7 +12,10 @@ Future<bool> openAddTripWizard(BuildContext context) async {
   final didSave = await Navigator.of(
     context,
     rootNavigator: true,
-  ).push<bool>(_wizardRoute(TripFormModel()));
+  ).push<bool>(
+    // No vehicle until the user picks one (the model defaults to train).
+    _wizardRoute(TripFormModel()..vehicleType = null),
+  );
   return didSave == true;
 }
 
