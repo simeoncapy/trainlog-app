@@ -92,8 +92,10 @@ class _AddTripWizardCupertinoViewState
     _closeKeyboard();
     switch (_controller.next()) {
       case AddTripNextResult.invalid:
-        AdaptiveInformationMessage.showInfo(
+        AdaptiveInformationMessage.showInfoWithIcon(
+          context,
           AppLocalizations.of(context)!.fillRequiredFields,
+          kind: AdaptiveMessageKind.error,
         );
       case AddTripNextResult.moved:
         break;
@@ -143,8 +145,10 @@ class _AddTripWizardCupertinoViewState
       case AddTripBusy():
         return;
       case AddTripFailed(:final errorCode):
-        AdaptiveInformationMessage.showInfo(
+        AdaptiveInformationMessage.showInfoWithIcon(
+          context,
           loc.addTripFinishErrorMsg(errorCode),
+          kind: AdaptiveMessageKind.error,
         );
       case AddTripSavedWithoutFeedback():
         AdaptiveInformationMessage.showInfo(loc.addTripFinishFeedbackWarning);

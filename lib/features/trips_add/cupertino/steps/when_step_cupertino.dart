@@ -187,7 +187,11 @@ class _EndTimes extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final initial = c.actualTime(departure);
     if (initial == null) {
-      AdaptiveInformationMessage.showInfo(loc.addTripSelectScheduledTimeFirst);
+      AdaptiveInformationMessage.showInfoWithIcon(
+        context,
+        loc.addTripSelectScheduledTimeFirst,
+        kind: AdaptiveMessageKind.error,
+      );
       return;
     }
     final picked = await showGlassDateTimeWheel(
