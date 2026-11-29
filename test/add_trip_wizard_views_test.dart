@@ -17,6 +17,7 @@ import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupert
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/material/add_trip_wizard_material_view.dart';
 import 'package:trainlog_app/features/trips_add/widgets/wizard_step_indicator.dart';
+import 'package:trainlog_app/widgets/trip_form/vehicle_type_grid.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -94,20 +95,23 @@ void main() {
   tearDown(() => AppPlatform.debugDesignOverride = null);
 
   group('iOS wizard', () {
-    testWidgets('first step: vehicle tiles, Continue, no back nor skip', (
+    testWidgets('first step: vehicle tiles, no Continue, back nor skip', (
       tester,
     ) async {
       await _pump(tester, const AddTripWizardCupertinoView());
 
       expect(find.text('How did you travel?'), findsOneWidget);
       expect(find.byKey(const ValueKey('vehicle-tile-bus')), findsOneWidget);
-      expect(find.byKey(const ValueKey('add-trip-continue')), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-trip-continue')), findsNothing);
       expect(find.byKey(const ValueKey('add-trip-skip')), findsNothing);
       expect(find.byTooltip('Back'), findsNothing);
 
+      // A tile picks the vehicle and moves on.
       await tester.tap(find.byKey(const ValueKey('vehicle-tile-bus')));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(_model.vehicleType, VehicleType.bus);
+      expect(_controller.step, AddTripStep.route);
+      expect(find.byKey(const ValueKey('add-trip-continue')), findsOneWidget);
     });
 
     testWidgets('✕ closes at once while nothing was changed', (tester) async {
@@ -192,6 +196,11 @@ void main() {
     );
     expect(find.byType(WizardStepIndicator), findsOneWidget);
     expect(find.text('How did you travel?'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    await tester.tap(find.byType(VehicleTypeCard).first);
+    await tester.pumpAndSettle();
+    expect(_controller.step, AddTripStep.route);
+    expect(find.text('Continue'), findsOneWidget);
   });
 }
 

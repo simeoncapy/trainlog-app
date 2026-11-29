@@ -325,10 +325,11 @@ class _AddTripWizardMaterialViewState extends State<AddTripWizardMaterialView> {
                 ),
 
                 // Sticky footer with the page progression button(s)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  child: _stickyFooter(),
-                ),
+                if (_controller.isLastStep || _controller.showsContinue)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    child: _stickyFooter(),
+                  ),
               ],
             ),
 

@@ -52,7 +52,7 @@ class VehicleTypeStepCupertino extends StatelessWidget {
                 selected: type == selected,
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  controller.selectVehicleType(type);
+                  controller.pickVehicleType(type);
                 },
               ),
           ],

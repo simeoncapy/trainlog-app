@@ -43,7 +43,8 @@ class AddTripVehicleTypeStep extends StatelessWidget {
           const SizedBox(height: 20),
           VehicleTypeGrid(
             selected: model.vehicleType,
-            onSelected: context.read<AddTripWizardController>().selectVehicleType,
+            columns: 3,
+            onSelected: context.read<AddTripWizardController>().pickVehicleType,
           ),
         ],
       ),

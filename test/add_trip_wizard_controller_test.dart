@@ -167,6 +167,18 @@ void main() {
   });
 
   group('vehicle type', () {
+    test('a picked vehicle moves on; no Continue on that step', () {
+      final c = make();
+      expect(c.showsContinue, isFalse);
+      c.pickVehicleType(VehicleType.bus);
+      expect(model.vehicleType, VehicleType.bus);
+      expect(c.step, AddTripStep.route);
+      expect(c.showsContinue, isTrue);
+      // Picking again from a later step does not skip ahead.
+      c.pickVehicleType(VehicleType.tram);
+      expect(c.step, AddTripStep.route);
+    });
+
     void setStations() {
       model.setDeparture(name: 'Paris', lat: 48.8, long: 2.3, geoMode: false);
       model.setArrival(name: 'Lyon', lat: 45.7, long: 4.8, geoMode: false);

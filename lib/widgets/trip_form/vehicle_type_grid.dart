@@ -4,7 +4,7 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 
-/// Two-column grid of large selectable vehicle category cards.
+/// Grid (two columns by default) of large selectable vehicle category cards.
 ///
 /// Unselected cards show their icon in the vehicle colour from the user's map
 /// colour palette; the selected card is filled with the theme primary colour.
@@ -18,7 +18,11 @@ class VehicleTypeGrid extends StatelessWidget {
     this.currentLabel,
     this.currentType,
     this.isEnabled,
+    this.columns = 2,
   });
+
+  /// Cards per row; 3 makes them squarer.
+  final int columns;
 
   /// Vehicle categories offered by the picker: every vehicle type a trip can
   /// be created with.
@@ -45,12 +49,12 @@ class VehicleTypeGrid extends StatelessWidget {
     final colours = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
 
     return GridView.count(
-      crossAxisCount: 2,
+      crossAxisCount: columns,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.6,
+      childAspectRatio: columns >= 3 ? 1.0 : 1.6,
       children: [
         for (final type in vehicleTypes)
           VehicleTypeCard(

@@ -117,6 +117,21 @@ class AddTripWizardController extends ChangeNotifier {
   bool get isLastStep => _currentStep == totalSteps - 1;
   bool get canSkip => step.canSkip;
 
+  /// Picking a vehicle moves on to the next step, so the first step has no
+  /// Continue button. Set to false to bring the button back (both designs).
+  static const bool advanceOnVehicleSelection = true;
+
+  /// Whether the bottom bar shows Continue on this step.
+  bool get showsContinue =>
+      !(advanceOnVehicleSelection && step == AddTripStep.vehicleType);
+
+  /// A vehicle tile tapped: selects it and, on the vehicle step, moves on
+  /// (also when the tile was already selected, e.g. after going back).
+  void pickVehicleType(VehicleType type) {
+    selectVehicleType(type);
+    if (advanceOnVehicleSelection && step == AddTripStep.vehicleType) next();
+  }
+
   bool get isRouterLoading => _isRouterLoading;
   bool get hasRoutingError => _hasRoutingError;
   bool get isSubmitting => _isSubmitting;

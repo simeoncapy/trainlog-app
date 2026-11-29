@@ -169,11 +169,12 @@ class _AddTripWizardCupertinoViewState
             ? media.viewInsets.bottom
             : media.padding.bottom) +
         8;
-    final barButtons = c.isLastStep ? 2 : 1;
-    final barHeight =
-        barButtons * GlassPrimaryButton.height +
-        (barButtons - 1) * 8 +
-        2 * _barPadding;
+    final barButtons = c.isLastStep ? 2 : (c.showsContinue ? 1 : 0);
+    final barHeight = barButtons == 0
+        ? 0.0
+        : barButtons * GlassPrimaryButton.height +
+              (barButtons - 1) * 8 +
+              2 * _barPadding;
 
     return CupertinoPageScaffold(
       resizeToAvoidBottomInset: false,
@@ -207,43 +208,45 @@ class _AddTripWizardCupertinoViewState
             ],
           ),
           // The page fades out under the bar.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: barBottom + barHeight + 16,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      background.withValues(alpha: 0),
-                      background.withValues(alpha: 0.85),
-                    ],
+          if (barButtons > 0)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: barBottom + barHeight + 16,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        background.withValues(alpha: 0),
+                        background.withValues(alpha: 0.85),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: barBottom,
-            child: _BottomBar(
-              isLastStep: c.isLastStep,
-              canSkip: c.canSkip,
-              saveEnabled: c.saveActionsEnabled && !c.isSubmitting,
-              onNext: _next,
-              onSkip: () {
-                _closeKeyboard();
-                c.skip();
-              },
-              onSave: () => _save(),
-              onSaveAndContinue: () => _save(continueTrip: true),
+          if (barButtons > 0)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: barBottom,
+              child: _BottomBar(
+                isLastStep: c.isLastStep,
+                canSkip: c.canSkip,
+                saveEnabled: c.saveActionsEnabled && !c.isSubmitting,
+                onNext: _next,
+                onSkip: () {
+                  _closeKeyboard();
+                  c.skip();
+                },
+                onSave: () => _save(),
+                onSaveAndContinue: () => _save(continueTrip: true),
+              ),
             ),
-          ),
           if (c.isSubmitting) _SubmittingOverlay(background: background),
         ],
       ),
