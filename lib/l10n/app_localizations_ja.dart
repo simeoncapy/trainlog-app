@@ -1993,4 +1993,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tripsCountFiltered => '絞り込み中';
+
+  @override
+  String get discardChangesTitle => '変更を破棄しますか？';
+
+  @override
+  String get discardChangesMessage => '行った変更は保存されません。';
+
+  @override
+  String get discardChangesConfirm => '変更を破棄';
+
+  @override
+  String get discardChangesKeepEditing => '編集を続ける';
+
+  @override
+  String get editTripChangeVehicle => '変更';
+
+  @override
+  String get editTripSoonBadge => '近日公開';
 }
