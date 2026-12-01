@@ -1290,6 +1290,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTripSkipButton => 'Passer — je ne sais pas';
 
   @override
+  String get addTripSkipShort => 'Passer';
+
+  @override
+  String get addTripScheduled => 'Prévu';
+
+  @override
+  String get addTripDelayMinutes => 'Retard (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Placer sur la carte';
+
+  @override
+  String get addTripPlaceDeparture => 'Placer le départ';
+
+  @override
+  String get addTripPlaceArrival => 'Placer l’arrivée';
+
+  @override
+  String get addTripConfirmPoint => 'Valider ce point';
+
+  @override
+  String get addTripPlacedOnMap => 'Placé sur la carte';
+
+  @override
+  String get addTripCurrency => 'Devise';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Arrêter la création ?';
 
   @override
@@ -1348,6 +1375,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Le départ est après l\'arrivée !';
+
+  @override
+  String get addTripMissingDate => 'Sélectionnez la date';
+
+  @override
+  String get addTripMissingTime => 'Sélectionnez l\'heure';
+
+  @override
+  String get addTripMissingDateAndTime => 'Sélectionnez la date et l\'heure';
 
   @override
   String get addTripNotes => 'Note';

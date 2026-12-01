@@ -391,9 +391,17 @@ class FilterPageDots extends StatelessWidget {
 /// iOS inset grouped section without icons: rounded card, hairline
 /// separators starting under the text.
 class GlassFormGroup extends StatelessWidget {
-  const GlassFormGroup({super.key, required this.children});
+  const GlassFormGroup({
+    super.key,
+    required this.children,
+    this.separatorIndent = 16,
+  });
 
   final List<Widget> children;
+
+  /// Where the separators start: under the text of rows that lead with an
+  /// icon, as in iOS lists.
+  final double separatorIndent;
 
   static const double radius = 26;
 
@@ -412,7 +420,11 @@ class GlassFormGroup extends StatelessWidget {
             for (int i = 0; i < children.length; i++) ...[
               if (i > 0)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 16),
+                  // Stops short of the trailing edge, as AppGroupedSection.
+                  padding: EdgeInsetsDirectional.only(
+                    start: separatorIndent,
+                    end: 16,
+                  ),
                   child: Container(height: 0.5, color: separator),
                 ),
               children[i],
@@ -653,7 +665,8 @@ class _GlassFormMenuRowState<T> extends State<GlassFormMenuRow<T>> {
 }
 
 /// iOS compact date button (as in Calendar): grey rounded rectangle holding
-/// the date, tinted when set. [onClear] adds a small clear button after it.
+/// the date, tinted when set ([tinted]; the label colour otherwise, as the
+/// system picker). [onClear] adds a small clear button after it.
 class GlassDateButton extends StatelessWidget {
   const GlassDateButton({
     super.key,
@@ -661,12 +674,14 @@ class GlassDateButton extends StatelessWidget {
     required this.isSet,
     required this.onTap,
     this.onClear,
+    this.tinted = true,
   });
 
   final String text;
   final bool isSet;
   final VoidCallback onTap;
   final VoidCallback? onClear;
+  final bool tinted;
 
   @override
   Widget build(BuildContext context) {
@@ -689,9 +704,11 @@ class GlassDateButton extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: 17,
-                color: isSet
+                color: !isSet
+                    ? CupertinoColors.secondaryLabel.resolveFrom(context)
+                    : tinted
                     ? tint
-                    : CupertinoColors.secondaryLabel.resolveFrom(context),
+                    : CupertinoColors.label.resolveFrom(context),
               ),
             ),
           ),

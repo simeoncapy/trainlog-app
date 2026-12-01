@@ -1244,6 +1244,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripSkipButton => 'スキップ — わからない';
 
   @override
+  String get addTripSkipShort => 'スキップ';
+
+  @override
+  String get addTripScheduled => '予定';
+
+  @override
+  String get addTripDelayMinutes => '遅延（分）';
+
+  @override
+  String get addTripPlaceOnMap => '地図上に配置';
+
+  @override
+  String get addTripPlaceDeparture => '出発地を配置';
+
+  @override
+  String get addTripPlaceArrival => '到着地を配置';
+
+  @override
+  String get addTripConfirmPoint => 'この地点を使用';
+
+  @override
+  String get addTripPlacedOnMap => '地図上に配置済み';
+
+  @override
+  String get addTripCurrency => '通貨';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => '終了しますか？';
 
   @override
@@ -1301,6 +1328,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => '出発時間は到着時間より後です!';
+
+  @override
+  String get addTripMissingDate => '日付を選んでください';
+
+  @override
+  String get addTripMissingTime => '時刻を選んでください';
+
+  @override
+  String get addTripMissingDateAndTime => '日付と時刻を選んでください';
 
   @override
   String get addTripNotes => 'メモ';

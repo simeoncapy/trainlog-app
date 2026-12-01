@@ -625,6 +625,36 @@
     }
   },
   "addTripSkipButton": "Skip — I don't know",
+  "addTripSkipShort": "Skip",
+  "addTripScheduled": "Scheduled",
+  "@addTripScheduled": {
+    "description": "Label of the scheduled date and time row of one end of a trip"
+  },
+  "addTripDelayMinutes": "Delay (min)",
+  "@addTripDelayMinutes": {
+    "description": "Label of the signed delay in minutes (negative: early)"
+  },
+  "addTripPlaceOnMap": "Place on the map",
+  "@addTripPlaceOnMap": {
+    "description": "Row of the iOS station search that opens a full-screen map to place the point by hand"
+  },
+  "addTripPlaceDeparture": "Place the departure",
+  "@addTripPlaceDeparture": {
+    "description": "Title of the iOS map picker for the departure"
+  },
+  "addTripPlaceArrival": "Place the arrival",
+  "@addTripPlaceArrival": {
+    "description": "Title of the iOS map picker for the arrival"
+  },
+  "addTripConfirmPoint": "Use this point",
+  "@addTripConfirmPoint": {
+    "description": "Button of the iOS map picker confirming the point under the pin"
+  },
+  "addTripPlacedOnMap": "Placed on the map",
+  "@addTripPlacedOnMap": {
+    "description": "Under a station placed by hand on the map (iOS)"
+  },
+  "addTripCurrency": "Currency",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"
   },
@@ -647,6 +677,12 @@
   "addTripFuture": "Future",
   "timezoneInformation": "The time zones are based on the coordinates of the departure and the arrival.",
   "addTripDepartureAfterArrival": "Departure after arrival!",
+  "addTripMissingDate": "Select the date",
+  "addTripMissingTime": "Select the time",
+  "addTripMissingDateAndTime": "Select the date and time",
+  "@addTripMissingDate": {
+    "description": "Red footnote under an end of the when step when its date is missing"
+  },
   "addTripNotes": "Note",
   "addTripTicketTitle": "Ticket",
   "addTripPurchaseDate": "Purchase date",

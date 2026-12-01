@@ -2112,6 +2112,60 @@ abstract class AppLocalizations {
   /// **'Skip — I don\'t know'**
   String get addTripSkipButton;
 
+  /// No description provided for @addTripSkipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get addTripSkipShort;
+
+  /// Label of the scheduled date and time row of one end of a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get addTripScheduled;
+
+  /// Label of the signed delay in minutes (negative: early)
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (min)'**
+  String get addTripDelayMinutes;
+
+  /// Row of the iOS station search that opens a full-screen map to place the point by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Place on the map'**
+  String get addTripPlaceOnMap;
+
+  /// Title of the iOS map picker for the departure
+  ///
+  /// In en, this message translates to:
+  /// **'Place the departure'**
+  String get addTripPlaceDeparture;
+
+  /// Title of the iOS map picker for the arrival
+  ///
+  /// In en, this message translates to:
+  /// **'Place the arrival'**
+  String get addTripPlaceArrival;
+
+  /// Button of the iOS map picker confirming the point under the pin
+  ///
+  /// In en, this message translates to:
+  /// **'Use this point'**
+  String get addTripConfirmPoint;
+
+  /// Under a station placed by hand on the map (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Placed on the map'**
+  String get addTripPlacedOnMap;
+
+  /// No description provided for @addTripCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get addTripCurrency;
+
   /// No description provided for @addTripExitConfirmationDialogueTitle.
   ///
   /// In en, this message translates to:
@@ -2225,6 +2279,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Departure after arrival!'**
   String get addTripDepartureAfterArrival;
+
+  /// Red footnote under an end of the when step when its date is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date'**
+  String get addTripMissingDate;
+
+  /// No description provided for @addTripMissingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the time'**
+  String get addTripMissingTime;
+
+  /// No description provided for @addTripMissingDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date and time'**
+  String get addTripMissingDateAndTime;
 
   /// No description provided for @addTripNotes.
   ///

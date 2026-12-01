@@ -1256,6 +1256,33 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripSkipButton => 'Laktawan — hindi ko alam';
 
   @override
+  String get addTripSkipShort => 'Laktawan';
+
+  @override
+  String get addTripScheduled => 'Nakaiskedyul';
+
+  @override
+  String get addTripDelayMinutes => 'Pagkaantala (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Ilagay sa mapa';
+
+  @override
+  String get addTripPlaceDeparture => 'Ilagay ang pag-alis';
+
+  @override
+  String get addTripPlaceArrival => 'Ilagay ang pagdating';
+
+  @override
+  String get addTripConfirmPoint => 'Gamitin ang puntong ito';
+
+  @override
+  String get addTripPlacedOnMap => 'Inilagay sa mapa';
+
+  @override
+  String get addTripCurrency => 'Pera';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Gusto mo umexit?';
 
   @override
@@ -1314,6 +1341,15 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Departure pagkatapos ng arrival!';
+
+  @override
+  String get addTripMissingDate => 'Pumili ng petsa';
+
+  @override
+  String get addTripMissingTime => 'Pumili ng oras';
+
+  @override
+  String get addTripMissingDateAndTime => 'Pumili ng petsa at oras';
 
   @override
   String get addTripNotes => 'Note';

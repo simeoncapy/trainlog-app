@@ -1272,6 +1272,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTripSkipButton => 'Skip — I don\'t know';
 
   @override
+  String get addTripSkipShort => 'Skip';
+
+  @override
+  String get addTripScheduled => 'Scheduled';
+
+  @override
+  String get addTripDelayMinutes => 'Delay (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Place on the map';
+
+  @override
+  String get addTripPlaceDeparture => 'Place the departure';
+
+  @override
+  String get addTripPlaceArrival => 'Place the arrival';
+
+  @override
+  String get addTripConfirmPoint => 'Use this point';
+
+  @override
+  String get addTripPlacedOnMap => 'Placed on the map';
+
+  @override
+  String get addTripCurrency => 'Currency';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Do you want to exit?';
 
   @override
@@ -1330,6 +1357,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Departure after arrival!';
+
+  @override
+  String get addTripMissingDate => 'Select the date';
+
+  @override
+  String get addTripMissingTime => 'Select the time';
+
+  @override
+  String get addTripMissingDateAndTime => 'Select the date and time';
 
   @override
   String get addTripNotes => 'Note';

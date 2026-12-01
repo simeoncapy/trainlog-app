@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
-import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/vehicle_type_grid.dart';
 
@@ -12,40 +12,6 @@ import 'package:trainlog_app/widgets/trip_form/vehicle_type_grid.dart';
 /// [VehicleTypeGrid] of large selectable cards, one per vehicle category.
 class AddTripVehicleTypeStep extends StatelessWidget {
   const AddTripVehicleTypeStep({super.key});
-
-  /// Groups of vehicle types sharing the same station kind: switching within
-  /// a group keeps the already selected departure/arrival stations.
-  static const similarVehicleTypes = [
-    {VehicleType.train, VehicleType.metro, VehicleType.funicular, VehicleType.rail},
-  ];
-
-  void _selectType(TripFormModel model, VehicleType type) {
-    if (type == model.vehicleType) return;
-
-    final keepStations = similarVehicleTypes.any(
-      (group) => group.contains(type) && group.contains(model.vehicleType),
-    );
-
-    model.setVehicleType(type);
-
-    if (keepStations) return;
-
-    // Station kind changed: reset departure/arrival in the model.
-    model.setDeparture(
-      name: null,
-      lat: null,
-      long: null,
-      address: null,
-      geoMode: false,
-    );
-    model.setArrival(
-      name: null,
-      lat: null,
-      long: null,
-      address: null,
-      geoMode: false,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,17 +33,11 @@ class AddTripVehicleTypeStep extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            loc.addTripVehicleTypeSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
           const SizedBox(height: 20),
           VehicleTypeGrid(
             selected: model.vehicleType,
-            onSelected: (type) => _selectType(model, type),
+            columns: 3,
+            onSelected: context.read<AddTripWizardController>().pickVehicleType,
           ),
         ],
       ),

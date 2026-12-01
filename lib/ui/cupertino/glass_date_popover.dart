@@ -75,3 +75,122 @@ Future<DateTime?> showGlassDatePopover(
 
 String _capitalize(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// iOS: the wheels of the compact time picker, in a popover card like the
+/// date one: the value follows the wheels and is kept when the popover is
+/// closed by a tap outside, as on iOS (no Cancel / Done). Resolves to the
+/// value shown, or null when the wheels were not moved.
+Future<T?> _showWheelSheet<T>(
+  BuildContext context, {
+  required String title,
+  required T initial,
+  required Widget Function(ValueChanged<T> onChanged) wheels,
+}) async {
+  T? picked;
+  await showGeneralDialog<void>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: true,
+    barrierLabel: title,
+    barrierColor: const Color(0x14000000),
+    transitionDuration: const Duration(milliseconds: 220),
+    transitionBuilder: (ctx, anim, _, child) => FadeTransition(
+      opacity: anim,
+      child: ScaleTransition(
+        scale: Tween(
+          begin: 0.92,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ),
+    pageBuilder: (ctx, _, __) => Center(
+      child: Semantics(
+        label: title,
+        child: Container(
+          width: 320,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          decoration: ShapeDecoration(
+            color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+              ctx,
+            ),
+            shape: const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(26)),
+            ),
+            shadows: [
+              BoxShadow(
+                color: CupertinoColors.black.withValues(alpha: 0.18),
+                blurRadius: 30,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: SizedBox(height: 216, child: wheels((v) => picked = v)),
+        ),
+      ),
+    ),
+  );
+  return picked;
+}
+
+/// iOS: picks a time of day on wheels (24-hour clock when the device uses
+/// it). Only the hour and minute of the result count.
+Future<DateTime?> showGlassTimeWheel(
+  BuildContext context, {
+  required String title,
+  required DateTime initial,
+  bool? use24h,
+}) {
+  final h24 = use24h ?? MediaQuery.alwaysUse24HourFormatOf(context);
+  return _showWheelSheet<DateTime>(
+    context,
+    title: title,
+    initial: initial,
+    wheels: (onChanged) => CupertinoDatePicker(
+      mode: CupertinoDatePickerMode.time,
+      initialDateTime: initial,
+      use24hFormat: h24,
+      onDateTimeChanged: onChanged,
+    ),
+  );
+}
+
+/// iOS: picks a day and a time on wheels, e.g. an actual time that may be
+/// on another day than the scheduled one.
+Future<DateTime?> showGlassDateTimeWheel(
+  BuildContext context, {
+  required String title,
+  required DateTime initial,
+  bool? use24h,
+}) {
+  final h24 = use24h ?? MediaQuery.alwaysUse24HourFormatOf(context);
+  return _showWheelSheet<DateTime>(
+    context,
+    title: title,
+    initial: initial,
+    wheels: (onChanged) => CupertinoDatePicker(
+      mode: CupertinoDatePickerMode.dateAndTime,
+      initialDateTime: initial,
+      use24hFormat: h24,
+      onDateTimeChanged: onChanged,
+    ),
+  );
+}
+
+/// iOS: picks a duration in hours and minutes on wheels.
+Future<Duration?> showGlassDurationWheel(
+  BuildContext context, {
+  required String title,
+  required Duration initial,
+}) {
+  return _showWheelSheet<Duration>(
+    context,
+    title: title,
+    initial: initial,
+    wheels: (onChanged) => CupertinoTimerPicker(
+      mode: CupertinoTimerPickerMode.hm,
+      initialTimerDuration: initial,
+      onTimerDurationChanged: onChanged,
+    ),
+  );
+}

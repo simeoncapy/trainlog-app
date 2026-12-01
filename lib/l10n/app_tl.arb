@@ -469,6 +469,15 @@
     }
   },
   "addTripSkipButton": "Laktawan — hindi ko alam",
+  "addTripSkipShort": "Laktawan",
+  "addTripScheduled": "Nakaiskedyul",
+  "addTripDelayMinutes": "Pagkaantala (min)",
+  "addTripPlaceOnMap": "Ilagay sa mapa",
+  "addTripPlaceDeparture": "Ilagay ang pag-alis",
+  "addTripPlaceArrival": "Ilagay ang pagdating",
+  "addTripConfirmPoint": "Gamitin ang puntong ito",
+  "addTripPlacedOnMap": "Inilagay sa mapa",
+  "addTripCurrency": "Pera",
   "@addTripSkipButton": {
     "description": "Small text action above the Continue button on optional wizard steps, skipping the step"
   },
@@ -486,6 +495,9 @@
   "addTripFuture": "HInaharap",
   "timezoneInformation": "Ang time zone ay base sa coordinates ng departure at ng arrival",
   "addTripDepartureAfterArrival": "Departure pagkatapos ng arrival!",
+  "addTripMissingDate": "Pumili ng petsa",
+  "addTripMissingTime": "Pumili ng oras",
+  "addTripMissingDateAndTime": "Pumili ng petsa at oras",
   "addTripNotes": "Note",
   "addTripTicketTitle": "Tiket",
   "addTripPurchaseDate": "Petsa ng pagbili",

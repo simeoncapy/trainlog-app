@@ -406,15 +406,17 @@ class TripFormModel extends ChangeNotifier {
     return !basicsHasError;
   }
 
+  /// Validates the When step; a failure is kept in [dateHasError] so the
+  /// step can point at what is missing.
   bool validateDate() {
-    switch(dateType) {
-      case DateType.date:
-        return departureDayDateOnly != null;
-      case DateType.unknown: // Nothing is mandatory
-        return true;
-      case DateType.precise:
-        return _checkDateAndTime();
-    }
+    final valid = switch (dateType) {
+      DateType.date => departureDayDateOnly != null,
+      DateType.unknown => true, // Nothing is mandatory
+      DateType.precise => _checkDateAndTime(),
+    };
+    dateHasError = !valid;
+    notifyListeners();
+    return valid;
   }
 
   bool validateDetails() {
@@ -683,6 +685,31 @@ class TripFormModel extends ChangeNotifier {
     formDataChanged();
     notifyListeners();
   }
+
+  /// [setDepartureDateTime] with the time as hours and minutes, for the
+  /// screen controllers, which do not use Material's TimeOfDay.
+  void setDepartureDateTimeAt(
+    DateTime? date,
+    ({int hour, int minute})? time,
+    String timezone,
+  ) => setDepartureDateTime(date, _timeOfDay(time), timezone);
+
+  /// [initDepartureDateTime] with the time as hours and minutes.
+  void initDepartureDateTimeAt(
+    DateTime date,
+    ({int hour, int minute}) time,
+    String timezone,
+  ) => initDepartureDateTime(date, _timeOfDay(time)!, timezone);
+
+  /// [setArrivalDateTime] with the time as hours and minutes.
+  void setArrivalDateTimeAt(
+    DateTime? date,
+    ({int hour, int minute})? time,
+    String timezone,
+  ) => setArrivalDateTime(date, _timeOfDay(time), timezone);
+
+  static TimeOfDay? _timeOfDay(({int hour, int minute})? time) =>
+      time == null ? null : TimeOfDay(hour: time.hour, minute: time.minute);
 
   void setDuration(DateType type, int? hour, int? minute) {
     setDurationHour(type, hour);
