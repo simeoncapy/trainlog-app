@@ -71,7 +71,10 @@ class SprCupertinoView extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: listBottom),
                         child: const _EmptyState(),
                       )
-                    : _GeologList(actions: actions, bottomPadding: listBottom),
+                    : _GeologList(
+                        actions: actions,
+                        bottomPadding: listBottom,
+                      ),
               ),
             ],
           ),

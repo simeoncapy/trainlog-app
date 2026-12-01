@@ -42,17 +42,11 @@ Future<VehicleType?> _showRailDisambiguationMaterial(
           children: [
             Text(
               loc.prerecorderSelectRailType,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            for (final type in [
-              VehicleType.train,
-              VehicleType.metro,
-              VehicleType.rail,
-            ])
+            for (final type in [VehicleType.train, VehicleType.metro, VehicleType.rail])
               ListTile(
                 leading: type.icon(),
                 title: Text(type.label(context)),
@@ -103,9 +97,7 @@ Future<VehicleType?> _showVehicleTypePickerMaterial(
             children: [
               Text(
                 loc.prerecorderSelectVehicleType,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -116,9 +108,7 @@ Future<VehicleType?> _showVehicleTypePickerMaterial(
                 ),
                 initialValue: selected,
                 items: VehicleType.values
-                    .where(
-                      (v) => v != VehicleType.unknown && v != VehicleType.poi,
-                    )
+                    .where((v) => v != VehicleType.unknown && v != VehicleType.poi)
                     .map(
                       (type) => DropdownMenuItem(
                         value: type,
@@ -199,9 +189,7 @@ Future<StationChoice?> _showStationSelectionMaterial(
             padding: const EdgeInsets.all(16),
             child: Text(
               loc.prerecorderSelectStation,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
           ),
@@ -225,10 +213,7 @@ Future<StationChoice?> _showStationSelectionMaterial(
                 return InkWell(
                   onTap: () => AdaptiveDialog.pop(ctx, (name, address, type)),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Row(
                       children: [
                         Container(
@@ -240,10 +225,7 @@ Future<StationChoice?> _showStationSelectionMaterial(
                           ),
                           child: Center(
                             child: IconTheme(
-                              data: const IconThemeData(
-                                color: Colors.white,
-                                size: 20,
-                              ),
+                              data: const IconThemeData(color: Colors.white, size: 20),
                               child: type.icon(),
                             ),
                           ),
@@ -269,9 +251,7 @@ Future<StationChoice?> _showStationSelectionMaterial(
                                   ),
                                   const SizedBox(width: 3),
                                   Text(
-                                    loc.prerecorderAway(
-                                      formatNumber(ctx, distance),
-                                    ),
+                                    loc.prerecorderAway(formatNumber(ctx, distance)),
                                     style: AppTheme.monoFont.copyWith(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
@@ -298,8 +278,10 @@ Future<StationChoice?> _showStationSelectionMaterial(
               child: AdaptiveButton.build(
                 context: ctx,
                 type: AdaptiveButtonType.primary,
-                onPressed: () =>
-                    AdaptiveDialog.pop(ctx, (null, null, VehicleType.unknown)),
+                onPressed: () => AdaptiveDialog.pop(
+                  ctx,
+                  (null, null, VehicleType.unknown),
+                ),
                 label: Text(loc.prerecorderUnknownStation),
               ),
             ),
@@ -415,12 +397,8 @@ Future<GeologNoteSide?> _showNoteConflictMaterial(
     builder: (ctx) {
       final theme = Theme.of(ctx);
 
-      Widget option(
-        GeologNoteSide side,
-        String label,
-        String value,
-        Color markerColour,
-      ) {
+      Widget option(GeologNoteSide side, String label, String value,
+          Color markerColour) {
         return ListTile(
           leading: Text(
             side == GeologNoteSide.departure
@@ -435,9 +413,8 @@ Future<GeologNoteSide?> _showNoteConflictMaterial(
           title: Text(label),
           subtitle: Text(
             value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           onTap: () => AdaptiveDialog.pop(ctx, side),
         );
@@ -450,26 +427,20 @@ Future<GeologNoteSide?> _showNoteConflictMaterial(
           children: [
             Text(
               title,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            Text(loc.geologNoteConflictMessage, textAlign: TextAlign.center),
+            Text(
+              loc.geologNoteConflictMessage,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
-            option(
-              GeologNoteSide.departure,
-              loc.addTripDeparture,
-              valueOf(departure),
-              Colors.green,
-            ),
-            option(
-              GeologNoteSide.arrival,
-              loc.addTripArrival,
-              valueOf(arrival),
-              Colors.red,
-            ),
+            option(GeologNoteSide.departure, loc.addTripDeparture,
+                valueOf(departure), Colors.green),
+            option(GeologNoteSide.arrival, loc.addTripArrival,
+                valueOf(arrival), Colors.red),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
