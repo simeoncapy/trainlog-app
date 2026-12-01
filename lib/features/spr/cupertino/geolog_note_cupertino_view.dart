@@ -294,6 +294,7 @@ class _Form extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The vehicle type follows the station: it is not changed here.
+          AddTripSectionTitle(loc.editTripVehicleTypeLabel),
           GlassFormGroup(
             children: [
               GlassFormRow(
