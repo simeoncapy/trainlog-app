@@ -1,36 +1,31 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show MaterialLocalizations, Theme;
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
-import 'package:trainlog_app/core/providers/trainlog_provider.dart';
-import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/trip_edit_copy_service.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/details_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/vehicle_type_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupertino.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
-import 'package:trainlog_app/features/trips_add/operator_step_controller.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_copy_controller.dart';
+import 'package:trainlog_app/features/trips_edit_copy/cupertino/trip_form_rows_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_trip_section.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/cupertino/edit_trip_app_bar_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/edit_trip_section_bar.dart';
+import 'package:trainlog_app/features/trips_edit_copy/widgets/section_anchors.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_page_route.dart';
-import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
-import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
-import 'package:trainlog_app/widgets/trip_form/operator_tiles.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 
 const double _barPadding = 6;
@@ -48,15 +43,10 @@ class EditCopyCupertinoView extends StatefulWidget {
   State<EditCopyCupertinoView> createState() => _EditCopyCupertinoViewState();
 }
 
-class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
-  final ScrollController _scrollController = ScrollController();
-  final GlobalKey _scrollViewKey = GlobalKey();
-  final Map<EditTripSection, GlobalKey> _sectionKeys = {
-    for (final section in EditTripSection.trip) section: GlobalKey(),
-  };
-
-  EditTripSection _activeSection = EditTripSection.route;
-  bool _isAnchorScrolling = false;
+class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView>
+    with SectionAnchors {
+  @override
+  List<EditTripSection> get anchorSections => EditTripSection.trip;
 
   late final EditCopyController _controller = context
       .read<EditCopyController>();
@@ -64,14 +54,12 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_syncActiveSection);
     _controller.addListener(_reportWarning);
   }
 
   @override
   void dispose() {
     _controller.removeListener(_reportWarning);
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -113,57 +101,6 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // Anchor navigation
-  // ─────────────────────────────────────────────────────────────
-
-  Future<void> _scrollToSection(EditTripSection section) async {
-    final target = _sectionKeys[section]?.currentContext;
-    if (target == null) return;
-
-    setState(() {
-      _activeSection = section;
-      _isAnchorScrolling = true;
-    });
-
-    await Scrollable.ensureVisible(
-      target,
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeInOut,
-    );
-
-    if (!mounted) return;
-    setState(() => _isAnchorScrolling = false);
-  }
-
-  /// The active chip is the last section whose title has passed the top of
-  /// the form; the end of the form counts as reaching the last one.
-  void _syncActiveSection() {
-    if (_isAnchorScrolling || !_scrollController.hasClients) return;
-
-    final viewport =
-        _scrollViewKey.currentContext?.findRenderObject() as RenderBox?;
-    if (viewport == null) return;
-
-    EditTripSection? active;
-    for (final entry in _sectionKeys.entries) {
-      final box = entry.value.currentContext?.findRenderObject() as RenderBox?;
-      if (box == null) continue;
-      if (box.localToGlobal(Offset.zero, ancestor: viewport).dy <= 24) {
-        active = entry.key;
-      }
-    }
-
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - 8) {
-      active = EditTripSection.trip.last;
-    }
-
-    if (active != null && active != _activeSection) {
-      setState(() => _activeSection = active!);
-    }
-  }
-
-  // ─────────────────────────────────────────────────────────────
   // Actions
   // ─────────────────────────────────────────────────────────────
 
@@ -196,7 +133,7 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
       AdaptivePageRoute.route<void>(
         (_) => ChangeNotifierProvider<TripFormModel>.value(
           value: form,
-          child: const _SubPage(child: WhenStepCupertino()),
+          child: const TripFormSubPageCupertino(child: WhenStepCupertino()),
         ),
       ),
     );
@@ -225,7 +162,7 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
           loc.fillRequiredFields,
           kind: AdaptiveMessageKind.error,
         );
-        await _scrollToSection(EditTripSection.when);
+        await scrollToSection(EditTripSection.when);
       case EditCopyUnchanged():
         navigator.pop();
       case EditCopySaved():
@@ -316,18 +253,18 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView> {
               else ...[
                 const SizedBox(height: 4),
                 EditTripSectionBar(
-                  selected: _activeSection,
-                  onSelected: _scrollToSection,
+                  selected: activeSection,
+                  onSelected: scrollToSection,
                 ),
                 const SizedBox(height: 4),
                 Expanded(
                   child: ChangeNotifierProvider<TripFormModel>.value(
                     value: form,
                     child: _Form(
-                      scrollKey: _scrollViewKey,
-                      scrollController: _scrollController,
+                      scrollKey: anchorScrollKey,
+                      scrollController: anchorScroll,
                       bottomInset: barBottom + barHeight + 16,
-                      sectionKeys: _sectionKeys,
+                      anchor: anchorSection,
                       canChangeVehicleType: controller.canChangeVehicleType,
                       onChangeVehicleType: _changeVehicleType,
                       onEditWhen: _openWhenEditor,
@@ -420,7 +357,7 @@ class _Form extends StatelessWidget {
     required this.scrollKey,
     required this.scrollController,
     required this.bottomInset,
-    required this.sectionKeys,
+    required this.anchor,
     required this.canChangeVehicleType,
     required this.onChangeVehicleType,
     required this.onEditWhen,
@@ -430,7 +367,7 @@ class _Form extends StatelessWidget {
   final GlobalKey scrollKey;
   final ScrollController scrollController;
   final double bottomInset;
-  final Map<EditTripSection, GlobalKey> sectionKeys;
+  final Widget Function(EditTripSection section, Widget child) anchor;
   final bool canChangeVehicleType;
   final VoidCallback onChangeVehicleType;
   final VoidCallback onEditWhen;
@@ -448,9 +385,9 @@ class _Form extends StatelessWidget {
     final type = form.vehicleType ?? VehicleType.train;
     final colour = palette[type] ?? AppColors.amber;
 
-    Widget section(EditTripSection s, List<Widget> children) => KeyedSubtree(
-      key: sectionKeys[s],
-      child: Column(
+    Widget section(EditTripSection s, List<Widget> children) => anchor(
+      s,
+      Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [AddTripSectionTitle(s.label(loc)), ...children],
       ),
@@ -507,10 +444,11 @@ class _Form extends StatelessWidget {
             TripDetailsFieldsCupertino(),
           ]),
           // The ticket's own title would repeat the section's.
-          KeyedSubtree(
-            key: sectionKeys[EditTripSection.ticket],
-            child: TicketFieldsCupertino(
+          anchor(
+            EditTripSection.ticket,
+            TicketFieldsCupertino(
               ticketTitle: EditTripSection.ticket.label(loc),
+              defaultCurrency: context.read<SettingsProvider>().currency,
             ),
           ),
           section(EditTripSection.path, [
@@ -533,143 +471,6 @@ class _Form extends StatelessWidget {
               AddTripFootnote(loc.editTripPathEditedNote),
           ]),
         ],
-      ),
-    );
-  }
-}
-
-/// A vehicle type's icon on a rounded square in its map colour, as on the
-/// wizard's tiles.
-class VehicleTypeBadge extends StatelessWidget {
-  const VehicleTypeBadge({super.key, required this.type, required this.colour});
-
-  final VehicleType type;
-  final Color colour;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colour,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
-      ),
-      child: SizedBox.square(
-        dimension: 30,
-        child: IconTheme(
-          data: const IconThemeData(color: CupertinoColors.white, size: 18),
-          child: Center(child: type.icon()),
-        ),
-      ),
-    );
-  }
-}
-
-/// The trip's operators as rows of an inset group (✕ or swipe left to
-/// remove), then "Add operator" opening the wizard's glass search, with
-/// "add as a custom operator" once something is typed.
-class OperatorsGroupCupertino extends StatefulWidget {
-  const OperatorsGroupCupertino({super.key});
-
-  @override
-  State<OperatorsGroupCupertino> createState() =>
-      _OperatorsGroupCupertinoState();
-}
-
-class _OperatorsGroupCupertinoState extends State<OperatorsGroupCupertino> {
-  late final OperatorStepController _operators;
-
-  @override
-  void initState() {
-    super.initState();
-    final trainlog = context.read<TrainlogProvider>();
-    final trips = context.read<TripsProvider>();
-    trainlog.reloadOperatorList();
-    _operators = OperatorStepController(
-      model: context.read<TripFormModel>(),
-      repository: () => trips.repository,
-      closestOperators: (q, limit) =>
-          trainlog.getClosestOperators(q, limit: limit),
-    );
-  }
-
-  @override
-  void dispose() {
-    _operators.dispose();
-    super.dispose();
-  }
-
-  Future<void> _openSearch() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    final loc = AppLocalizations.of(context)!;
-    final picked = await showGlassSearchPage<String>(
-      context,
-      placeholder: loc.addTripOperatorHint,
-      search: (q) => _operators.search(q),
-      title: (op) => op,
-      leading: (op) => OperatorLogo(name: op),
-      extraRow: GlassSearchExtraRow(
-        label: (_) => loc.addTripAddCustomOperator,
-        icon: CupertinoIcons.plus_circle_fill,
-        value: (q) => q.trim().isEmpty ? null : q.trim(),
-      ),
-    );
-    if (picked != null) _operators.addTyped(picked);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    final delete = MaterialLocalizations.of(context).deleteButtonTooltip;
-    final amber = CupertinoTheme.of(context).primaryColor;
-
-    return ListenableBuilder(
-      listenable: Listenable.merge([_operators, _operators.model]),
-      builder: (context, _) => SwipeActionsScope(
-        child: AppGroupedSection(
-          dividerIndent: 64,
-          children: [
-            for (final op in _operators.selected)
-              AppListTile(
-                key: ValueKey('edit-trip-operator-$op'),
-                leading: OperatorLogo(name: op),
-                title: Text(op),
-                trailing: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(32, 32),
-                  onPressed: () => _operators.remove(op),
-                  child: Icon(
-                    CupertinoIcons.xmark_circle_fill,
-                    size: 22,
-                    color: CupertinoColors.tertiaryLabel.resolveFrom(context),
-                    semanticLabel: delete,
-                  ),
-                ),
-                swipeActions: [
-                  SwipeAction(
-                    icon: AdaptiveIcons.delete,
-                    label: delete,
-                    isDestructive: true,
-                    onPressed: () => _operators.remove(op),
-                  ),
-                ],
-              ),
-            AppListTile(
-              key: const ValueKey('edit-trip-add-operator'),
-              leading: Icon(
-                CupertinoIcons.plus_circle_fill,
-                size: 26,
-                color: amber,
-              ),
-              title: Text(
-                loc.editTripAddOperatorButton,
-                style: TextStyle(color: amber),
-              ),
-              onTap: _openSearch,
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -808,39 +609,6 @@ class _WhenRow extends StatelessWidget {
   }
 }
 
-/// A delay in minutes: red when late, green when early, grey on time.
-class DelayBadgeCupertino extends StatelessWidget {
-  const DelayBadgeCupertino({super.key, required this.minutes});
-
-  final int minutes;
-
-  @override
-  Widget build(BuildContext context) {
-    final colour = minutes == 0
-        ? CupertinoColors.secondaryLabel.resolveFrom(context)
-        : minutes > 0
-        ? CupertinoColors.systemRed.resolveFrom(context)
-        : CupertinoColors.systemGreen.resolveFrom(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colour.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        child: Text(
-          '${minutes >= 0 ? '+' : '-'}${minutes.abs()} min',
-          style: AppTheme.monoFont.copyWith(
-            fontSize: Theme.of(context).textTheme.labelSmall?.fontSize,
-            fontWeight: FontWeight.w700,
-            color: colour,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A row for an action not available yet: amber icon, title, "Soon".
 class _ComingSoonRow extends StatelessWidget {
   const _ComingSoonRow({
@@ -877,45 +645,6 @@ class _ComingSoonRow extends StatelessWidget {
   }
 }
 
-/// A page pushed from the form: a glass back button above [child] (a
-/// wizard step page, with its own large title).
-class _SubPage extends StatelessWidget {
-  const _SubPage({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoDynamicColor.resolve(
-        CupertinoTheme.of(context).scaffoldBackgroundColor,
-        context,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: media.padding.top),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: GlassIconButton(
-                icon: CupertinoIcons.chevron_back,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-          ),
-          Expanded(
-            child: AddTripBarInset(height: media.padding.bottom, child: child),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The vehicle types the trip can be given, as the wizard's grid: the
 /// current type is captioned, the types it cannot change into are faded. A
 /// tap picks the type and comes back to the form.
@@ -938,7 +667,7 @@ class _VehicleTypePickerPage extends StatelessWidget {
     );
     final current = controller.storedType;
 
-    return _SubPage(
+    return TripFormSubPageCupertino(
       child: AddTripStepPage(
         title: loc.editTripChangeVehicleTypeTitle,
         children: [

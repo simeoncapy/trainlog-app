@@ -65,12 +65,17 @@ class TicketFieldsCupertino extends StatefulWidget {
     super.key,
     required this.ticketTitle,
     this.showVisibility = true,
+    this.defaultCurrency,
   });
 
   /// Title of the price group.
   final String ticketTitle;
 
   final bool showVisibility;
+
+  /// The currency shown when the form has none yet; seeding it is not an
+  /// edit. The wizard seeds its own defaults and leaves this null.
+  final String? defaultCurrency;
 
   @override
   State<TicketFieldsCupertino> createState() => _TicketFieldsCupertinoState();
@@ -85,6 +90,10 @@ class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
     final model = context.read<TripFormModel>();
     final trainlog = context.read<TrainlogProvider>();
     _price = TextEditingController(text: model.price?.toString() ?? '');
+    final currency = widget.defaultCurrency;
+    if (currency != null) {
+      model.initCurrencyCode(model.currencyCode ?? currency);
+    }
     if (trainlog.availableCurrencies.isEmpty) {
       trainlog.reloadAvailableCurrencies();
     }

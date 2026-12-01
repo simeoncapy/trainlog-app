@@ -54,9 +54,7 @@ class PreRecordTile extends StatelessWidget {
       leadingIcon = SizedBox(
         width: 36,
         height: 36,
-        child: Center(
-          child: const AdaptiveProgressIndicator(strokeWidth: 3),
-        ),
+        child: Center(child: const AdaptiveProgressIndicator(strokeWidth: 3)),
       );
     } else if (hasStation) {
       leadingIcon = Container(

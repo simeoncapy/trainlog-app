@@ -6,11 +6,15 @@ import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/geolog_note.dart';
 import 'package:trainlog_app/core/data/models/pre_record_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/features/spr/geolog_note_controller.dart';
 import 'package:trainlog_app/features/spr/geolog_note_page.dart';
 import 'package:trainlog_app/features/spr/widgets/pre_record_tile.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/ui/design.dart';
+import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/widgets/trip_form/energy_choice_card_selector.dart';
 import 'package:trainlog_app/widgets/trip_form/visibility_choice_card_selector.dart';
@@ -28,7 +32,15 @@ PreRecordModel _record({GeologNote? note}) => PreRecordModel(
   note: note,
 );
 
-Future<void> _pump(WidgetTester tester, Widget home) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home, {
+  DesignLanguage design = DesignLanguage.material,
+}) async {
+  AppPlatform.debugDesignOverride = design;
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   late SettingsProvider settings;
   late TrainlogProvider trainlog;
   await tester.runAsync(() async {
@@ -45,6 +57,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
       providers: [
         ChangeNotifierProvider<SettingsProvider>.value(value: settings),
         ChangeNotifierProvider<TrainlogProvider>.value(value: trainlog),
+        ChangeNotifierProvider(create: (_) => TripsProvider()),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -58,7 +71,28 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   await tester.pumpAndSettle();
 }
 
+/// A button opening the note page of [record]; [onClosed] gets what the
+/// page popped with.
+Widget _opener(
+  PreRecordModel record,
+  void Function(GeologNoteResult? result) onClosed,
+) => Builder(
+  builder: (context) => Scaffold(
+    body: TextButton(
+      onPressed: () async {
+        final result = await Navigator.of(context).push<GeologNoteResult>(
+          MaterialPageRoute(builder: (_) => GeologNotePage(record: record)),
+        );
+        onClosed(result);
+      },
+      child: const Text('open'),
+    ),
+  ),
+);
+
 void main() {
+  tearDown(() => AppPlatform.debugDesignOverride = null);
+
   testWidgets('the card tells a Geolog with a note from one without', (
     tester,
   ) async {
@@ -193,5 +227,115 @@ void main() {
     expect(result, isNotNull);
     expect(result!.note, isNull);
     expect(result!.station, isNull);
+  });
+
+  group('iOS view', () {
+    testWidgets('shows the station and its position, and saves the note', (
+      tester,
+    ) async {
+      GeologNoteResult? result;
+      var closed = false;
+      await _pump(
+        tester,
+        _opener(_record(note: const GeologNote(seat: '12', delayMinutes: 4)), (
+          r,
+        ) {
+          result = r;
+          closed = true;
+        }),
+        design: DesignLanguage.cupertino,
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Geolog note'), findsOneWidget);
+      expect(find.text('Lyon Part-Dieu'), findsWidgets);
+      expect(find.text('45.760585, 4.859435'), findsOneWidget);
+      expect(find.byTooltip('Delete note'), findsOneWidget);
+      expect(find.text('+4'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('geolog-note-save')));
+      await tester.pumpAndSettle();
+
+      expect(closed, isTrue);
+      expect(result?.note?.seat, '12');
+      expect(result?.note?.delayMinutes, 4);
+    });
+
+    testWidgets('✕ closes at once while nothing was changed', (tester) async {
+      var closed = false;
+      await _pump(
+        tester,
+        _opener(_record(), (_) => closed = true),
+        design: DesignLanguage.cupertino,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+    });
+
+    testWidgets('✕ asks first once the note was changed', (tester) async {
+      GeologNoteResult? result;
+      var closed = false;
+      await _pump(
+        tester,
+        _opener(_record(), (r) {
+          result = r;
+          closed = true;
+        }),
+        design: DesignLanguage.cupertino,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Delayed'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('geolog-note-delay')),
+        '5',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard the changes?'), findsOneWidget);
+
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(find.text('Geolog note'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard changes'));
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+      expect(result, isNull);
+    });
+  });
+
+  testWidgets('Android: closing with changes asks first', (tester) async {
+    var closed = false;
+    await _pump(tester, _opener(_record(), (_) => closed = true));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.text('Geolog note'));
+    Provider.of<GeologNoteController>(
+      context,
+      listen: false,
+    ).setDelayMinutes(3);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard the changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard changes'));
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
   });
 }
