@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/features/trips/material/trip_card_view.dart';
 import 'package:trainlog_app/features/trips/trips_page.dart';
 import 'package:trainlog_app/features/trips/trips_page_controller.dart';
 import 'package:trainlog_app/features/trips/widgets/trips_page_body.dart';
@@ -23,9 +26,18 @@ class TripsPageMaterialView extends StatelessWidget {
       }
     });
 
+    final repo = context.select((TripsProvider p) => p.repository)!;
     return TripsPageBody(
       actions: actions,
       tableFooterHeight: (_) => 180.0,
+      cardView: (key, filter, moment, revision) => TripCardView(
+        key: key,
+        repo: repo,
+        trainlog: context.read<TrainlogProvider>(),
+        filter: filter,
+        timeMoment: moment,
+        revision: revision,
+      ),
       header: _PageHeader(
         isCardView: controller.isCardView,
         filterActive: controller.activeFilter != null,

@@ -18,7 +18,7 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/material/trip_details_sheet_material.dart';
-import 'package:trainlog_app/features/trips/widgets/trip_card_view.dart';
+import 'package:trainlog_app/features/trips/material/trip_card_view.dart';
 import 'package:trainlog_app/features/trips/widgets/trip_table_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';

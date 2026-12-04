@@ -15,7 +15,10 @@ import 'package:trainlog_app/utils/style_utils.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/widgets/divider_with_widget.dart';
 import 'package:trainlog_app/core/data/models/time_moment.dart';
+import 'package:trainlog_app/features/trips/trips_list_controller.dart';
 
+/// Trips list, Material (Android): cards under month dividers, read page by
+/// page from [TripsListController].
 class TripCardView extends StatefulWidget {
   final TripsRepository repo;
   final TrainlogProvider trainlog;
@@ -24,7 +27,7 @@ class TripCardView extends StatefulWidget {
 
   /// `TripsProvider.revision` at build time. The repository object stays the
   /// same when a trip is edited, added or deleted, so this counter is what
-  /// tells the already-loaded page that its rows are stale.
+  /// tells the list ([TripsListController]) that its rows are stale.
   final int revision;
 
   const TripCardView({
@@ -41,19 +44,20 @@ class TripCardView extends StatefulWidget {
 }
 
 class _TripCardViewState extends State<TripCardView> {
-  static const _pageSize = 20;
-
-  final List<Trips?> _items = [];
-  int _totalCount = 0;
-  bool _isLoadingMore = false;
-  bool _initialLoading = true;
+  late TripsListController _list;
   final ScrollController _scrollController = ScrollController();
+
+  TripsListController _newController() => TripsListController(
+    repo: widget.repo,
+    filter: widget.filter,
+    timeMoment: widget.timeMoment,
+  )..load();
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _loadInitial();
+    _list = _newController();
   }
 
   @override
@@ -62,94 +66,45 @@ class _TripCardViewState extends State<TripCardView> {
     if (old.filter != widget.filter ||
         old.timeMoment != widget.timeMoment ||
         old.repo != widget.repo) {
-      _loadInitial();
+      _list.dispose();
+      _list = _newController();
     } else if (old.revision != widget.revision) {
       // Same query, changed data: re-read the rows in place instead of
       // flashing a spinner over the list already on screen.
-      _loadInitial(showLoader: false);
+      _list.load(showLoader: false);
     }
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _list.dispose();
     super.dispose();
-  }
-
-  /// (Re)loads the first page. With [showLoader] the list is emptied first and
-  /// a spinner takes over; without it the current rows stay on screen until
-  /// the fresh ones land, which is what a data-only refresh wants.
-  Future<void> _loadInitial({bool showLoader = true}) async {
-    if (showLoader) {
-      setState(() {
-        _initialLoading = true;
-        _items.clear();
-        _totalCount = 0;
-      });
-    }
-
-    final total = await widget.repo.countFilteredTrips(
-      showFutureTrips: widget.timeMoment == TimeMoment.future,
-      filter: widget.filter,
-    );
-    if (!mounted) return;
-
-    // Resize before loading, since _loadPage writes by index into _items.
-    _totalCount = total;
-    _items
-      ..clear()
-      ..addAll(List.generate(total, (_) => null));
-
-    if (total > 0) {
-      await _loadPage(0);
-    }
-
-    if (mounted) setState(() => _initialLoading = false);
   }
 
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 300) {
-      _loadMoreIfNeeded();
+      _list.loadMore();
     }
-  }
-
-  Future<void> _loadMoreIfNeeded() async {
-    if (_isLoadingMore) return;
-    final nextNull = _items.indexWhere((t) => t == null);
-    if (nextNull == -1) return;
-    final pageIndex = nextNull ~/ _pageSize;
-    if (mounted) setState(() => _isLoadingMore = true);
-    await _loadPage(pageIndex);
-    if (mounted) setState(() => _isLoadingMore = false);
-  }
-
-  Future<void> _loadPage(int pageIndex) async {
-    final trips = await widget.repo.getTripsFiltered(
-      showFutureTrips: widget.timeMoment == TimeMoment.future,
-      filter: widget.filter,
-      limit: _pageSize,
-      offset: pageIndex * _pageSize,
-      // Order by UTC time so trips crossing time zones (e.g. the IDL)
-      // are sorted chronologically; display still uses local time.
-      orderBy: widget.timeMoment == TimeMoment.future
-          ? 'COALESCE(utc_start_datetime, start_datetime) ASC'
-          : 'COALESCE(utc_start_datetime, start_datetime) DESC',
-    );
-    for (int i = 0; i < trips.length; i++) {
-      final idx = pageIndex * _pageSize + i;
-      if (idx < _items.length) _items[idx] = trips[i];
-    }
-    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_initialLoading) {
+    return ListenableBuilder(
+      listenable: _list,
+      builder: (context, _) => _buildList(context),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
+    // A load that failed keeps the spinner, as before the list had a
+    // controller: Android has no "try again" state yet.
+    if (_list.isLoading || _list.loadFailed) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_totalCount == 0) {
+    if (_list.isEmpty) {
       return Center(
         child: Text(
           AppLocalizations.of(context)!.tripsEmptyList,
@@ -168,17 +123,7 @@ class _TripCardViewState extends State<TripCardView> {
     DateTime? lastMonthDate; // date of the month above (newer, already processed)
     bool isFirstDivider = true;
 
-    for (int index = 0; index < _totalCount; index++) {
-      final trip = index < _items.length ? _items[index] : null;
-
-      if (trip == null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _loadMoreIfNeeded());
-        listItems.add(const _TripCardSkeleton());
-        lastMonthKey = null;
-        lastMonthDate = null;
-        continue;
-      }
-
+    for (final trip in _list.trips) {
       final dt = trip.startDatetime;
       final monthKey = '${dt.year}-${dt.month}';
 
@@ -201,7 +146,7 @@ class _TripCardViewState extends State<TripCardView> {
           // Between two months: "↓ belowMonth / aboveMonth ↑"
           // dt            = month below the divider (just entered)
           // lastMonthDate = month above the divider (previously processed)
-          final aboveDt = lastMonthDate!;
+          final aboveDt = lastMonthDate;
           final isAboveUnknown = aboveDt.year == 0 || aboveDt.year == 9999;
           final yearTransition = !isUnknown && !isAboveUnknown && dt.year != aboveDt.year;
           final bold = yearTransition ? FontWeight.bold : FontWeight.normal;
@@ -250,7 +195,19 @@ class _TripCardViewState extends State<TripCardView> {
       listItems.add(_TripCard(trip: trip, trainlog: widget.trainlog));
     }
 
-    if (_isLoadingMore) {
+    // The trips not loaded yet hold their place as skeletons, and load page
+    // after page without waiting for a scroll.
+    if (_list.hasMore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _list.loadMore();
+      });
+      for (var i = 0; i < _list.pendingCount; i++) {
+        listItems.add(const _TripCardSkeleton());
+      }
+    }
+
+    // A page that failed keeps its spinner (no retry on Android yet).
+    if (_list.isLoadingMore || _list.loadMoreFailed) {
       listItems.add(
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),

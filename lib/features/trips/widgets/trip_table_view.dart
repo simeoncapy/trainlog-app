@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
+import 'package:trainlog_app/features/trips/trips_table_controller.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_trip_card.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
@@ -21,7 +22,7 @@ class TripTableView extends StatefulWidget {
 
   /// `TripsProvider.revision` at build time. The repository object stays the
   /// same when a trip is edited, added or deleted, so this counter is what
-  /// tells the already-built data source that its rows are stale.
+  /// tells the table ([TripsTableController]) that its rows are stale.
   final int revision;
 
   /// Height kept free under the rows for the pagination footer and what
@@ -46,6 +47,7 @@ class TripTableView extends StatefulWidget {
 class _TripTableViewState extends State<TripTableView> {
   int _sortColumnIndex = 2;
   bool _sortAscending = false;
+  TripsTableController? _controller;
   _TripsDataSource? _dataSource;
   Key _tableKey = UniqueKey();
 
@@ -55,14 +57,34 @@ class _TripTableViewState extends State<TripTableView> {
     if (old.filter != widget.filter ||
         old.timeMoment != widget.timeMoment ||
         old.repo != widget.repo) {
-      _dataSource = null;
+      _disposeSource();
       _tableKey = UniqueKey();
     } else if (old.revision != widget.revision) {
       // Same query, changed data: re-read the rows but keep the table's own
       // state (sort column, current page) rather than rebuilding it.
-      _dataSource?.refresh();
+      _controller?.refresh();
     }
   }
+
+  @override
+  void dispose() {
+    _disposeSource();
+    super.dispose();
+  }
+
+  void _disposeSource() {
+    _dataSource?.dispose();
+    _controller?.dispose();
+    _dataSource = null;
+    _controller = null;
+  }
+
+  /// The column the table is sorted by, as [TripsTableController.sort]
+  /// names it.
+  String _sortKey(List<String> visibleColumns) =>
+      visibleColumns.length > _sortColumnIndex
+      ? visibleColumns[_sortColumnIndex]
+      : 'startTime';
 
   @override
   Widget build(BuildContext context) {
@@ -70,12 +92,26 @@ class _TripTableViewState extends State<TripTableView> {
     final visibleColumns = _getVisibleColumns(width);
 
     if (_dataSource == null) {
-      _dataSource = _TripsDataSource(context, widget.repo, widget.trainlog, widget.filter);
-      _dataSource!.setTimeMoment(widget.timeMoment);
-      _dataSource!.sort(_sortColumnIndex, _sortAscending);
+      final controller = TripsTableController(
+        repo: widget.repo,
+        filter: widget.filter,
+        timeMoment: widget.timeMoment,
+      );
+      controller
+        ..sort(_sortKey(visibleColumns), ascending: _sortAscending)
+        ..refresh();
+      _controller = controller;
+      _dataSource = _TripsDataSource(
+        controller,
+        widget.trainlog,
+        context.read<SettingsProvider>(),
+        onTripTap: (trip) => showAdaptiveTripBottomSheet(context, trip: trip),
+      );
     }
 
-    _dataSource!.setVisibleColumns(visibleColumns);
+    _dataSource!
+      ..evenRowColor = Theme.of(context).colorScheme.surfaceContainerHighest
+      ..setVisibleColumns(visibleColumns);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -146,7 +182,7 @@ class _TripTableViewState extends State<TripTableView> {
         onSort: (columnIndex, ascending) => setState(() {
           _sortColumnIndex = columnIndex;
           _sortAscending = ascending;
-          _dataSource!.sort(columnIndex, ascending);
+          _controller!.sort(_sortKey(keys), ascending: ascending);
           _tableKey = UniqueKey();
         }),
       );
@@ -184,40 +220,27 @@ class _TripTableViewState extends State<TripTableView> {
 
 // ---------------------------------------------------------------------------
 
+/// The table's rows, built from the trips [TripsTableController] reads. It
+/// holds no `BuildContext`: what a cell needs from one, it reads from its
+/// own.
 class _TripsDataSource extends DataTableSource {
-  final BuildContext context;
-  final TripsRepository _repository;
+  _TripsDataSource(
+    this._controller,
+    this._trainlog,
+    this._settings, {
+    required this.onTripTap,
+  }) {
+    _controller.addListener(notifyListeners);
+  }
+
+  final TripsTableController _controller;
   final TrainlogProvider _trainlog;
-  int _sortColumnIndex = 0;
-  bool _sortAscending = true;
-  final List<Trips?> _cache = [];
-  int _rowCount = 0;
+  final SettingsProvider _settings;
+  final void Function(Trips trip) onTripTap;
+
+  /// Background of the even rows, from the theme.
+  Color? evenRowColor;
   List<String> _visibleColumns = [];
-  TimeMoment _timeMoment = TimeMoment.past;
-  TripsFilterResult? _filter;
-
-  _TripsDataSource(this.context, this._repository, this._trainlog, [this._filter]) {
-    _fetchRowCount();
-  }
-
-  void setFilter(TripsFilterResult? filter) {
-    _filter = filter;
-    _cache.clear();
-    _fetchRowCount();
-  }
-
-  void setTimeMoment(TimeMoment moment) {
-    _timeMoment = moment;
-    _cache.clear();
-    _fetchRowCount();
-  }
-
-  /// Drops the cached rows and re-reads them, for when the underlying trips
-  /// changed while the query did not.
-  void refresh() {
-    _cache.clear();
-    _fetchRowCount();
-  }
 
   void setVisibleColumns(List<String> columns) {
     if (listEquals(_visibleColumns, columns)) return;
@@ -225,77 +248,29 @@ class _TripsDataSource extends DataTableSource {
     notifyListeners();
   }
 
-  Future<void> _fetchRowCount() async {
-    _rowCount = await _repository.countFilteredTrips(
-      showFutureTrips: _timeMoment == TimeMoment.future,
-      filter: _filter,
-    );
-    _cache.clear();
-    _cache.addAll(List.generate(_rowCount, (_) => null));
-    notifyListeners();
-  }
-
-  Widget _timeDisplayHelper({
-    required DateTime datetime,
-    int? delay,
-    String? delayFormatted,
-    bool noTime = false,
-    bool shrinkCondition = false,
-  }) {
-    if (shrinkCondition) return const SizedBox.shrink();
-
-    final date = formatDateTime(context, datetime, hasTime: false);
-    final time = formatDateTime(context, datetime, hasTime: true, timeOnly: true).trim();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(date),
-        if (!noTime)
-          Row(
-            children: [
-              Text(time),
-              if (delay != null && delayFormatted != null && delay != 0)
-                Text(
-                  ' ($delayFormatted)',
-                  style: TextStyle(
-                    color: delay > 0 ? Colors.red : Colors.green,
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
+  @override
+  void dispose() {
+    _controller.removeListener(notifyListeners);
+    super.dispose();
   }
 
   @override
   DataRow getRow(int index) {
     final bkgColor = WidgetStateProperty.resolveWith<Color?>(
-      (states) => index.isEven ? Theme.of(context).colorScheme.surfaceContainerHighest : null,
+      (states) => index.isEven ? evenRowColor : null,
     );
-    final settings = context.read<SettingsProvider>();
-    final palette = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
+    final palette = MapColorPaletteHelper.getPalette(_settings.mapColorPalette);
 
-    final emptyRow = DataRow(
-      color: bkgColor,
-      cells: List.generate(
-        _visibleColumns.length,
-        (_) => const DataCell(SizedBox.shrink()),
-      ),
-    );
-
-    try {
-      if (_cache[index] == null) {
-        _fetchPage(index ~/ 50);
-        return emptyRow;
-      }
-    } catch (e) {
-      debugPrint('⚠️ Trip table row $index unavailable: $e');
-      return emptyRow;
+    final trip = _controller.tripAt(index);
+    if (trip == null) {
+      return DataRow(
+        color: bkgColor,
+        cells: List.generate(
+          _visibleColumns.length,
+          (_) => const DataCell(SizedBox.shrink()),
+        ),
+      );
     }
-
-    final trip = _cache[index]!;
 
     final cells = _visibleColumns.map((key) {
       switch (key) {
@@ -316,7 +291,7 @@ class _TripsDataSource extends DataTableSource {
           return DataCell(Text(trip.destinationStation));
         case 'startTime':
           return DataCell(
-            _timeDisplayHelper(
+            _TimeCell(
               datetime: trip.startDatetime,
               delay: trip.departureDelayInMinutes,
               delayFormatted: trip.departureDelayFormatted,
@@ -326,7 +301,7 @@ class _TripsDataSource extends DataTableSource {
           );
         case 'endTime':
           return DataCell(
-            _timeDisplayHelper(
+            _TimeCell(
               datetime: trip.endDatetime,
               delay: trip.arrivalDelayInMinutes,
               delayFormatted: trip.arrivalDelayFormatted,
@@ -344,16 +319,18 @@ class _TripsDataSource extends DataTableSource {
           return DataCell(
             Tooltip(
               message: operators.join(', '),
-              child: _OperatorLogoWithCount(
-                image: withOperatorLogoBg(
-                  context,
-                  _trainlog.getOperatorImage(
-                    operators.join('&&'),
-                    maxWidth: 45,
-                    maxHeight: 45,
+              child: Builder(
+                builder: (context) => _OperatorLogoWithCount(
+                  image: withOperatorLogoBg(
+                    context,
+                    _trainlog.getOperatorImage(
+                      operators.join('&&'),
+                      maxWidth: 45,
+                      maxHeight: 45,
+                    ),
                   ),
+                  count: operators.length,
                 ),
-                count: operators.length,
               ),
             ),
           );
@@ -377,7 +354,7 @@ class _TripsDataSource extends DataTableSource {
 
     return DataRow(
       color: bkgColor,
-      onSelectChanged: (_) => showAdaptiveTripBottomSheet(context, trip: trip),
+      onSelectChanged: (_) => onTripTap(trip),
       cells: cells,
     );
   }
@@ -386,66 +363,56 @@ class _TripsDataSource extends DataTableSource {
   bool get isRowCountApproximate => false;
 
   @override
-  int get rowCount => _rowCount;
+  int get rowCount => _controller.rowCount;
 
   @override
   int get selectedRowCount => 0;
+}
 
-  TimeMoment get timeMoment => _timeMoment;
+/// A date over its time, with the delay beside the time.
+class _TimeCell extends StatelessWidget {
+  const _TimeCell({
+    required this.datetime,
+    this.delay,
+    this.delayFormatted,
+    this.noTime = false,
+    this.shrinkCondition = false,
+  });
 
-  void sort(int columnIndex, bool ascending) {
-    _sortColumnIndex = columnIndex;
-    _sortAscending = ascending;
-    _cache.clear();
-    _cache.addAll(List.generate(_rowCount, (_) => null));
-    notifyListeners();
-  }
+  final DateTime datetime;
+  final int? delay;
+  final String? delayFormatted;
+  final bool noTime;
+  final bool shrinkCondition;
 
-  Future<void> _fetchPage(int pageKey) async {
-    final key = _visibleColumns.length > _sortColumnIndex
-        ? _visibleColumns[_sortColumnIndex]
-        : 'startTime';
-    final columnName = _mapKeyToColumnName(key);
-    final orderBy = '$columnName ${_sortAscending ? 'ASC' : 'DESC'}';
+  @override
+  Widget build(BuildContext context) {
+    if (shrinkCondition) return const SizedBox.shrink();
 
-    final page = await _repository.getTripsFiltered(
-      showFutureTrips: _timeMoment == TimeMoment.future,
-      filter: _filter,
-      limit: 50,
-      offset: pageKey * 50,
-      orderBy: orderBy,
+    final delay = this.delay;
+    final date = formatDateTime(context, datetime, hasTime: false);
+    final time = formatDateTime(context, datetime, hasTime: true, timeOnly: true).trim();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(date),
+        if (!noTime)
+          Row(
+            children: [
+              Text(time),
+              if (delay != null && delayFormatted != null && delay != 0)
+                Text(
+                  ' ($delayFormatted)',
+                  style: TextStyle(
+                    color: delay > 0 ? Colors.red : Colors.green,
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
-
-    for (var i = 0; i < page.length; i++) {
-      _cache[pageKey * 50 + i] = page[i];
-    }
-
-    notifyListeners();
-  }
-
-  String _mapKeyToColumnName(String key) {
-    switch (key) {
-      case 'type':
-        return 'type';
-      case 'origin':
-        return 'origin_station';
-      case 'destination':
-        return 'destination_station';
-      case 'startTime':
-        return 'start_datetime';
-      case 'endDatetime':
-        return 'end_datetime';
-      case 'operator':
-        return 'operator';
-      case 'lineName':
-        return 'line_name';
-      case 'tripLength':
-        return 'trip_length';
-      case 'visibility':
-        return 'visibility';
-      default:
-        return 'start_datetime';
-    }
   }
 }
 
