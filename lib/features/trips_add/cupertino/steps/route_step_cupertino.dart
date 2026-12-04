@@ -11,7 +11,7 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_map_picker.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/widgets/route_overview_map.dart';
 import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';

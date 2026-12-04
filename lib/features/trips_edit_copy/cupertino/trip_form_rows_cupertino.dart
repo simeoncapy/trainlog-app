@@ -6,7 +6,7 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
 import 'package:trainlog_app/features/trips_add/operator_step_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';

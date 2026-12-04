@@ -1,8 +1,7 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
+import 'package:trainlog_app/ui/cupertino/glass_blur_panel.dart';
 import 'package:trainlog_app/ui/cupertino/glass_search_bar.dart';
 
 /// A row the search offers above its results whatever was found, built
@@ -21,7 +20,7 @@ class GlassSearchExtraRow<T> {
   final T? Function(String query) value;
 }
 
-/// iOS search of the trip wizard, like the map's: a Liquid Glass search
+/// iOS search of the trip forms and the Geolog note, like the map's: a Liquid Glass search
 /// bar just above the keyboard, the results on a blurred page covering the
 /// screen behind it. Resolves to the picked result, or null on ✕ or a swipe
 /// down.
@@ -159,72 +158,66 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
               onVerticalDragEnd: (d) {
                 if ((d.primaryVelocity ?? 0) > 250) _close();
               },
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                child: ColoredBox(
-                  color: CupertinoColors.systemBackground
-                      .resolveFrom(context)
-                      .withValues(alpha: 0.85),
-                  child: ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.only(
-                      top: media.padding.top + 8,
-                      bottom: bottom + AppGlassSearchBar.height + 16,
-                    ),
-                    children: [
-                      if (emptyHint != null ||
-                          _searching) // the hint, or the spinner
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-                          child: Row(
-                            children: [
-                              if (emptyHint != null) ...[
-                                Icon(
-                                  CupertinoIcons.info_circle,
-                                  size: 16,
-                                  color: secondary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    emptyHint,
-                                    style: text.bodySmall?.copyWith(
-                                      color: secondary,
-                                      letterSpacing: 0,
-                                    ),
+              child: GlassBlurPanel(
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.only(
+                    top: media.padding.top + 8,
+                    bottom: bottom + AppGlassSearchBar.height + 16,
+                  ),
+                  children: [
+                    if (emptyHint != null ||
+                        _searching) // the hint, or the spinner
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                        child: Row(
+                          children: [
+                            if (emptyHint != null) ...[
+                              Icon(
+                                CupertinoIcons.info_circle,
+                                size: 16,
+                                color: secondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  emptyHint,
+                                  style: text.bodySmall?.copyWith(
+                                    color: secondary,
+                                    letterSpacing: 0,
                                   ),
                                 ),
-                              ] else
-                                const Spacer(),
-                              if (_searching)
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 8),
-                                  child: CupertinoActivityIndicator(radius: 8),
-                                ),
-                            ],
-                          ),
+                              ),
+                            ] else
+                              const Spacer(),
+                            if (_searching)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 8),
+                                child: CupertinoActivityIndicator(radius: 8),
+                              ),
+                          ],
                         ),
-                      if (extra != null && extraValue != null)
-                        _ResultRow(
-                          key: const ValueKey('glass-search-extra'),
-                          leading: Icon(
-                            extra.icon,
-                            color: CupertinoTheme.of(context).primaryColor,
-                          ),
-                          title: extra.label(query),
-                          accent: true,
-                          onTap: () => _close(extraValue),
+                      ),
+                    if (extra != null && extraValue != null)
+                      _ResultRow(
+                        key: const ValueKey('glass-search-extra'),
+                        leading: Icon(
+                          extra.icon,
+                          color: CupertinoTheme.of(context).primaryColor,
                         ),
-                      for (final item in _results)
-                        _ResultRow(
-                          leading: widget.leading?.call(item),
-                          title: widget.title(item),
-                          subtitle: widget.subtitle?.call(item),
-                          onTap: () => _close(item),
-                        ),
-                    ],
-                  ),
+                        title: extra.label(query),
+                        accent: true,
+                        onTap: () => _close(extraValue),
+                      ),
+                    for (final item in _results)
+                      _ResultRow(
+                        leading: widget.leading?.call(item),
+                        title: widget.title(item),
+                        subtitle: widget.subtitle?.call(item),
+                        onTap: () => _close(item),
+                      ),
+                  ],
                 ),
               ),
             ),
