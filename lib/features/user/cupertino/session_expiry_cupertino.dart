@@ -115,6 +115,9 @@ class LogInAgainSheetCupertino extends StatelessWidget {
   Future<void> _submit(BuildContext context, AuthResult result) async {
     final navigator = Navigator.of(context);
     final ok = await context.read<ReLoginController>().submit(result.password);
+    // The sheet may have been closed while the request ran: popping then
+    // would close whatever route is now on top.
+    if (!context.mounted) return;
     if (ok) navigator.pop(true);
   }
 
@@ -127,75 +130,85 @@ class LogInAgainSheetCupertino extends StatelessWidget {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final error = reLogin.failure?.label(loc);
 
-    return Padding(
-      // Move above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              loc.sessionExpiredTitle,
-              textAlign: TextAlign.center,
-              style: AppTheme.displayFont.copyWith(
-                fontSize: text.titleLarge?.fontSize,
-                color: label,
+    // While the request runs, the back button and a tap outside must not
+    // close the sheet under it.
+    return PopScope(
+      canPop: !reLogin.busy,
+      child: Padding(
+        // Move above the keyboard.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                loc.sessionExpiredTitle,
+                textAlign: TextAlign.center,
+                style: AppTheme.displayFont.copyWith(
+                  fontSize: text.titleLarge?.fontSize,
+                  color: label,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              loc.sessionExpiredMessage,
-              textAlign: TextAlign.center,
-              style: text.bodyMedium?.copyWith(color: label, letterSpacing: 0),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              reLogin.instanceUrl,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodySmall
-                  ?.merge(AppTheme.monoFont)
-                  .copyWith(color: secondary),
-            ),
-            const SizedBox(height: 20),
-            AbsorbPointer(
-              absorbing: reLogin.busy,
-              child: AuthForm(
-                type: AuthFormType.login,
-                usernameReadOnly: true,
-                busy: reLogin.busy,
-                onSubmitted: (result) => _submit(context, result),
+              const SizedBox(height: 8),
+              Text(
+                loc.sessionExpiredMessage,
+                textAlign: TextAlign.center,
+                style: text.bodyMedium?.copyWith(
+                  color: label,
+                  letterSpacing: 0,
+                ),
               ),
-            ),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              const SizedBox(height: 4),
+              Text(
+                reLogin.instanceUrl,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall
+                    ?.merge(AppTheme.monoFont)
+                    .copyWith(color: secondary),
+              ),
+              const SizedBox(height: 20),
+              AbsorbPointer(
+                absorbing: reLogin.busy,
+                child: AuthForm(
+                  type: AuthFormType.login,
+                  usernameReadOnly: true,
+                  busy: reLogin.busy,
+                  onSubmitted: (result) => _submit(context, result),
+                ),
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    error,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(
+                      color: CupertinoColors.systemRed.resolveFrom(context),
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 4),
+              CupertinoButton(
+                onPressed: reLogin.busy
+                    ? null
+                    : () => Navigator.of(context).pop(false),
                 child: Text(
-                  error,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(
-                    color: CupertinoColors.systemRed.resolveFrom(context),
+                  loc.sessionExpiredContinueOffline,
+                  style: text.bodyLarge?.copyWith(
+                    color: secondary,
                     letterSpacing: 0,
                   ),
                 ),
               ),
-            const SizedBox(height: 4),
-            CupertinoButton(
-              onPressed: reLogin.busy
-                  ? null
-                  : () => Navigator.of(context).pop(false),
-              child: Text(
-                loc.sessionExpiredContinueOffline,
-                style: text.bodyLarge?.copyWith(
-                  color: secondary,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

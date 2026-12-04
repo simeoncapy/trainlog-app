@@ -96,6 +96,9 @@ class LogInAgainSheetMaterial extends StatelessWidget {
   Future<void> _submit(BuildContext context, AuthResult result) async {
     final navigator = Navigator.of(context);
     final ok = await context.read<ReLoginController>().submit(result.password);
+    // The sheet may have been closed while the request ran: popping then
+    // would close whatever route is now on top.
+    if (!context.mounted) return;
     if (ok) navigator.pop(true);
   }
 
@@ -107,58 +110,63 @@ class LogInAgainSheetMaterial extends StatelessWidget {
     final instanceUrl = reLogin.instanceUrl;
     final error = reLogin.failure?.label(loc);
 
-    return Padding(
-      // Move above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                loc.sessionExpiredTitle,
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(loc.sessionExpiredMessage, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 4),
-              Text(
-                instanceUrl,
-                style: theme.textTheme.bodySmall
-                    ?.merge(AppTheme.monoFont)
-                    .copyWith(color: theme.colorScheme.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 20),
-              AbsorbPointer(
-                absorbing: reLogin.busy,
-                child: AuthForm(
-                  type: AuthFormType.login,
-                  usernameReadOnly: true,
-                  onSubmitted: (result) => _submit(context, result),
-                ),
-              ),
-              if (reLogin.busy) ...[
-                const SizedBox(height: 12),
-                const LinearProgressIndicator(),
-              ],
-              if (error != null) ...[
-                const SizedBox(height: 12),
+    // While the request runs, the back button and a tap outside must not
+    // close the sheet under it.
+    return PopScope(
+      canPop: !reLogin.busy,
+      child: Padding(
+        // Move above the keyboard.
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  error,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                  loc.sessionExpiredTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(loc.sessionExpiredMessage, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(
+                  instanceUrl,
+                  style: theme.textTheme.bodySmall
+                      ?.merge(AppTheme.monoFont)
+                      .copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 20),
+                AbsorbPointer(
+                  absorbing: reLogin.busy,
+                  child: AuthForm(
+                    type: AuthFormType.login,
+                    usernameReadOnly: true,
+                    onSubmitted: (result) => _submit(context, result),
+                  ),
+                ),
+                if (reLogin.busy) ...[
+                  const SizedBox(height: 12),
+                  const LinearProgressIndicator(),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    error,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: reLogin.busy ? null : () => Navigator.of(context).pop(false),
+                  child: Text(loc.sessionExpiredContinueOffline),
                 ),
               ],
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: reLogin.busy ? null : () => Navigator.of(context).pop(false),
-                child: Text(loc.sessionExpiredContinueOffline),
-              ),
-            ],
+            ),
           ),
         ),
       ),
