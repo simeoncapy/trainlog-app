@@ -14,6 +14,7 @@ import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/trip_form/operator_tiles.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 // iOS rows shared by the trip form pages (edit / duplicate, Geolog note).
 

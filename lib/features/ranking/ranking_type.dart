@@ -4,6 +4,7 @@ import 'package:trainlog_app/core/data/models/ranking.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 export 'package:trainlog_app/core/data/models/ranking.dart';
 
@@ -104,11 +105,11 @@ extension RankingSelectionView on RankingSelection {
   /// Pill label: the vehicle name for vehicle selections, the type label
   /// otherwise.
   String label(BuildContext context) =>
-      isVehicle ? VehicleType.labelOf(vehicle!, context) : type.label(context);
+      isVehicle ? vehicle!.label(context) : type.label(context);
 
   /// Pill icon: the vehicle icon for vehicle selections, the type icon
   /// otherwise.
-  Icon get icon => isVehicle ? VehicleType.iconOf(vehicle!) : type.icon;
+  Icon get icon => isVehicle ? vehicle!.icon() : type.icon;
 
   /// Accent colour for the pill.
   ///

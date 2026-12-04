@@ -338,6 +338,7 @@
   "statisticsPartialLoadWarning": "Impossible de charger les statistiques pour : {types}",
   "statisticsTotalLabel": "Total",
   "statisticsUnitLabel": "Unités :",
+  "statisticsUnitsTitle": "Unités",
   "statisticsTitle": "Statistiques",
   "statisticsFilterYear": "Année",
   "statisticsFilterMode": "Mode",

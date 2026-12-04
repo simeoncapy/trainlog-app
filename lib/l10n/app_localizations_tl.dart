@@ -1178,6 +1178,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get statisticsUnitLabel => 'Unit:';
 
   @override
+  String get statisticsUnitsTitle => 'Unit';
+
+  @override
   String get statisticsTitle => 'Statistics';
 
   @override

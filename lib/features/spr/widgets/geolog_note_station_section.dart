@@ -3,6 +3,7 @@ import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Station block of the Geolog note page: the single station of the Geolog
 /// behind a chevron opening the search among the stations around it, with

@@ -18,7 +18,7 @@ import 'package:trainlog_app/features/trips/trips_list_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_progress_indicator.dart';
-import 'package:trainlog_app/ui/adaptive/adaptive_trip_card.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/show_trip_details_sheet.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -26,6 +26,8 @@ import 'package:trainlog_app/utils/date_utils.dart' as date_utils;
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 const double _rowPadding = 16;
 const double _tileSize = 36;

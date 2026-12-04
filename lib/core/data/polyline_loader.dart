@@ -1,5 +1,6 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
 import 'package:trainlog_app/core/data/models/polyline_entry.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
@@ -59,7 +60,7 @@ class PolylineLoader {
     // Build isolate-friendly colour map.
     final colors = <String, int>{};
     for (final type in VehicleType.values) {
-      colors[type.name] = (palette[type] ?? Colors.black).toARGB32();
+      colors[type.name] = (palette[type] ?? const Color(0xFF000000)).toARGB32();
     }
 
     // Convert entries to isolate-friendly format.

@@ -1168,6 +1168,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statisticsUnitLabel => '単位：';
 
   @override
+  String get statisticsUnitsTitle => '単位';
+
+  @override
   String get statisticsTitle => '統計';
 
   @override

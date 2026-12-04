@@ -13,6 +13,8 @@ import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/divider_with_widget.dart';
 import 'package:trainlog_app/widgets/icon_toggle_button.dart';
+import 'package:trainlog_app/features/statistics/statistics_labels.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The Statistics page in Material 3: a header with the year chip, then one
 /// bordered card holding the selectors and the chart.
@@ -197,7 +199,7 @@ class _StatsCard extends StatelessWidget {
                     iconOf: (v) => statisticsVehicleIcon(v.type),
                     labelOf: (v) => v.type == null
                         ? loc.statisticsAllVehicles
-                        : VehicleType.labelOf(v.type!, context),
+                        : v.type!.label(context),
                     onChanged: (v) => statsProv.vehicle = v == null ? statsProv.vehicle : v.type,
                   ),
                 ),

@@ -7,15 +7,14 @@ import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/menu/menu_summary_card.dart';
 import 'package:trainlog_app/features/trips/trips_page.dart';
 import 'package:trainlog_app/features/trips/trips_page_controller.dart';
-import 'package:trainlog_app/features/trips/widgets/trip_card_view.dart';
 import 'package:trainlog_app/features/trips/widgets/trip_table_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 
 /// The trips page under its header, the same on both designs: pull to
 /// refresh, the trip count (card view), Past / Future, then the cards or
-/// the table. A view can draw the count elsewhere ([showSummary]) and give
-/// its own list in place of the cards ([cardView]).
+/// the table. A view can draw the count elsewhere ([showSummary]); each
+/// gives its own list for the card view ([cardView]).
 class TripsPageBody extends StatelessWidget {
   const TripsPageBody({
     super.key,
@@ -23,7 +22,7 @@ class TripsPageBody extends StatelessWidget {
     required this.header,
     required this.tableFooterHeight,
     this.showSummary = true,
-    this.cardView,
+    required this.cardView,
   });
 
   final TripsPageActions actions;
@@ -37,14 +36,14 @@ class TripsPageBody extends StatelessWidget {
   /// Shows the trip count block above Past / Future (card view only).
   final bool showSummary;
 
-  /// Builds the list shown in card view; defaults to [TripCardView]. [key]
-  /// changes with the filter and Past / Future.
+  /// Builds the list shown in card view. [key] changes with the filter and
+  /// Past / Future.
   final Widget Function(
     Key key,
     TripsFilterResult? filter,
     TimeMoment timeMoment,
     int revision,
-  )?
+  )
   cardView;
 
   @override
@@ -98,21 +97,12 @@ class TripsPageBody extends StatelessWidget {
 
             // ── Content view ─────────────────────────────────────────────
             Expanded(
-              child: controller.isCardView && cardView != null
-                  ? cardView!(
+              child: controller.isCardView
+                  ? cardView(
                       ValueKey('card-$moment-${filter.hashCode}'),
                       filter,
                       moment,
                       revision,
-                    )
-                  : controller.isCardView
-                  ? TripCardView(
-                      key: ValueKey('card-$moment-${filter.hashCode}'),
-                      repo: repo,
-                      trainlog: trainlog,
-                      filter: filter,
-                      timeMoment: moment,
-                      revision: revision,
                     )
                   : TripTableView(
                       key: ValueKey('table-$moment-${filter.hashCode}'),

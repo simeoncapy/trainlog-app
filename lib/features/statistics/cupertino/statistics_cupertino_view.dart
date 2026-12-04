@@ -19,6 +19,8 @@ import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
+import 'package:trainlog_app/features/statistics/statistics_labels.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The Statistics page on iOS: a large title with the sort menu, the view's
 /// segmented control (icons only) at full width, the year, mode and unit
@@ -214,7 +216,7 @@ String _yearLabel(AppLocalizations loc, int year) =>
 
 String _vehicleLabel(BuildContext context, VehicleType? v) => v == null
     ? AppLocalizations.of(context)!.statisticsAllVehicles
-    : VehicleType.labelOf(v, context);
+    : v.label(context);
 
 /// Bars, pie or table: an icon-only segmented control at full width.
 class _ViewSegments extends StatelessWidget {
@@ -346,9 +348,8 @@ class _TotalFigure extends StatelessWidget {
   }
 }
 
-String _unitsTitle(BuildContext context) => AppLocalizations.of(
-  context,
-)!.statisticsUnitLabel.replaceAll(RegExp(r'\s*:\s*$'), '');
+String _unitsTitle(BuildContext context) =>
+    AppLocalizations.of(context)!.statisticsUnitsTitle;
 
 /// The scale of the units shortened to k/M/G: "1 Mm = 1 000 km"… in
 /// columns, values right-aligned, figures in Space Mono, under the title

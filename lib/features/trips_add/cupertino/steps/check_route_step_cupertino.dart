@@ -20,6 +20,7 @@ import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/shimmer_box.dart';
 import 'package:trainlog_app/widgets/trainlog_router_page.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// "Check the route", iOS: the routing engine as a switch row with its ⓘ
 /// popover (rail vehicles), the routing map in a rounded card that opens

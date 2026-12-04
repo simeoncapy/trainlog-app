@@ -1,16 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
-import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
-import 'package:trainlog_app/utils/text_utils.dart'; // for countryCodeToName(...)
-import 'package:duration/duration.dart';
-import 'package:duration/locale.dart';
 
 /// Number of leading items shown with a numbered indicator (1..10) instead of
 /// a short text label.
@@ -18,38 +12,16 @@ import 'package:duration/locale.dart';
 /// Past and planned-future value of one stat entry.
 typedef StatValue = ({double past, double future});
 
-/// Graph categories aligned with the UI page.
+/// Graph categories aligned with the UI page. Their labels and icons are view
+/// extensions (features/statistics/statistics_labels.dart), as are those of
+/// [GraphUnit] and the formatting of the totals.
 enum GraphType {
   operator,
   country,
   years,
   material,
   itinerary, // API key is "routes"
-  stations;
-
-  /// [vehicleType] is `null` when all modes are merged.
-  String label(BuildContext context, VehicleType? vehicleType) {
-    final loc = AppLocalizations.of(context)!;
-    switch (this) {
-      case GraphType.operator:  return loc.operator;
-      case GraphType.country:   return loc.graphTypeCountry;
-      case GraphType.years:     return loc.graphTypeYears;
-      case GraphType.material:  return loc.material;
-      case GraphType.itinerary: return loc.graphTypeItinerary;
-      case GraphType.stations:  return loc.typeStations(vehicleType?.name.toLowerCase() ?? 'other');
-    }
-  }
-
-  Icon icon() {
-    switch (this) {
-      case GraphType.operator:  return const Icon(Icons.business);
-      case GraphType.country:   return const Icon(Icons.flag);
-      case GraphType.years:     return const Icon(Icons.calendar_today);
-      case GraphType.material:  return const Icon(Symbols.car_tag, fill: 1);
-      case GraphType.itinerary: return const Icon(Icons.route);
-      case GraphType.stations:  return const Icon(Icons.villa);
-    }
-  }
+  stations,
 }
 
 enum GraphUnit { 
@@ -67,26 +39,6 @@ enum GraphUnit {
       case GraphUnit.co2:      return "CO2";
     }
   }
-
-  /// Localized label for UI pickers
-  String label(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    switch (this) {
-      case GraphUnit.trip:     return loc.statisticsGraphUnitTrips;
-      case GraphUnit.distance: return loc.statisticsGraphUnitDistance;
-      case GraphUnit.duration: return loc.duration;
-      case GraphUnit.co2:      return loc.statisticsGraphUnitCo2;
-    }
-  }
-
-  Icon icon() {
-    switch (this) {
-      case GraphUnit.trip:     return const Icon(Icons.confirmation_num);
-      case GraphUnit.distance: return const Icon(Icons.straighten);
-      case GraphUnit.duration: return const Icon(Symbols.timer, fill: 1);
-      case GraphUnit.co2:      return const Icon(Icons.co2);
-    }
-  }  
 }
 
 class StatisticsProvider extends ChangeNotifier {
@@ -128,7 +80,10 @@ class StatisticsProvider extends ChangeNotifier {
   final Map<String, Map<String, dynamic>> _cache = {};
 
   // For duration base unit (readable): we convert seconds to one of these
-  _DurationBase _durationBase = _DurationBase.hours;
+  DurationBase _durationBase = DurationBase.hours;
+
+  /// The unit the durations of [currentStats] are counted in.
+  DurationBase get durationBase => _durationBase;
 
   static const int shortLabelSize = 15; //characters
 
@@ -211,47 +166,6 @@ class StatisticsProvider extends ChangeNotifier {
       (0, 0),
       (sum, v) => (sum.$1 + v.past, sum.$2 + v.future),
     );
-  }
-
-  String totalFormatted(
-    BuildContext context, {
-    bool baseUnit = false,
-    bool splitPastFuture = false,
-  }) {
-    String formatValue(double value) {
-      // Duration is special
-      if (unit == GraphUnit.duration) {
-        if (baseUnit) {
-          return '${formatNumber(context, value)} '
-              '${_durationBase.localizedTimeUnit(context, short: true)}';
-        }
-
-        final seconds = value * _durationBase.secondsPerUnit;
-        return humanizeSeconds(context, seconds);
-      }
-
-      final baseFor = baseUnitFor(context);
-      if (baseUnit) {
-        final label = baseFor?.call(value) ?? baseUnitLabel(context);
-        return '${formatNumber(context, value)} $label';
-      }
-
-      final factor = _factorForValue(value);
-      final scaled = factor.apply(value);
-
-      final unitLabel = factor == UnitFactor.base && baseFor != null
-          ? baseFor(scaled)
-          : unitsByFactor(context)?[factor] ?? baseUnitLabel(context);
-
-      return '${formatNumber(context, scaled)} $unitLabel';
-    }
-
-    if (splitPastFuture) {
-      final (past, future) = totalPastFuture;
-      return '${formatValue(past)} + ${formatValue(future)}';
-    }
-
-    return formatValue(total);
   }
 
   // -------------------------------------------------------------------
@@ -479,77 +393,6 @@ class StatisticsProvider extends ChangeNotifier {
   }
 
   // -------------------------------------------------------------------
-  // Units the chart should display on the axis
-  // - For trips/distance/CO2: we provide UnitFactor map (k/M/G…), like your page.
-  // - For duration: we provide a single readable base label; no k/M suffixes.
-  // -------------------------------------------------------------------
-  // axis base label (right axis in LogoBarChart)
-  String baseUnitLabel(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    switch (unit) {
-      case GraphUnit.trip:     return loc.statisticsTripsUnitBase; // e.g., "trips"
-      case GraphUnit.distance: return "km";
-      case GraphUnit.co2:      return "kg";
-      case GraphUnit.duration: return _durationBase.localizedTimeUnit(context, short: true);
-    }
-  }
-
-  /// The base unit's singular or plural form for a value ("1 trip",
-  /// "2 trips"), or null when the unit has a single form (km, kg).
-  String Function(double value)? baseUnitFor(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    return switch (unit) {
-      GraphUnit.trip => (v) => loc.statisticsTripsUnitFor(v),
-      _ => null,
-    };
-  }
-
-  // per-factor labels (k/M/G) for scalable units only
-  Map<UnitFactor, String>? unitsByFactor(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-
-    switch (unit) {
-      case GraphUnit.trip:
-        return {
-          UnitFactor.base:     loc.statisticsTripsUnitBase,
-          UnitFactor.thousand: loc.statisticsTripsUnitKilo,
-          UnitFactor.million:  loc.statisticsTripsUnitMega,
-          UnitFactor.billion:  loc.statisticsTripsUnitGiga,
-        };
-
-      case GraphUnit.distance:
-        return {
-          UnitFactor.base:     "km",
-          UnitFactor.thousand: "Mm",
-          UnitFactor.million:  "Gm",
-          UnitFactor.billion:  "Tm",
-        };
-
-      case GraphUnit.co2:
-        return {
-          UnitFactor.base:     "kg",
-          UnitFactor.thousand: "t",
-          UnitFactor.million:  "Gg",
-          UnitFactor.billion:  "Tg",
-        };
-
-      case GraphUnit.duration:
-        // duration is handled with readable base (no k/M/G). return null.
-        return null;
-    }
-  }
-
-  // -------------------------------------------------------------------
-  // Label builder (used by charts/tables): localize country codes
-  // -------------------------------------------------------------------
-  String Function(String key)? labelBuilder(BuildContext context) {
-    if (graph == GraphType.country) {
-      return (String code) => countryCodeToName(code, context);
-    }
-    return null;
-  }
-
-  // -------------------------------------------------------------------
   // Internals
   // -------------------------------------------------------------------
   String _jsonKeyForGraphType(GraphType type) {
@@ -594,9 +437,9 @@ class StatisticsProvider extends ChangeNotifier {
 
   // ---------------- Duration base selection & formatting --------------
   // Guarantees max value < 1000 after conversion so LogoBarChart won't apply k/M/G.
-  _DurationBase _decideDurationBase() {
+  DurationBase _decideDurationBase() {
     final raw = currentDurationRawSeconds();
-    if (raw.isEmpty) return _DurationBase.hours;
+    if (raw.isEmpty) return DurationBase.hours;
 
     // find the maximum total duration (seconds) among entries (past + future)
     double maxSeconds = 0;
@@ -607,39 +450,17 @@ class StatisticsProvider extends ChangeNotifier {
 
     // try from more granular to coarser until max < 1000
     for (final base in const [
-      _DurationBase.minutes,
-      _DurationBase.hours,
-      _DurationBase.days,
-      _DurationBase.months,
-      _DurationBase.years,
+      DurationBase.minutes,
+      DurationBase.hours,
+      DurationBase.days,
+      DurationBase.months,
+      DurationBase.years,
     ]) {
       if ((maxSeconds / base.secondsPerUnit) < 1000) return base;
     }
 
     // extremely huge numbers: years is the coarsest we'll use
-    return _DurationBase.years;
-  }
-
-  /// Pretty-print seconds as: "1 year 2 months 15 days 3 h 15 min"
-  /// Localize tokens as needed (placeholders provided).
-  String humanizeSeconds(BuildContext context, num seconds) {
-    final localeCode = Localizations.localeOf(context).languageCode;
-
-    // Create a Duration object
-    final duration = Duration(seconds: seconds.round());
-
-    // Pick the correct localized DurationLocale
-    final locale = DurationLocale.fromLanguageCode(localeCode) ?? const EnglishDurationLocale();
-        
-    // Format it nicely
-    return prettyDuration(
-      duration,
-      locale: locale,
-      abbreviated: true, // set to true for shorter format (e.g. 3h 15m)
-      spacer: ' ',
-      delimiter: ' ',
-      conjunction: ' ',
-    );
+    return DurationBase.years;
   }
 
   /// Raw duration (in seconds) directly from the JSON.
@@ -691,7 +512,8 @@ class StatisticsProvider extends ChangeNotifier {
     return out;
   }
 
-  UnitFactor _factorForValue(double value) {
+  /// The k / M / G factor a value is shown with.
+  static UnitFactor factorForValue(double value) {
     final abs = value.abs();
 
     if (abs >= UnitFactor.billion.multiplier) {
@@ -709,30 +531,16 @@ class StatisticsProvider extends ChangeNotifier {
 }
 
 /// Readable base units for duration (we convert seconds into one of these)
-enum _DurationBase { minutes, hours, days, months, years }
+enum DurationBase { minutes, hours, days, months, years }
 
-extension on _DurationBase {
+extension DurationBaseSeconds on DurationBase {
   double get secondsPerUnit {
     switch (this) {
-      case _DurationBase.minutes: return Duration.secondsPerMinute.toDouble();
-      case _DurationBase.hours:   return Duration.secondsPerHour.toDouble();
-      case _DurationBase.days:    return Duration.secondsPerDay.toDouble();
-      case _DurationBase.months:  return 2592000.0;   // ~30 days
-      case _DurationBase.years:   return 31536000.0;  // 365 days
-    }
-  }
-
-  /// Short, localized label (axis): e.g., "min", "h", "d", "mo", "y"
-  String localizedTimeUnit(BuildContext context, {short = false}) {
-    final localeCode = Localizations.localeOf(context).languageCode;
-    final durLoc = DurationLocale.fromLanguageCode(localeCode) ?? const EnglishDurationLocale();
-    
-    switch (this) {
-      case _DurationBase.minutes: return durLoc.minute(0, short);
-      case _DurationBase.hours:   return durLoc.hour(0, short);
-      case _DurationBase.days:    return durLoc.day(0, short);
-      case _DurationBase.months:  return durLoc.month(0, short);
-      case _DurationBase.years:   return durLoc.year(0, short);
+      case DurationBase.minutes: return Duration.secondsPerMinute.toDouble();
+      case DurationBase.hours:   return Duration.secondsPerHour.toDouble();
+      case DurationBase.days:    return Duration.secondsPerDay.toDouble();
+      case DurationBase.months:  return 2592000.0;   // ~30 days
+      case DurationBase.years:   return 31536000.0;  // 365 days
     }
   }
 }

@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:diacritic/diacritic.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 
-import 'package:trainlog_app/core/data/models/country_detail.dart';
 import 'package:trainlog_app/core/data/models/ranking_model.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/flag_cache.dart';
@@ -151,9 +150,12 @@ class RailwayCoverageProvider extends ChangeNotifier {
 
   // ── Derived lists ────────────────────────────────────────────────────────────
 
-  /// The country-level entries in display order.
-  List<RailPercentageEntry> countries(BuildContext context) =>
-      _ordered(_result?.countries ?? const [], (e) => e.country(context).name);
+  /// The country-level entries in display order. [nameOf] gives a country's
+  /// name in the user's language, from its code (the views pass it: see
+  /// `RailwayCoverageView.countries`).
+  List<RailPercentageEntry> countriesNamed(
+    String Function(String code) nameOf,
+  ) => _ordered(_result?.countries ?? const [], (e) => nameOf(e.countryCode));
 
   /// The subdivisions of [selectedCountry] in display order (empty when no
   /// country is selected).
@@ -165,8 +167,10 @@ class RailwayCoverageProvider extends ChangeNotifier {
   }
 
   /// Countries that have subdivision data, for the Regions-tab dropdown, sorted
-  /// alphabetically by localized name.
-  List<RailCountryOption> regionCountryOptions(BuildContext context) {
+  /// alphabetically by localized name ([nameOf], from the country code).
+  List<RailCountryOption> regionCountryOptionsNamed(
+    String Function(String code) nameOf,
+  ) {
     final result = _result;
     if (result == null) return const [];
 
@@ -175,10 +179,15 @@ class RailwayCoverageProvider extends ChangeNotifier {
       counts.update(s.countryCode, (v) => v + 1, ifAbsent: () => 1);
     }
 
-    final options = counts.entries.map((e) {
-      final detail = CountryDetail.fromCode(e.key, context);
-      return RailCountryOption(code: e.key, name: detail.name, count: e.value);
-    }).toList();
+    final options = counts.entries
+        .map(
+          (e) => RailCountryOption(
+            code: e.key,
+            name: nameOf(e.key),
+            count: e.value,
+          ),
+        )
+        .toList();
     options.sort((a, b) => _collate(a.name).compareTo(_collate(b.name)));
     return options;
   }

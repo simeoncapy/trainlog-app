@@ -1,6 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+// A value type only (the time of day of a departure or arrival): no widget.
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart' as tzmap;
 import 'package:latlong2/latlong.dart';
 import 'package:trainlog_app/core/data/models/edited_route.dart';

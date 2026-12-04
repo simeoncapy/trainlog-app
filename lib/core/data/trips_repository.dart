@@ -2,7 +2,7 @@ import 'dart:collection';
 //import 'dart:ffi';
 import 'dart:io';
 import 'package:csv/csv.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/database_manager.dart';

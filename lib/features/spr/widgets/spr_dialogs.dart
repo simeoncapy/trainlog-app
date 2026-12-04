@@ -15,6 +15,8 @@ import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/trip_visibility_selector.dart';
 import 'package:trainlog_app/widgets/vehicle_energy_selector.dart';
+import 'package:trainlog_app/ui/models/trip_visibility_view.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Lets the user disambiguate within the rail family (train/metro/rail).
 /// Returns null when dismissed. On iOS, an action sheet.

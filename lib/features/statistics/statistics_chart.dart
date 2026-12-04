@@ -15,6 +15,8 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
+import 'package:trainlog_app/features/statistics/statistics_labels.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The colour of the bars: the chosen vehicle's, or the primary colour for
 /// all modes.
@@ -282,9 +284,9 @@ StatisticsTableData statisticsTableData(
         e.key: [
           for (final m in e.value.entries)
             (
-              icon: VehicleType.iconOf(m.key),
+              icon: m.key.icon(),
               color: colorOf(m.key),
-              label: VehicleType.labelOf(m.key, context),
+              label: m.key.label(context),
               past: m.value.past,
               future: m.value.future,
               raw: rawByVehicle?[e.key]?[m.key],

@@ -230,7 +230,7 @@ class _MaterialShellState extends State<MaterialShell> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _actionsNotifier.value = _actions[_selectedIndex];
-       AndroidUpdateService.checkForUpdate(context);
+       AndroidUpdateService.checkForUpdate();
     });
   }
 

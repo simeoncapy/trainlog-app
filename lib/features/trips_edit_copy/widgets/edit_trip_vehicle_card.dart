@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Card at the top of the edit form showing the vehicle type of the trip,
 /// with a trailing "Change >" button opening the isolated vehicle type page.

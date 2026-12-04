@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
 import 'package:trainlog_app/widgets/monogram.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
 
 /// One operator line of a grouped card: logo, name (with optional subtitle)
 /// and a trailing action or indicator.

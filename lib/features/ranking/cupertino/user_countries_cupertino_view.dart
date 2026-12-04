@@ -9,6 +9,7 @@ import 'package:trainlog_app/features/ranking/user_countries_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
+import 'package:trainlog_app/ui/models/country_view.dart';
 
 /// A user's visited countries on iOS, laid out like the other ranking
 /// pages: a glass back button and the sort (↕ menu) as round glass buttons,
@@ -25,7 +26,7 @@ class UserCountriesCupertinoView extends StatelessWidget {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final countries = page.arrange([
       for (final code in page.countryCodes)
-        CountryDetail.fromCode(code, context),
+        countryDetailOf(code, context),
     ], (c) => c.name);
     final count = countries.length;
 

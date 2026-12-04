@@ -5,9 +5,11 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/flag_cache.dart';
+import 'package:trainlog_app/core/services/geo_permission_service.dart';
 import 'package:trainlog_app/utils/app_info_utils.dart';
 import 'package:trainlog_app/utils/cached_data_utils.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/utils/map_color_palette.dart';
 
 /// State and actions of the settings page that are not app-wide settings
 /// (those live in [SettingsProvider]): the cache size, the account settings
@@ -39,6 +41,33 @@ class SettingsController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     super.dispose();
+  }
+
+  /// The order the paths are drawn in changed: the map draws them again.
+  void setPathDisplayOrder(SettingsProvider settings, PathDisplayOrder order) {
+    settings.setPathDisplayOrder(order);
+    settings.setShouldReloadPolylines(true);
+  }
+
+  /// The colours of the paths changed: the map draws them again.
+  void setMapColorPalette(SettingsProvider settings, MapColorPalette palette) {
+    settings.setMapColorPalette(palette);
+    settings.setShouldReloadPolylines(true);
+  }
+
+  /// Shows or hides the user's position on the map. Showing it needs the
+  /// location permission: it is asked for first, and the setting only turns
+  /// on if it is granted.
+  Future<void> setDisplayUserLocationMarker(
+    SettingsProvider settings,
+    bool value, {
+    GeoPermissionService geo = const GeoPermissionService(),
+  }) async {
+    if (value && !await geo.hasPermission()) {
+      final granted = await geo.requestPermission(settings);
+      if (!granted) return;
+    }
+    settings.setMapDisplayUserLocationMarker(value);
   }
 
   void refreshCacheSize() {

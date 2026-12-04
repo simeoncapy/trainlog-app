@@ -8,6 +8,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/ui/adaptive/bottom_sheet_picker.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 // The Geolog page's questions on iOS: the choices among stations or
 // vehicles are a picker sheet (half height, growing to full height), the

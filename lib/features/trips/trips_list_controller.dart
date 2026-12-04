@@ -20,8 +20,9 @@ class TripsMonth {
   DateTime get date => DateTime(isUnknownDate ? 2000 : year, month);
 }
 
-/// The trips list (iOS): loads the trips matching a filter and Past / Future
-/// page by page, and groups the loaded ones by month.
+/// The trips list of both designs (the Material cards, the iOS grouped list):
+/// loads the trips matching a filter and Past / Future page by page, and
+/// groups the loaded ones by month.
 class TripsListController extends ChangeNotifier {
   TripsListController({
     required TripsRepository repo,
@@ -60,6 +61,12 @@ class TripsListController extends ChangeNotifier {
 
   /// Some trips are not loaded yet.
   bool get hasMore => _trips.length < _total;
+
+  /// Number of trips matching the filter that are not loaded yet.
+  int get pendingCount => hasMore ? _total - _trips.length : 0;
+
+  /// The loaded trips, in list order.
+  List<Trips> get trips => List.unmodifiable(_visible);
 
   /// Nothing to show: no trip matches, or the loaded ones are all hidden.
   bool get isEmpty =>

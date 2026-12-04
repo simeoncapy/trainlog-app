@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
 
 /// A country resolved for display: its ISO 3166-1 alpha-2 [code], the
@@ -14,13 +13,13 @@ class CountryDetail {
     required this.emoji,
   });
 
-  /// Builds a [CountryDetail] from an ISO country [code], resolving the
-  /// localized name through the active [CountryLocalizations] and deriving the
-  /// flag emoji from the code.
-  factory CountryDetail.fromCode(String code, BuildContext context) {
+  /// The country of ISO [code] under its localized [name]; the flag emoji
+  /// comes from the code. The views resolve the name (`countryDetailOf`,
+  /// lib/ui/models).
+  factory CountryDetail.named(String code, String name) {
     return CountryDetail(
       code: code,
-      name: countryCodeToName(code, context),
+      name: name,
       emoji: countryCodeToEmoji(code),
     );
   }

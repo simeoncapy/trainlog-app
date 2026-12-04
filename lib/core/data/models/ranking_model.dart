@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:trainlog_app/core/data/models/country_detail.dart';
 
 /// Base class shared by every leaderboard entry.
@@ -145,16 +144,19 @@ class CountryLeaderboardEntry extends RankingEntry {
 
   /// Resolves [countriesVisited] to [CountryDetail]s (code, localized name and
   /// emoji), preserving the backend order — by trip count, most visited first.
-  List<CountryDetail> countryDetails(BuildContext context) {
+  /// [nameOf] gives a country's name in the user's language.
+  List<CountryDetail> countryDetails(String Function(String code) nameOf) {
     return countriesVisited
-        .map((code) => CountryDetail.fromCode(code, context))
+        .map((code) => CountryDetail.named(code, nameOf(code)))
         .toList();
   }
 
   /// Same as [countryDetails] but sorted alphabetically by localized country
   /// name (according to the user's locale).
-  List<CountryDetail> countryDetailsSortedByName(BuildContext context) {
-    final details = countryDetails(context);
+  List<CountryDetail> countryDetailsSortedByName(
+    String Function(String code) nameOf,
+  ) {
+    final details = countryDetails(nameOf);
     details.sort(
       (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
     );
@@ -307,10 +309,6 @@ class RailPercentageEntry {
     return data.first.users;
   }
 
-  /// The country resolved to a [CountryDetail] (code, localized name, emoji).
-  CountryDetail country(BuildContext context) =>
-      CountryDetail.fromCode(countryCode, context);
-
   CountrySubdivisionDetail get subdivision => CountrySubdivisionDetail.fromCode(code);
 
   /// Parses one `leaderboard_data` row, tagging users in [nonPublic] (they are
@@ -360,13 +358,17 @@ class RailPercentageResult {
   }
 
   /// Countries sorted by highest coverage percentage (highest first); ties
-  /// broken alphabetically by localized country name.
-  List<RailPercentageEntry> countriesSortedByPercent(BuildContext context) =>
-      _sortByPercent(countries, (e) => e.country(context).name);
+  /// broken alphabetically by localized country name ([nameOf], from the
+  /// country code).
+  List<RailPercentageEntry> countriesSortedByPercent(
+    String Function(String code) nameOf,
+  ) => _sortByPercent(countries, (e) => nameOf(e.countryCode));
 
-  /// Countries sorted alphabetically by localized country name.
-  List<RailPercentageEntry> countriesSortedByName(BuildContext context) =>
-      _sortByName(countries, (e) => e.country(context).name);
+  /// Countries sorted alphabetically by localized country name ([nameOf],
+  /// from the country code).
+  List<RailPercentageEntry> countriesSortedByName(
+    String Function(String code) nameOf,
+  ) => _sortByName(countries, (e) => nameOf(e.countryCode));
 
   /// Subdivisions sorted by highest coverage percentage (highest first); ties
   /// broken alphabetically by subdivision code.

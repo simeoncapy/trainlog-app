@@ -556,6 +556,10 @@
   },
   "statisticsTotalLabel": "Total",
   "statisticsUnitLabel": "Unit:",
+  "statisticsUnitsTitle": "Unit",
+  "@statisticsUnitsTitle": {
+    "description": "Title of the table explaining the units of the statistics (iOS), and its accessibility label. statisticsUnitLabel without its colon."
+  },
   "statisticsTitle": "Statistics",
   "statisticsFilterYear": "Year",
   "statisticsFilterMode": "Mode",

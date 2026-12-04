@@ -11,6 +11,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/widgets/trip_form/vehicle_type_grid.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// First step, iOS: the vehicle types as a three-column grid of tiles, each
 /// with its icon on a rounded square in its map colour; the chosen one is

@@ -1,11 +1,13 @@
 import 'dart:math' as math;
+import 'dart:ui' show Color;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_polyline_algorithm/google_polyline_algorithm.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:trainlog_app/core/data/models/trips.dart';
+
+const _black = Color(0xFF000000);
 
 // PolylineEntry (lower in this file) and PolylineTools provide encoding/decoding and helper methods.
 
@@ -60,9 +62,9 @@ class PolylineTools {
   static Polyline createPolyline(List<LatLng> points, Color? color) {
     return Polyline(
       points: points,
-      color: color ?? Colors.black,
+      color: color ?? _black,
       strokeWidth: 4.0,
-      borderColor: Colors.black,
+      borderColor: _black,
       borderStrokeWidth: 1.0,
       pattern: const StrokePattern.solid(),
     );
@@ -157,7 +159,7 @@ class PolylineTools {
 
         final points = pointsToDraw(decodePath(path), type);
 
-        final colorInt = colorMap[type.name] ?? Colors.black.value;
+        final colorInt = colorMap[type.name] ?? _black.toARGB32();
 
         final base = createPolyline(points, Color(colorInt));
 

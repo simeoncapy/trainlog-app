@@ -4,6 +4,7 @@ import 'package:trainlog_app/features/trips/search_filter_sheet/filter_group_sec
 import 'package:trainlog_app/features/trips/search_filter_sheet/trips_filter_controller.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
 
 /// The controller's countries as displayable entries (flag + localized
 /// name), ordered by trip count. Shared by both views and the picker.

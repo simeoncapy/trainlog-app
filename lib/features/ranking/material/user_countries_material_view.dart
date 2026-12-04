@@ -7,6 +7,7 @@ import 'package:trainlog_app/features/ranking/widgets/coverage_list_card.dart';
 import 'package:trainlog_app/features/ranking/widgets/ranking_filter_controls.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_app_bar.dart';
+import 'package:trainlog_app/ui/models/country_view.dart';
 
 /// A user's visited countries, Material: app bar with the username and the
 /// sort buttons, then the countries (flag emoji, localized name) in a card.
@@ -20,7 +21,7 @@ class UserCountriesMaterialView extends StatelessWidget {
     final countries = page.arrange(
       [
         for (final code in page.countryCodes)
-          CountryDetail.fromCode(code, context),
+          countryDetailOf(code, context),
       ],
       (c) => c.name,
     );
