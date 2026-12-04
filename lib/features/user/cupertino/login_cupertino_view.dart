@@ -7,6 +7,7 @@ import 'package:trainlog_app/features/user/signup_page.dart';
 import 'package:trainlog_app/features/user/widgets/auth_form.dart';
 import 'package:trainlog_app/features/user/widgets/instance_selector_widget.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/widgets/footer.dart';
 
 /// The login page on iOS: the logo, the welcome as a large Space Grotesk
@@ -54,12 +55,10 @@ class LoginCupertinoView extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 28),
-                          Text(
+                          AppLargeTitle(
                             loc.loginWelcomeBack,
+                            singleLine: false,
                             textAlign: TextAlign.center,
-                            style: CupertinoTheme.of(
-                              context,
-                            ).textTheme.navLargeTitleTextStyle,
                           ),
                           const SizedBox(height: 4),
                           Text(

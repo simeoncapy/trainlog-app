@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:trainlog_app/ui/tokens/app_colors.dart';
 
 /// iOS: the graphical calendar of the compact date picker, in a popover
 /// card. Tapping a day picks it and closes; tapping outside cancels.
@@ -36,7 +37,7 @@ Future<DateTime?> showGlassDatePopover(
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x14000000),
+    barrierColor: AppColors.iosPopoverBarrier,
     transitionDuration: const Duration(milliseconds: 220),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: anim,
@@ -102,7 +103,7 @@ Future<T> _showWheelSheet<T>(
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: title,
-    barrierColor: const Color(0x14000000),
+    barrierColor: AppColors.iosPopoverBarrier,
     transitionDuration: const Duration(milliseconds: 220),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: anim,

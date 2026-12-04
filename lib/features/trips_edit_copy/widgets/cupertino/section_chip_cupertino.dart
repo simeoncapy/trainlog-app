@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 /// iOS section chip, matching the segmented controls: the
 /// active section sits on the white, amber-rimmed thumb, the others on a
@@ -44,7 +45,7 @@ class CupertinoSectionChip extends StatelessWidget {
                 ),
               ),
               color: selected
-                  ? (isDark ? const Color(0xFF3A4255) : CupertinoColors.white)
+                  ? (isDark ? AppColors.iosSelectedChipDark : CupertinoColors.white)
                   : CupertinoColors.tertiarySystemFill.resolveFrom(context),
               shadows: selected
                   ? [
@@ -64,7 +65,7 @@ class CupertinoSectionChip extends StatelessWidget {
                 color: selected
                     ? CupertinoColors.label.resolveFrom(context)
                     : CupertinoColors.secondaryLabel.resolveFrom(context),
-                fontSize: 15,
+                fontSize: AppTextSizes.subheadline,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
               child: Text(label),

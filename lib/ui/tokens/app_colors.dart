@@ -143,6 +143,30 @@ abstract final class AppColors {
   static const Color early = successLight;
 
   static const Color late = errorLight;
+
+  // ── iOS views ────────────────────────────────────────────────────────────
+
+  /// Dim behind a popover card (date calendar, time wheels): black 8%.
+  static const Color iosPopoverBarrier = Color(0x14000000);
+
+  /// Base fill of the app's Liquid Glass in dark mode (see `LiquidGlass`).
+  static const Color iosGlassFillDark = Color(0xFF242B3A);
+
+  /// Thin outline of an unselected capsule in dark mode: white 33%.
+  static const Color iosOutlineDark = Color(0x55FFFFFF);
+
+  /// Thin outline of an unselected capsule in light mode: the iOS opaque
+  /// separator grey at 25%.
+  static const Color iosOutlineLight = Color(0x403C3C43);
+
+  /// Grabber of a sheet in dark mode: white 35%.
+  static const Color iosGrabberDark = Color(0x59FFFFFF);
+
+  /// Grabber of a sheet in light mode: black 20%.
+  static const Color iosGrabberLight = Color(0x33000000);
+
+  /// Selected section chip of the trip form in dark mode.
+  static const Color iosSelectedChipDark = Color(0xFF3A4255);
 }
 
 

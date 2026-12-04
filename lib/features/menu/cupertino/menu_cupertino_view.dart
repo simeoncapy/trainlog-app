@@ -292,6 +292,10 @@ class _IconTile extends StatelessWidget {
 }
 
 /// Unread count: a red capsule, as on iOS.
+///
+/// Hand-made: the package's `GlassBadge` is a glass count laid over a
+/// corner of its child (a bell, an avatar); this one is a solid red pill at
+/// the end of a row.
 class _Badge extends StatelessWidget {
   const _Badge({required this.count});
 

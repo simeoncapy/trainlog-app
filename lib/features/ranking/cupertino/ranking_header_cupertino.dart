@@ -6,6 +6,7 @@ import 'package:trainlog_app/core/providers/ranking_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/features/ranking/ranking_type.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
@@ -85,14 +86,7 @@ class RankingTitleBar extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: 10)],
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: CupertinoTheme.of(
-                  context,
-                ).textTheme.navLargeTitleTextStyle,
-              ),
+              child: AppLargeTitle(title),
             ),
             if (actions != null) actions!,
           ],

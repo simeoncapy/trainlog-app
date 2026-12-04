@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_pop_up_button.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 
@@ -40,7 +41,7 @@ class CupertinoSettingsSectionHeader extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 15,
+          fontSize: AppTextSizes.subheadline,
           fontWeight: FontWeight.w600,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
         ),
@@ -282,7 +283,7 @@ class CupertinoSettingsThemeRow extends StatelessWidget {
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: AppTextSizes.body,
                     color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),

@@ -23,6 +23,13 @@ const _toastGlass = lg.LiquidGlassSettings(
 /// when swiped up (ours also on a tap), and only one message is on screen
 /// at a time: a new one, of either kind, replaces it.
 ///
+/// What is hand-made (CLAUDE.md, rule 7): only the text-only pill of [show],
+/// laid on the package's glass (`lg.AdaptiveLiquidGlassLayer`,
+/// `lg.AdaptiveGlass`) with its text centred, in the app font, and its own
+/// entrance (the glass does not draw while partly transparent, so the text
+/// fades and the glass slides). A message with an icon or an action is the
+/// package's `lg.GlassToast` itself.
+///
 /// Named `AppGlassToast` so it is not confused with the package's
 /// `GlassToast`. Screens call it through `AdaptiveInformationMessage`
 /// (lib/ui/adaptive), never directly.

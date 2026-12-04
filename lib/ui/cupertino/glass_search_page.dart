@@ -149,7 +149,7 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
     final emptyHint = !_pending && _results.isEmpty ? widget.emptyHint : null;
 
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0x00000000),
+      backgroundColor: CupertinoColors.transparent,
       resizeToAvoidBottomInset: false,
       child: Stack(
         children: [

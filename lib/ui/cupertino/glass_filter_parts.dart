@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' show Theme, ThemeData, Brightness;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 // Apple-only building blocks of the iOS 26 filter sheets (map filter, trips
 // search & filter). Android keeps its own Material widgets.
@@ -53,7 +54,7 @@ class GlassSheetHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: AppTextSizes.body,
                       fontWeight: FontWeight.w600,
                       color: CupertinoColors.label.resolveFrom(context),
                     ),
@@ -147,7 +148,7 @@ class GlassPrimaryButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: AppTextSizes.body,
                   fontWeight: FontWeight.w600,
                   color: fg,
                 ),
@@ -185,7 +186,7 @@ class GlassFilterSectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: AppTextSizes.subheadline,
                 fontWeight: FontWeight.w600,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
@@ -199,7 +200,7 @@ class GlassFilterSectionHeader extends StatelessWidget {
               child: Text(
                 actionLabel!,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppTextSizes.subheadline,
                   color: CupertinoTheme.of(context).primaryColor,
                 ),
               ),
@@ -274,7 +275,7 @@ class FilterCapsule extends StatelessWidget {
       softWrap: false,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: 15,
+        fontSize: AppTextSizes.subheadline,
         fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         color: fg,
       ),
@@ -347,8 +348,8 @@ class FilterCapsule extends StatelessWidget {
               side: outlined && !selected
                   ? BorderSide(
                       color: isDark
-                          ? const Color(0x55FFFFFF)
-                          : const Color(0x403C3C43),
+                          ? AppColors.iosOutlineDark
+                          : AppColors.iosOutlineLight,
                     )
                   : BorderSide.none,
             ),
@@ -361,6 +362,10 @@ class FilterCapsule extends StatelessWidget {
 }
 
 /// iOS page dots (UIPageControl without the capsule), tappable.
+///
+/// Hand-made: the package's `GlassPageControl` is the iOS 26 control, its
+/// dots held in a glass capsule; under the pages of a filter sheet the dots
+/// sit bare on the sheet.
 class FilterPageDots extends StatelessWidget {
   const FilterPageDots({
     super.key,
@@ -405,6 +410,12 @@ class FilterPageDots extends StatelessWidget {
 /// iOS compact date button (as in Calendar): grey rounded rectangle holding
 /// the date, tinted when set ([tinted]; the label colour otherwise, as the
 /// system picker). [onClear] adds a small clear button after it.
+///
+/// Hand-made: the package's compact picker (`GlassDatePicker.compact`) is a
+/// button that always holds a date and opens the package's own calendar or
+/// wheels. These rows also show a date that is not set yet, clear it, write
+/// the date in the app's formats, and open the app's popovers
+/// (`showGlassDatePopover`, the time wheels), so only the button is drawn.
 class GlassDateButton extends StatelessWidget {
   const GlassDateButton({
     super.key,
@@ -441,7 +452,7 @@ class GlassDateButton extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: AppTextSizes.body,
                 color: !isSet
                     ? CupertinoColors.secondaryLabel.resolveFrom(context)
                     : tinted

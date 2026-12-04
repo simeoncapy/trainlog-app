@@ -6,6 +6,7 @@ import 'package:trainlog_app/ui/adaptive/adaptive_search_field.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 /// Country / operator picker, iOS 26: glass back / title / glass ✓ bar,
 /// search field, sentence-case header with Select All / Deselect All, and
@@ -47,7 +48,7 @@ class CupertinoGroupPicker extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: AppTextSizes.body,
                     fontWeight: FontWeight.w600,
                     color: CupertinoColors.label.resolveFrom(context),
                   ),
@@ -123,7 +124,7 @@ class CupertinoGroupPicker extends StatelessWidget {
                             Text(
                               '${entry.tripCount}',
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: AppTextSizes.subheadline,
                                 color: CupertinoColors.secondaryLabel
                                     .resolveFrom(context),
                               ),

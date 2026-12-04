@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 /// Shared presentation of the app's bottom sheets.
@@ -251,7 +252,7 @@ class _AppleGrabber extends StatelessWidget {
       height: _grabberHeight,
       decoration: BoxDecoration(
         // iOS grabber colours: white 35% in dark mode, black 20% in light.
-        color: isDark ? const Color(0x59FFFFFF) : const Color(0x33000000),
+        color: isDark ? AppColors.iosGrabberDark : AppColors.iosGrabberLight,
         borderRadius: BorderRadius.circular(_grabberHeight / 2),
       ),
     );

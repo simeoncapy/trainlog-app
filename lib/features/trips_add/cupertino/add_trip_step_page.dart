@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 
 /// Room the floating glass bar of the wizard takes at the bottom of a step,
@@ -52,10 +53,7 @@ class AddTripStepPage extends StatelessWidget {
     final content = [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          title,
-          style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
-        ),
+        child: AppLargeTitle(title, singleLine: false),
       ),
       if (subtitle != null)
         Padding(

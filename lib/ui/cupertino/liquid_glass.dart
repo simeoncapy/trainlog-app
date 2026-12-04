@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme, Tooltip;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 /// Apple's "Liquid Glass" material (iOS 26 / macOS 26), used only by the
 /// Apple flavour of the UI. Rendered by liquid_glass_widgets: the surface
@@ -37,8 +38,8 @@ class LiquidGlass extends StatelessWidget {
 
   /// Base fill of the glass, without any tint.
   static Color baseFill(BuildContext context) => _isDark(context)
-      ? const Color(0xFF242B3A).withValues(alpha: 0.55)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.62);
+      ? AppColors.iosGlassFillDark.withValues(alpha: 0.55)
+      : CupertinoColors.white.withValues(alpha: 0.62);
 
   /// The material itself comes from liquid_glass_widgets (shader refraction,
   /// specular rim, chromatic aberration); [blur] and [shadow] are kept for
@@ -274,7 +275,7 @@ class GlassGroupItem extends StatelessWidget {
                   label!,
                   style: TextStyle(
                     color: fg,
-                    fontSize: 15,
+                    fontSize: AppTextSizes.subheadline,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

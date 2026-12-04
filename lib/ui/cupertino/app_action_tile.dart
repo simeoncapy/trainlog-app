@@ -4,6 +4,13 @@ import 'package:flutter/material.dart' show Theme;
 /// One iOS action tile, as in the trip details sheet's action row (Apple
 /// Maps' place actions): a rounded rectangle (continuous corners) with the
 /// icon above the label, in the tile's colours.
+///
+/// Hand-made, where the app's other solid buttons are the package's
+/// `GlassButton` on its solid surface (`GlassPrimaryButton`,
+/// `AdaptiveButton`): the tiles sit in a sheet that is dragged, and a drag
+/// starting on a tile must move the sheet (see the recognizer below), while
+/// the package's button follows the finger and keeps the press. The disabled
+/// tile is also an opaque grey, not the package's dimmed button.
 class AppActionTile extends StatefulWidget {
   final IconData icon;
   final String label;
