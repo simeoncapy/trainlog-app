@@ -1,10 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/adaptive/widget/adaptive_widget_base.dart';
 
 
 /// A compact trailing button for irreversible / destructive actions.
-/// Renders a red [CupertinoButton] on Apple platforms and an [IconButton]
+/// Renders the package's plain button with a red bin on Apple platforms and an [IconButton]
 /// tinted with [ColorScheme.error] elsewhere.
 class AdaptiveDestructiveButton extends AdaptiveWidget {
   final VoidCallback onPressed;
@@ -21,12 +22,15 @@ class AdaptiveDestructiveButton extends AdaptiveWidget {
       );
 
   @override
-  Widget buildCupertino(BuildContext context) => CupertinoButton(
-        padding: EdgeInsets.zero,
-        onPressed: onPressed,
-        child: const Icon(
+  Widget buildCupertino(BuildContext context) => lg.GlassButton.custom(
+        onTap: onPressed,
+        width: kMinInteractiveDimensionCupertino,
+        height: kMinInteractiveDimensionCupertino,
+        surfaceStyle: lg.GlassSurfaceStyle.solid,
+        style: lg.GlassButtonStyle.transparent,
+        child: Icon(
           CupertinoIcons.delete,
-          color: CupertinoColors.destructiveRed,
+          color: CupertinoColors.destructiveRed.resolveFrom(context),
         ),
       );
 }
