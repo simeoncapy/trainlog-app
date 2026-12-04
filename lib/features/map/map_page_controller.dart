@@ -141,18 +141,32 @@ class MapPageController extends ChangeNotifier {
 
   /// Page opened: centres on the live position when access is already
   /// granted (never prompts), then follows the position updates.
+  ///
+  /// The first fix and the position updates start together, so a slow
+  /// first fix (cold GPS, indoors) never holds back the live updates.
+  /// This was deliberate in "Prefetch polylines on connect and avoid GPS
+  /// blocking at startup" (f06f2a5, PR #6). The controller refactor
+  /// (cf13545, PR #118) made the updates wait for the first fix, with no
+  /// reason given; it was restored to parallel before the iOS redesign
+  /// PR. If that wait turns out to have been intended, see cf13545.
   Future<void> start() async {
-    if (await _location.hasPermission()) {
-      final current = await _location.currentPosition();
-      if (_disposed) return;
-      if (current != null) {
-        _userPosition = current;
-        _center = current;
-        _location.rememberPosition(current);
-        notifyListeners();
-      }
+    await Future.wait([
+      _initialFix(),
+      _startUpdates(requestInitialFix: false),
+    ]);
+  }
+
+  Future<void> _initialFix() async {
+    if (!await _location.hasPermission()) return;
+    final current = await _location.currentPosition();
+    if (_disposed || current == null) return;
+    _center = current;
+    // A live update that already arrived is newer: keep it.
+    if (_userPosition == null) {
+      _userPosition = current;
+      _location.rememberPosition(current);
     }
-    await _startUpdates(requestInitialFix: false);
+    notifyListeners();
   }
 
   /// App back in the foreground.

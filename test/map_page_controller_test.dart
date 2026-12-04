@@ -26,8 +26,12 @@ class FakeLocation implements MapLocationSource {
     return granted;
   }
 
+  /// When set, the first fix waits for this (a slow GPS).
+  Completer<LatLng?>? slowFix;
+
   @override
-  Future<LatLng?> currentPosition() async => fix;
+  Future<LatLng?> currentPosition() async =>
+      slowFix != null ? slowFix!.future : fix;
 
   @override
   Stream<LatLng> positionUpdates() => updates.stream;
@@ -83,6 +87,25 @@ void main() {
       expect(c2.userPosition, tokyo);
       expect(c2.center, tokyo);
       expect(allowed.remembered, tokyo);
+    });
+
+    test('a slow first fix does not hold back the live updates', () async {
+      final location = FakeLocation(granted: true)
+        ..slowFix = Completer<LatLng?>();
+      final c = MapPageController(location: location, search: (_) async => []);
+      final started = c.start();
+      await pumpEventQueue();
+
+      // The first fix has not answered, the updates already arrive.
+      location.updates.add(paris);
+      await pumpEventQueue();
+      expect(c.userPosition, paris);
+
+      // The late first fix centres the map but keeps the newer position.
+      location.slowFix!.complete(tokyo);
+      await started;
+      expect(c.center, tokyo);
+      expect(c.userPosition, paris);
     });
 
     test(
