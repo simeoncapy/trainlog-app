@@ -46,6 +46,10 @@ class WhenStepController extends ChangeNotifier {
   ClockTime? arrivalTime;
   bool _departureFromNow = false;
 
+  /// The arrival day was picked (or came with the trip), not just offered
+  /// from the departure's.
+  bool _arrivalDatePicked = false;
+
   bool departureDelayed = false;
   int? departureDelay;
   bool arrivalDelayed = false;
@@ -60,7 +64,9 @@ class WhenStepController extends ChangeNotifier {
   /// nothing is missing).
   WhenMissing? missing(bool departure) {
     if (!model.dateHasError || mode != DateType.precise) return null;
-    // What the step shows: a departure filled from now counts as set.
+    // What the step shows is what validation reads: a departure filled
+    // from now or from the previous leg is held by the model as set, and
+    // an arrival day only offered comes with a missing time.
     final hasDate = date(departure) != null;
     final hasTime = time(departure) != null;
     return switch ((hasDate, hasTime)) {
@@ -106,6 +112,7 @@ class WhenStepController extends ChangeNotifier {
       final local = _inZone(model.arrivalDate!, timezone(false));
       arrivalDate = DateTime(local.year, local.month, local.day);
       arrivalTime = (hour: local.hour, minute: local.minute);
+      _arrivalDatePicked = true;
     }
     // The arrival is usually the same day: offered until one is picked.
     arrivalDate ??= departureDate;
@@ -172,13 +179,15 @@ class WhenStepController extends ChangeNotifier {
     if (departure) {
       departureDate = value;
       _writeDeparture();
-      // An arrival not picked yet follows the departure's day.
-      if (arrivalDate == null || arrivalTime == null) {
+      // An arrival day not picked yet follows the departure's; a picked
+      // one is kept, with or without its time (as on Android).
+      if (arrivalDate == null || !_arrivalDatePicked) {
         arrivalDate = value;
         _writeArrival();
       }
     } else {
       arrivalDate = value;
+      _arrivalDatePicked = true;
       _writeArrival();
       _confirmDepartureFromNow();
     }

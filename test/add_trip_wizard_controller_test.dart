@@ -3,7 +3,9 @@ import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart'
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
+import 'package:trainlog_app/features/trips_add/when_step_controller.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 
 class _FakeRouting extends TrainlogWebPageController {
@@ -294,5 +296,31 @@ void main() {
     expect(next.arrivalStationName, isNull);
     expect(next.dateType, DateType.unknown);
     expect(next.isPast, isFalse);
+  });
+
+  test('the next leg can continue from the departure it was given', () {
+    tzdata.initializeTimeZones();
+    model.vehicleType = VehicleType.train;
+    model.arrivalStationName = 'Lyon';
+    model.arrivalLat = 45.76;
+    model.arrivalLong = 4.86;
+    model.dateType = DateType.precise;
+    model.setArrivalDateTimeAt(DateTime(2026, 3, 10), (
+      hour: 10,
+      minute: 0,
+    ), 'Europe/Paris');
+
+    final next = make().continuationModel();
+    expect(next.departureDate, model.arrivalDate);
+    expect(next.hasBeenChanged, isFalse);
+    next.arrivalLat = 43.3;
+    next.arrivalLong = 5.38;
+
+    // The When step shows the departure; only the arrival is picked.
+    final when = WhenStepController(model: next);
+    expect(when.departureTime, (hour: 10, minute: 0));
+    when.setScheduledTime(false, (hour: 12, minute: 0));
+    expect(next.validateDate(), isTrue);
+    expect(when.missing(true), isNull);
   });
 }

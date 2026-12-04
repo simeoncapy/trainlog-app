@@ -363,6 +363,10 @@ class AddTripWizardController extends ChangeNotifier {
       case DateType.precise:
         next.departureDate = model.arrivalDate;
         next.departureDateLocal = model.arrivalDateLocal;
+        // A departure the form holds in full is set: the When step shows
+        // it, and Continue must not ask for it again.
+        final known = next.departureDate != null;
+        next.hasDepartureDateTime = (depDate: known, depTime: known);
       case DateType.date:
         next.departureDayDateOnly = model.departureDayDateOnly;
       case DateType.unknown:

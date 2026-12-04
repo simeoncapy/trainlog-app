@@ -175,6 +175,49 @@ void main() {
       expect(c.arrivalDate, DateTime(2026, 4, 1));
     });
 
+    test('a picked arrival date survives a new departure date', () {
+      final c = make();
+      // Picked, its time not yet: still the user's choice.
+      c.setScheduledDate(false, DateTime(2026, 3, 12));
+      c.setScheduledDate(true, DateTime(2026, 3, 11));
+      expect(c.arrivalDate, DateTime(2026, 3, 12));
+      // And with its time.
+      c.setScheduledTime(false, (hour: 9, minute: 0));
+      c.setScheduledDate(true, DateTime(2026, 3, 9));
+      expect(c.arrivalDate, DateTime(2026, 3, 12));
+      expect(model.validateDate(), isTrue);
+    });
+
+    test('an arrival day only offered keeps following the departure', () {
+      final c = make();
+      c.setScheduledDate(true, DateTime(2026, 4, 1));
+      c.setScheduledDate(true, DateTime(2026, 4, 2));
+      expect(c.arrivalDate, DateTime(2026, 4, 2));
+    });
+
+    test('a departure shown again after leaving the step still counts', () {
+      // First visit: the departure is filled from now, then the user goes
+      // back to the route before picking anything.
+      make();
+      // Second visit: the departure comes from the model.
+      final c = make();
+      expect(c.departureTime, (hour: 8, minute: 5));
+      c.setScheduledTime(false, (hour: 12, minute: 0));
+      expect(model.validateDate(), isTrue);
+      expect(c.missing(true), isNull);
+      expect(c.missing(false), isNull);
+    });
+
+    test('the hint and the validation agree on a prefilled departure', () {
+      final c = make();
+      expect(model.validateDate(), isFalse);
+      // Only the arrival time is asked for, and giving it is enough.
+      expect(c.missing(true), isNull);
+      expect(c.missing(false), WhenMissing.time);
+      c.setScheduledTime(false, (hour: 12, minute: 0));
+      expect(model.validateDate(), isTrue);
+    });
+
     test('duration and departure after arrival', () {
       final c = make();
       c.setScheduledTime(true, (hour: 10, minute: 0));

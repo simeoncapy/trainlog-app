@@ -623,8 +623,12 @@ class TripFormModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Seeds the departure (e.g. from "now") without counting as an edit.
+  /// The departure is complete from then on: validation must not wait for
+  /// the user to pick again a value the step already shows.
   void initDepartureDateTime(DateTime date, TimeOfDay time, String timezone)
   {
+    hasDepartureDateTime = (depDate: true, depTime: true);
     departureDateLocal = _setDateTimeLocal(date, time);
     departureDate = _setDateTimeWithTimeZone(date, time, timezone);
   }
