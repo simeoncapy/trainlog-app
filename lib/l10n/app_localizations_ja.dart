@@ -69,7 +69,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
-  String get emailHelper => 'パスワードを忘れた際に使用します';
+  String get emailHelper => 'メールアドレスはパスワードを忘れた際に使用します';
 
   @override
   String get emailRequiredLabel => 'メールアドレスは必須です';
@@ -101,6 +101,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'サインアップすることで、プライバシーポリシーに同意したことになります。';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'プライバシーポリシー';
 
   @override
   String get loginWelcomeBack => 'おかえりなさい';

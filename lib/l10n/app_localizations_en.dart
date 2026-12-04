@@ -69,7 +69,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
-  String get emailHelper => 'In case you forget your password';
+  String get emailHelper =>
+      'Your email is used in case you forget your password';
 
   @override
   String get emailRequiredLabel => 'Email is required';
@@ -101,6 +102,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'By signing up, you agree to our Privacy Policy.';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'Privacy Policy';
 
   @override
   String get loginWelcomeBack => 'Welcome back';

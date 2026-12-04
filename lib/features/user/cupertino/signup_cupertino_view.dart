@@ -39,7 +39,6 @@ class SignupCupertinoView extends StatelessWidget {
     final signup = context.watch<SignupController>();
     final text = Theme.of(context).textTheme;
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final amber = CupertinoTheme.of(context).primaryColor;
     final error = signup.error?.label(loc, signup.serverMessage);
     final navigator = Navigator.of(context);
 
@@ -138,23 +137,7 @@ class SignupCupertinoView extends StatelessWidget {
                               ),
                             ),
                           const SizedBox(height: 8),
-                          Center(
-                            child: CupertinoButton(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              minimumSize: const Size(44, 44),
-                              onPressed: () => _openPrivacy(context),
-                              child: Text(
-                                loc.createAccountPrivacyPolicy,
-                                style: text.bodyMedium?.copyWith(
-                                  color: amber,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ),
-                          ),
+                          _PrivacyNote(onOpen: () => _openPrivacy(context)),
                         ],
                       ),
                     ),
@@ -167,6 +150,63 @@ class SignupCupertinoView extends StatelessWidget {
               child: Footer(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "By signing up, you agree to our Privacy Policy." in grey, the policy's
+/// name in amber, underlined, with an arrow: the whole line opens it.
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final base = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+      letterSpacing: 0,
+    );
+    final amber = CupertinoTheme.of(context).primaryColor;
+    final link = base?.copyWith(
+      color: amber,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: amber,
+    );
+    final sentence = loc.createAccountPrivacyPolicy;
+    final name = loc.createAccountPrivacyPolicyLink;
+    final at = sentence.indexOf(name);
+    final arrow = WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 3),
+        child: Icon(CupertinoIcons.arrow_up_right, size: 14, color: amber),
+      ),
+    );
+    final spans = at < 0
+        // The name is not in the sentence: the whole sentence is the link.
+        ? [TextSpan(text: sentence, style: link), arrow]
+        : [
+            TextSpan(text: sentence.substring(0, at)),
+            TextSpan(text: name, style: link),
+            arrow,
+            TextSpan(text: sentence.substring(at + name.length)),
+          ];
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Text.rich(
+            TextSpan(style: base, children: spans),
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );

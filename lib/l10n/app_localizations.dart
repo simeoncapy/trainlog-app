@@ -225,7 +225,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailHelper.
   ///
   /// In en, this message translates to:
-  /// **'In case you forget your password'**
+  /// **'Your email is used in case you forget your password'**
   String get emailHelper;
 
   /// No description provided for @emailRequiredLabel.
@@ -287,6 +287,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By signing up, you agree to our Privacy Policy.'**
   String get createAccountPrivacyPolicy;
+
+  /// The words of createAccountPrivacyPolicy shown as a link; must appear in that sentence exactly as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get createAccountPrivacyPolicyLink;
 
   /// No description provided for @loginWelcomeBack.
   ///

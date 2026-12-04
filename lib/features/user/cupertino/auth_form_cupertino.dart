@@ -193,8 +193,8 @@ class _AuthFieldRow extends StatelessWidget {
               readOnly: readOnly,
               autofocus: autofocus,
               obscureText: obscureText,
-              autocorrect: false,
-              enableSuggestions: !obscureText,
+              // Same input settings as the Material fields (system
+              // defaults), which iOS's password AutoFill handles well.
               keyboardType: keyboardType,
               autofillHints: readOnly ? null : autofillHints,
               textInputAction: textInputAction,
