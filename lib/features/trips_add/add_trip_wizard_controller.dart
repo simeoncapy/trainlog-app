@@ -248,31 +248,49 @@ class AddTripWizardController extends ChangeNotifier {
         return AddTripFailed(m?.group(1) ?? 'unknown');
       }
 
-      final payload = res.payload as Map<String, dynamic>;
-      final newTrip = payload['newTrip'] as Map<String, dynamic>?;
-      if (newTrip == null) {
+      // From here the server holds the trip: whatever fails below, the
+      // submission is a save (failing would invite a second tap, and a
+      // duplicate trip). At worst the user refreshes to see it.
+      var addedLocally = false;
+      try {
+        addedLocally = await _addLocally(res.payload);
+      } catch (e) {
+        debugPrint('AddTripWizardController: saved, not added locally: $e');
+      }
+      try {
         await _deleteGeologs();
-        return const AddTripSavedWithoutFeedback();
+      } catch (e) {
+        debugPrint('AddTripWizardController: Geologs not deleted: $e');
       }
-
-      // TODO: if trip is future change Trip display page to show future trips
-      newTrip['uid'] = newTrip['trip_id']; // Trips model expects "uid"
-      if (model.dateType == DateType.unknown) {
-        // Unknown date: -1 for past trips and 1 for future trips, which
-        // Trips.fromJson understands.
-        newTrip['start_datetime'] = model.isPast ? '-1' : '1';
-        newTrip['end_datetime'] = model.isPast ? '-1' : '1';
-      }
-      final path = PolylineTools.toLatLngList(newTrip['path']);
-      newTrip['path'] = PolylineTools.encodePath(path);
-
-      await _insertTrip(Trips.fromJson(newTrip));
-      await _deleteGeologs();
-      return const AddTripSaved();
+      return addedLocally
+          ? const AddTripSaved()
+          : const AddTripSavedWithoutFeedback();
     } finally {
       _isSubmitting = false;
       _notify();
     }
+  }
+
+  /// Adds the trip the server answered with to the local trips. False when
+  /// the answer does not describe it.
+  Future<bool> _addLocally(dynamic payload) async {
+    final newTrip = payload is Map ? payload['newTrip'] : null;
+    if (newTrip is! Map) return false;
+    final json = Map<String, dynamic>.from(newTrip);
+
+    // TODO: if trip is future change Trip display page to show future trips
+    json['uid'] = json['trip_id']; // Trips model expects "uid"
+    if (model.dateType == DateType.unknown) {
+      // Unknown date: -1 for past trips and 1 for future trips, which
+      // Trips.fromJson understands.
+      json['start_datetime'] = model.isPast ? '-1' : '1';
+      json['end_datetime'] = model.isPast ? '-1' : '1';
+    }
+    final path = PolylineTools.toLatLngList(json['path']);
+    json['path'] = PolylineTools.encodePath(path);
+
+    await _insertTrip(Trips.fromJson(json));
+    return true;
   }
 
   Future<void> _deleteGeologs() async {

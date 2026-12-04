@@ -158,6 +158,74 @@ void main() {
       ]);
     });
 
+    Map<String, dynamic> newTrip() => {
+      'trip_id': 42,
+      'origin_station': 'Paris',
+      'destination_station': 'Lyon',
+      'type': 'train',
+      'path': [
+        [48.84, 2.37],
+        [45.76, 4.86],
+      ],
+    };
+
+    test('saved even when the local trips cannot take it', () async {
+      model.dateType = DateType.unknown;
+      routing.result = TrainlogSubmitResult(
+        ok: true,
+        payload: {'newTrip': newTrip()},
+      );
+      final c = AddTripWizardController(
+        model: model,
+        routingController: routing,
+        insertTrip: (_) async => throw StateError('database is locked'),
+        deletePreRecords: (ids) async => deleted.add(ids),
+        preRecorderIdsToDelete: [7],
+      );
+      expect(await c.submit(), isA<AddTripSavedWithoutFeedback>());
+      expect(c.isSubmitting, isFalse);
+      expect(deleted, [
+        [7],
+      ]);
+    });
+
+    test('saved even when the answer cannot be read', () async {
+      for (final payload in <dynamic>[
+        null,
+        'ok',
+        {'newTrip': 'not a trip'},
+        {
+          'newTrip': {...newTrip(), 'path': 'not a path'},
+        },
+      ]) {
+        deleted.clear();
+        routing.result = TrainlogSubmitResult(ok: true, payload: payload);
+        final r = await make(geologs: [7]).submit();
+        expect(r, isA<AddTripSavedWithoutFeedback>(), reason: '$payload');
+        expect(inserted, isEmpty, reason: '$payload');
+        expect(deleted, [
+          [7],
+        ], reason: '$payload');
+      }
+    });
+
+    test('saved even when the Geologs cannot be deleted', () async {
+      model.dateType = DateType.unknown;
+      routing.result = TrainlogSubmitResult(
+        ok: true,
+        payload: {'newTrip': newTrip()},
+      );
+      final c = AddTripWizardController(
+        model: model,
+        routingController: routing,
+        insertTrip: (t) async => inserted.add(t),
+        deletePreRecords: (_) async => throw StateError('no database'),
+        preRecorderIdsToDelete: [7],
+      );
+      expect(await c.submit(), isA<AddTripSaved>());
+      expect(inserted.single.uid, '42');
+    });
+
     test('a second submit while one runs does nothing', () async {
       final c = make();
       final first = c.submit();
