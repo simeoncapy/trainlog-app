@@ -40,10 +40,14 @@ class AdaptiveDialogAction {
 }
 
 class AdaptiveDialog {
+  /// Corner radius of the iOS platter of [showCustom], as the package's
+  /// alert.
+  static const double _customDialogRadius = 34;
+
   /// Whether the route on top of the root navigator is already a dialog: a
   /// Material alert ([DialogRoute]), the Liquid Glass alert or action sheet
-  /// ([CupertinoDialogRoute]), or a Cupertino modal popup (the classic
-  /// action sheet, [showCustom] on iOS).
+  /// ([CupertinoDialogRoute], [showCustom] on iOS included), or a Cupertino
+  /// modal popup (the classic action sheet).
   ///
   /// A dialog is not shown over another one. A page or a sheet on top does
   /// not count: a page pushed on the root navigator (settings, Geolog, the
@@ -374,7 +378,13 @@ class AdaptiveDialog {
 
   /// Show a dialog/popup with a fully custom child.
   /// - Material: Dialog
-  /// - iOS: CupertinoPopupSurface via showCupertinoModalPopup
+  /// - iOS: a Liquid Glass platter, in the route of the package's alert
+  ///
+  /// iOS: the package's alert ([lg.GlassDialog]) writes its own title and
+  /// message and always adds a row of one to three buttons, so a child that
+  /// brings its own buttons (the changelog, the account deletion) would get
+  /// a second row. The child is laid on the same material instead, the
+  /// package's glass card, in a [CupertinoDialogRoute] as the alert.
   static Future<T?> showCustom<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -384,34 +394,47 @@ class AdaptiveDialog {
     EdgeInsetsGeometry insetPadding = const EdgeInsets.all(16),
   }) async {
     if (AppPlatform.isApple) {
-      return showCupertinoModalPopup<T>(
-        context: context,
-        useRootNavigator: true,
-        barrierDismissible: barrierDismissible,
-        builder: (ctx) {
-          final maxH = MediaQuery.of(ctx).size.height * maxHeightFactor;
-          return SafeArea(
-            child: Center(
-              child: Padding(
-                padding: insetPadding,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: maxWidth,
-                    maxHeight: maxH,
-                  ),
-                  child: CupertinoPopupSurface(
-                    isSurfacePainted: true,
-                    // Optional: keep it for reliable shadows/widgets that rely on Material
-                    child: Material(
-                      color: Colors.transparent,
-                      child: builder(ctx),
+      return Navigator.of(context, rootNavigator: true).push<T>(
+        CupertinoDialogRoute<T>(
+          context: context,
+          barrierDismissible: barrierDismissible,
+          builder: (ctx) {
+            final maxH = MediaQuery.of(ctx).size.height * maxHeightFactor;
+            // Stays clear of the keyboard, as the package's alert.
+            return AnimatedPadding(
+              padding: MediaQuery.viewInsetsOf(ctx),
+              duration: const Duration(milliseconds: 100),
+              curve: Curves.decelerate,
+              child: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: insetPadding,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxWidth,
+                        maxHeight: maxH,
+                      ),
+                      child: lg.GlassContainer.card(
+                        useOwnLayer: true,
+                        shape: const lg.LiquidRoundedSuperellipse(
+                          borderRadius: _customDialogRadius,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        padding: EdgeInsets.zero,
+                        // For the Material widgets of the child (text
+                        // fields, ink).
+                        child: Material(
+                          color: Colors.transparent,
+                          child: builder(ctx),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 
