@@ -5,7 +5,7 @@ import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
-import 'package:trainlog_app/features/trips_add/widgets/full_screen_search_overlay.dart';
+import 'package:trainlog_app/features/trips_add/material/widgets/full_screen_search_overlay.dart';
 
 /// Departure/arrival station fields of the "Add Trip" route step.
 ///
