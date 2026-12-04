@@ -43,17 +43,17 @@ Every screen follows this layout (see "Migration status"). Keep it that way: a n
 
 ## Rules
 
-1. **A controller imports `foundation.dart` only**, never `material.dart`, `cupertino.dart` or `widgets.dart`, and holds no translated text: it exposes state and error codes, the view turns them into words.
-2. **`lib/core` never imports a view** (`features/`, `ui/`, `navigation/`, `widgets/`, `app/`), Cupertino or Liquid Glass.
+1. **A controller imports `foundation.dart` only** from Flutter: never `material.dart`, `cupertino.dart`, `widgets.dart`, `rendering.dart`, `painting.dart` or `services.dart` (the clipboard, haptics and other platform channels are called by the view, or by a service in `lib/core/services`), nor `dart:ui`. It imports no `l10n/` and holds no translated text: it exposes state and error codes, the view turns them into words. Any `ChangeNotifier` under `features/` is a controller, whatever its file name.
+2. **`lib/core` never imports a view** (`features/`, `ui/`, `navigation/`, `widgets/`, `app/`), Cupertino or Liquid Glass. `lib/utils` is no way round rules 1 and 2: what the core or a controller may not import, it may not reach through a `lib/utils` file either (`utils/platform_utils.dart`, for one).
 3. **`liquid_glass_widgets` is imported only in `lib/ui/cupertino/` and `lib/ui/adaptive/`** (and `main.dart`, which starts it).
-4. **A `material/` folder never imports a `cupertino/` folder**, and the other way round.
-5. **Screens do not test the platform.** No `AppPlatform.isApple`, `AppPlatform.design` or `AppDesign.of` in `features/`, `widgets/` or `navigation/`. The entry file picks the view with `PlatformView`; for what is not a widget (opening a dialog or a sheet) use `byDesign(context, material: …, cupertino: …)`, and for a Scaffold app bar `PlatformAppBar`. A small row or control that differs per design is a facade picking a `Material…` or `Cupertino…` widget with `PlatformView` (see the settings rows, the map controls). A design token used by shared sections comes from an inherited style the iOS view provides (see `TripDetailsStyle`), not from a platform test.
-6. **Dialogs, alerts, action sheets and sheets go through `lib/ui/adaptive/`.** On iOS they are the package's Liquid Glass alert, action sheet and menu (`GlassDialog`, `showGlassActionSheet`, `GlassMenu`), which take the app's font from the Cupertino theme; screens never call `showCupertinoDialog`, `CupertinoAlertDialog` or the package's dialogs themselves.
+4. **A `material/` folder never imports a `cupertino/` folder**, and the other way round. The same goes for the two shells (`material_shell.dart`, `cupertino_shell.dart`).
+5. **Screens do not test the platform.** No `AppPlatform.isApple` (nor `isMaterial`, `isMobile`, `design`, `nativeDesign`, `debugDesignOverride`), `AppDesign.of`, `AdaptiveIcons.isA` and the like, `Platform.isIOS` / `isAndroid` / `isMacOS`, `defaultTargetPlatform`, `TargetPlatform` or `Theme.of(context).platform` in `features/`, `widgets/`, `navigation/` or `app/` (`app_root.dart` excepted: it picks `MaterialApp` or `CupertinoApp`). `lib/utils` does not test the design either; it may ask `Platform` for what is not design (user agent, location settings). The entry file picks the view with `PlatformView`; for what is not a widget (opening a dialog or a sheet) use `byDesign(context, material: …, cupertino: …)`, and for a Scaffold app bar `PlatformAppBar`. A small row or control that differs per design is a facade picking a `Material…` or `Cupertino…` widget with `PlatformView` (see the settings rows, the map controls). A design token used by shared sections comes from an inherited style the iOS view provides (see `TripDetailsStyle`), not from a platform test.
+6. **Dialogs, alerts, action sheets and sheets go through `lib/ui/adaptive/`.** On iOS they are the package's Liquid Glass alert, action sheet and menu (`GlassDialog`, `showGlassActionSheet`, `GlassMenu`), which take the app's font from the Cupertino theme; screens never call `showCupertinoDialog`, `showCupertinoModalPopup`, `CupertinoAlertDialog`, `CupertinoActionSheet` or the package's dialogs themselves, not even in a `cupertino/` folder. `showDialog`, `AlertDialog` and `showModalBottomSheet` are written only in a `material/` folder or the Material shell, which iOS never draws (and in `lib/ui/adaptive`).
 7. **Use `liquid_glass_widgets` before building an iOS control.** Before writing a glass or iOS component (button, menu, swipe actions, context menu, list tile, sheet, picker, toast, search bar…), look for it in the package (`lib/widgets/` of `liquid_glass_widgets` in the pub cache, or its example app) and wrap it in `lib/ui/cupertino/`. Write one only when the package has none, or when its rendering is wrong for the app (say why in a comment, e.g. the amber-tinted glass).
-8. **No raw `fontSize` or `Color(0x…)` in a new view**: take them from `lib/ui/tokens/` or the theme.
+8. **No raw `fontSize` or `Color(0x…)` in a new view**: take them from `lib/ui/tokens/` or the theme. The test checks the iOS views (the `cupertino/` folders and `lib/ui/cupertino/`).
 9. **Short messages go through `AdaptiveInformationMessage`** (`showInfo`, `showInfoWithIcon` for the package's toast with an icon, or `showUndo` for a message with an "Undo" action): a SnackBar on Android, the Liquid Glass `AppGlassToast` on iOS. Screens never build a `SnackBar` themselves (only a `material/` folder or the Material shell may).
 
-`test/architecture_test.dart` enforces rules 1 to 5 and 9 on every `flutter test`, and every file under `lib/` follows them. A rule added later may list the files that break it when it is introduced (`known`); that list only shrinks. Never add a file to a `known` list.
+`test/architecture_test.dart` enforces rules 1 to 6, 8 and 9 on every `flutter test` (rule 7 is a matter of judgement). The rules themselves are in `test/architecture_rules.dart`; they read single and double quoted imports and exports, and relative imports as well as `package:` ones. A rule added later may list the files that break it when it is introduced (`known`); that list only shrinks: when a listed file no longer breaks its rule the test fails and says which line to remove. Never add a file to a `known` list. Each rule also has a test on made-up sources (group `checker:`): extend it when a rule changes.
 
 ## Design decisions
 
@@ -90,7 +90,7 @@ Every screen follows this layout (see "Migration status"). Keep it that way: a n
      ),
    )
    ```
-4. Remove the screen from the `known` lists it no longer breaks in `test/architecture_test.dart`.
+4. Remove the screen from the `known` lists it no longer breaks in `test/architecture_rules.dart`.
 5. Add controller unit tests, and widget tests for both views.
 
 ## Testing
@@ -104,7 +104,7 @@ The app normally draws the design of the device. In a widget test, force one wit
 
 ## Migration status
 
-Done for the whole app (branch `ios-material-adaptation-refactor`): every `known` list of the architecture test is empty.
+Done for the whole app (branch `ios-material-adaptation-refactor`). The architecture test was hardened afterwards (relative imports, `lib/utils`, more platform checks, rules 6 and 8): the files it then caught are in the `known` lists of `test/architecture_rules.dart`, to be emptied.
 
 - Foundation: `lib/core`, `lib/ui`, `AppDesign` / `PlatformView` / `PlatformAppBar` / `byDesign`, the architecture test, iOS dialogs through `AdaptiveDialog`, Hanken Grotesk everywhere, bold titles.
 - `lib/core` holds no view: the ranking model (`core/data/models/ranking.dart`), `TripVisibility`, `EnergyType` and `TimeMoment` moved there; their labels and icons are view extensions in `features/`. The statistics graph images are an extension in `features/statistics`.
