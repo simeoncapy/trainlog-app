@@ -480,6 +480,7 @@
 
   "inboxPageTitle": "Messages",
   "inboxModified": "(modifié)",
+  "inboxLoadFailed": "Impossible de charger les messages. Vérifiez votre connexion et réessayez.",
   "inboxModifiedIndication": "(modifié le {date})",
 
   "trainglogStatusPageTitle": "État de Trainlog",

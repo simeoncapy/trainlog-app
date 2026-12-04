@@ -617,6 +617,7 @@
   "prerecorderErrorFetchingStation": "Nagka error sa pagkuha ng data ng station",
   "inboxPageTitle": "Mga balita at update",
   "inboxModified": "(naibago)",
+  "inboxLoadFailed": "Hindi ma-load ang mga balita. Suriin ang iyong koneksyon at subukang muli.",
   "inboxModifiedIndication": "(naibago sa {date})",
   "@inboxModifiedIndication": {
     "description": "The date of modification of a message",

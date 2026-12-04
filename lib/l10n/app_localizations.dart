@@ -2800,6 +2800,12 @@ abstract class AppLocalizations {
   /// **'(modified)'**
   String get inboxModified;
 
+  /// No description provided for @inboxLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the news. Check your connection and try again.'**
+  String get inboxLoadFailed;
+
   /// The date of modification of a message
   ///
   /// In en, this message translates to:

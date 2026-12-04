@@ -30,7 +30,7 @@ import 'package:trainlog_app/features/spr/smart_prerecorder_page.dart';
 import 'package:trainlog_app/features/statistics/statistics_page.dart';
 import 'package:trainlog_app/features/tags/tags_page.dart';
 import 'package:trainlog_app/features/tickets/tickets_page.dart';
-import 'package:trainlog_app/features/trainlog/inbox_page.dart';
+import 'package:trainlog_app/features/inbox/inbox_page.dart';
 import 'package:trainlog_app/features/trainlog/trainlog_status_page.dart';
 import 'package:trainlog_app/features/trips/trips_page.dart';
 import 'package:trainlog_app/features/user/coverage_page.dart';
@@ -171,8 +171,12 @@ class _CupertinoShellState extends State<CupertinoShell> {
           },
           onInboxTap: () {
             Navigator.of(ctx).pop();
-            _pushSubPage(
-                context, InboxPage.pageTitle, (_, __) => const InboxPage());
+            // Draws its own header (back, large title).
+            Navigator.of(context).push(
+              CupertinoPageRoute(
+                builder: (_) => const _ShellBareSubPage(child: InboxPage()),
+              ),
+            );
           },
           onTrainlogStatusTap: () {
             Navigator.of(ctx).pop();

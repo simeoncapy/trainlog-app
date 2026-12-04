@@ -12,7 +12,7 @@ import 'package:trainlog_app/core/services/android_update_service.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 import 'package:trainlog_app/features/menu/full_screen_menu_page.dart';
-import 'package:trainlog_app/features/trainlog/inbox_page.dart';
+import 'package:trainlog_app/features/inbox/inbox_page.dart';
 import 'package:trainlog_app/features/trainlog/trainlog_status_page.dart';
 import 'package:trainlog_app/features/about/about_page.dart';
 import 'package:trainlog_app/features/user/coverage_page.dart';

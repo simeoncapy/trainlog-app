@@ -897,6 +897,7 @@
 
   "inboxPageTitle": "News & Updates",
   "inboxModified": "(modified)",
+  "inboxLoadFailed": "Couldn't load the news. Check your connection and try again.",
   "inboxModifiedIndication": "(modified on {date})",
   "@inboxModifiedIndication": {
     "description": "The date of modification of a message",

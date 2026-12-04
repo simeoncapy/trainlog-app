@@ -1623,6 +1623,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inboxModified => '(変更)';
 
   @override
+  String get inboxLoadFailed => 'お知らせを読み込めませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '($dateに変更)';
   }

@@ -1681,6 +1681,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inboxModified => '(modifié)';
 
   @override
+  String get inboxLoadFailed =>
+      'Impossible de charger les messages. Vérifiez votre connexion et réessayez.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(modifié le $date)';
   }

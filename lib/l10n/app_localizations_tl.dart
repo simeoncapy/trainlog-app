@@ -1645,6 +1645,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get inboxModified => '(naibago)';
 
   @override
+  String get inboxLoadFailed =>
+      'Hindi ma-load ang mga balita. Suriin ang iyong koneksyon at subukang muli.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(naibago sa $date)';
   }

@@ -480,6 +480,7 @@
 
   "inboxPageTitle": "お知らせ",
   "inboxModified": "(変更)",
+  "inboxLoadFailed": "お知らせを読み込めませんでした。接続を確認して、もう一度お試しください。",
   "inboxModifiedIndication": "({date}に変更)",
 
 

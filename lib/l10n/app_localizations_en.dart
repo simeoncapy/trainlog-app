@@ -1661,6 +1661,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxModified => '(modified)';
 
   @override
+  String get inboxLoadFailed =>
+      'Couldn\'t load the news. Check your connection and try again.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(modified on $date)';
   }
