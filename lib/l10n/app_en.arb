@@ -866,6 +866,18 @@
   "prerecorderSortNewestFirst": "Newest first",
   "prerecorderSortOldestFirst": "Oldest first",
   "prerecorderDeleteOneConfirm": "Delete this Geolog? This cannot be undone.",
+  "undoButton": "Undo",
+  "@undoButton": {
+    "description": "Button of the message shown after a deletion, which cancels that deletion"
+  },
+  "tripDeletedMessage": "Trip deleted",
+  "@tripDeletedMessage": {
+    "description": "Message shown with an Undo button after a trip was deleted by a full swipe"
+  },
+  "prerecorderGeologDeleted": "Geolog deleted",
+  "@prerecorderGeologDeleted": {
+    "description": "Message shown with an Undo button after a Geolog was deleted by a full swipe"
+  },
   "prerecorderDayToday": "Today",
   "prerecorderDayYesterday": "Yesterday",
   "prerecorderNoteAction": "Note",

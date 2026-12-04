@@ -1610,6 +1610,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer ce géomémo ? Cette action est irréversible.';
 
   @override
+  String get undoButton => 'Annuler';
+
+  @override
+  String get tripDeletedMessage => 'Trajet supprimé';
+
+  @override
+  String get prerecorderGeologDeleted => 'Géomémo supprimé';
+
+  @override
   String get prerecorderDayToday => 'Aujourd’hui';
 
   @override

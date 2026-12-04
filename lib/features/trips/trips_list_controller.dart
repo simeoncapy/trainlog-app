@@ -28,12 +28,18 @@ class TripsListController extends ChangeNotifier {
     required this.filter,
     required this.timeMoment,
     this.pageSize = 20,
+    this.isHidden,
   }) : _repo = repo;
 
   final TripsRepository _repo;
   final TripsFilterResult? filter;
   final TimeMoment timeMoment;
   final int pageSize;
+
+  /// Trips left out of [months] although they are loaded: the ones whose
+  /// deletion can still be undone (`PendingTripDeletesController.isHidden`).
+  /// The owner rebuilds the list when the answer changes.
+  final bool Function(String uid)? isHidden;
 
   final List<Trips> _trips = [];
   int _total = 0;
@@ -53,12 +59,19 @@ class TripsListController extends ChangeNotifier {
   /// Some trips are not loaded yet.
   bool get hasMore => _trips.length < _total;
 
-  bool get isEmpty => !_loading && _total == 0;
+  /// Nothing to show: no trip matches, or the loaded ones are all hidden.
+  bool get isEmpty =>
+      !_loading && (_total == 0 || (!hasMore && _visible.isEmpty));
+
+  Iterable<Trips> get _visible {
+    final hidden = isHidden;
+    return hidden == null ? _trips : _trips.where((t) => !hidden(t.uid));
+  }
 
   /// The loaded trips, grouped by month in list order.
   List<TripsMonth> get months {
     final result = <TripsMonth>[];
-    for (final trip in _trips) {
+    for (final trip in _visible) {
       final d = trip.startDatetime;
       final last = result.isEmpty ? null : result.last;
       if (last == null || last.year != d.year || last.month != d.month) {

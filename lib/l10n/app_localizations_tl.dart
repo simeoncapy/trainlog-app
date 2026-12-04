@@ -1575,6 +1575,15 @@ class AppLocalizationsTl extends AppLocalizations {
       'Burahin ang Geolog na ito? Hindi na ito maibabalik.';
 
   @override
+  String get undoButton => 'I-undo';
+
+  @override
+  String get tripDeletedMessage => 'Nabura ang byahe';
+
+  @override
+  String get prerecorderGeologDeleted => 'Nabura ang Geolog';
+
+  @override
   String get prerecorderDayToday => 'Ngayon';
 
   @override

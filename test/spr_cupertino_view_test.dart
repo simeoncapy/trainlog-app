@@ -9,14 +9,19 @@ import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/services/pre_record_service.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/spr/cupertino/spr_cupertino_view.dart';
+import 'package:trainlog_app/features/spr/smart_prerecorder_page.dart';
 import 'package:trainlog_app/features/spr/widgets/spr_page_actions.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/ui/cupertino/app_glass_toast.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/shimmer_box.dart';
+
+import 'fake_trainlog_server.dart';
 
 /// Keeps the records in memory instead of the cache file.
 class _MemoryService extends PreRecordService {
@@ -369,6 +374,96 @@ void main() {
       await t.tap(find.text('Lyon Part-Dieu'));
       await t.pump();
       expect(find.text('D'), findsOneWidget);
+    });
+  });
+
+  group('Geolog page: a full swipe can be undone', () {
+    tearDown(() {
+      AppGlassToast.hide();
+      AppPlatform.debugDesignOverride = null;
+    });
+
+    late _MemoryService service;
+
+    Future<void> pumpPage(WidgetTester t) async {
+      AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
+      service = _MemoryService(_records());
+      late SettingsProvider settings;
+      late TrainlogProvider trainlog;
+      await t.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        settings = SettingsProvider();
+        await settings.ready;
+        final client = TrainlogHttpClient()
+          ..dio.httpClientAdapter = FakeAdapter(
+            fakeServer(signedIn: () => true),
+          );
+        trainlog = TrainlogProvider(client: client);
+      });
+      await t.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider.value(value: trainlog),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SmartPrerecorderPage(
+              onPrimaryActionsReady: (_) {},
+              service: service,
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      await t.pump();
+    }
+
+    Future<void> fullSwipe(WidgetTester t, String station) async {
+      final width = t.getSize(find.byType(AppListTile).first).width;
+      await t.drag(find.text(station), Offset(-width * 0.9, 0));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    testWidgets('Undo puts the Geolog back, with its note', (t) async {
+      await pumpPage(t);
+      expect(find.text('Paris Gare de Lyon'), findsOneWidget);
+
+      await fullSwipe(t, 'Paris Gare de Lyon');
+      // Gone at once, without a confirmation.
+      expect(find.text('Paris Gare de Lyon'), findsNothing);
+      expect(service.stored.map((r) => r.id), [1, 3]);
+      expect(find.text('Geolog deleted'), findsOneWidget);
+
+      await t.tap(find.text('Undo'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('Paris Gare de Lyon'), findsOneWidget);
+      expect(find.text('Geolog deleted'), findsNothing);
+      expect(service.stored.map((r) => r.id), [2, 1, 3]);
+      expect(service.stored.first.note?.seat, '12');
+      // Newest first, as before.
+      expect(
+        t.getTopLeft(find.text('Paris Gare de Lyon')).dy,
+        lessThan(t.getTopLeft(find.text('Lyon Part-Dieu')).dy),
+      );
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('without Undo the Geolog stays deleted', (t) async {
+      await pumpPage(t);
+      await fullSwipe(t, 'Lyon Part-Dieu');
+      expect(find.text('Undo'), findsOneWidget);
+
+      await t.pump(const Duration(seconds: 5));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Lyon Part-Dieu'), findsNothing);
+      expect(service.stored.map((r) => r.id), [2, 3]);
     });
   });
 }

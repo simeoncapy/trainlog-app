@@ -225,6 +225,61 @@ class AdaptiveInformationMessage {
     );
   }
 
+  /// Says that something was just done (e.g. a deletion) and offers to
+  /// undo it for [duration]: a [SnackBar] with an "Undo" action on Android,
+  /// the Liquid Glass toast with its "Undo" button on iOS. It replaces the
+  /// message on screen, and [onUndo] runs at most once.
+  ///
+  /// The caller keeps the change undoable for as long as [duration]; the
+  /// message going away is not reported.
+  ///
+  /// [context] is a screen's context, still mounted (not the row that was
+  /// just removed): it gives the label, and on iOS the overlay. [icon] is
+  /// drawn before the message on iOS (e.g. the bin after a deletion).
+  static void showUndo(
+    BuildContext context,
+    String message, {
+    required VoidCallback onUndo,
+    IconData? icon,
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    final label = AppLocalizations.of(context)!.undoButton;
+    var undone = false;
+    void undoOnce() {
+      if (undone) return;
+      undone = true;
+      onUndo();
+    }
+
+    if (!AppPlatform.isApple) {
+      final messenger = rootScaffoldMessengerKey.currentState;
+      if (messenger == null) return;
+      messenger.clearSnackBars();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: duration,
+          // A snack bar with an action stays until dismissed by default.
+          persist: false,
+          action: SnackBarAction(label: label, onPressed: undoOnce),
+        ),
+      );
+      return;
+    }
+    if (Overlay.maybeOf(context) == null) {
+      showInfo(message, duration: duration);
+      return;
+    }
+    AppGlassToast.showWithAction(
+      context,
+      message,
+      actionLabel: label,
+      onAction: undoOnce,
+      icon: icon == null ? null : Icon(icon),
+      duration: duration,
+    );
+  }
+
   /// Like [showInfo], but stays visible above an open bottom sheet or other
   /// modal route.
   static void showInfoAboveModal(String message) {

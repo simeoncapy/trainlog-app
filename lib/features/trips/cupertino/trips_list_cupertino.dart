@@ -6,12 +6,17 @@ import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
+import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/cupertino/trip_actions_cupertino_view.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/trip_actions_controller.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/trip_details_actions.dart';
+import 'package:trainlog_app/features/trips/pending_trip_deletes_controller.dart';
 import 'package:trainlog_app/features/trips/trips_list_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_progress_indicator.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_trip_card.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
@@ -32,6 +37,10 @@ const double _headerHeight = 44;
 /// Wallet's transactions. The month names stay pinned at the top while their
 /// trips scroll under them. A row swipes left for Delete and Edit, and
 /// a long press opens its context menu (Edit, Duplicate, Share, Delete).
+///
+/// A full swipe deletes without asking, and can be undone for a few
+/// seconds: the row goes at once, the server is asked only once the "Undo"
+/// message is gone ([PendingTripDeletesController]).
 class TripsListCupertino extends StatefulWidget {
   const TripsListCupertino({
     super.key,
@@ -53,20 +62,76 @@ class TripsListCupertino extends StatefulWidget {
   State<TripsListCupertino> createState() => _TripsListCupertinoState();
 }
 
-class _TripsListCupertinoState extends State<TripsListCupertino> {
-  late TripsListController _list = _newController();
+class _TripsListCupertinoState extends State<TripsListCupertino>
+    with WidgetsBindingObserver {
+  late final PendingTripDeletesController _pendingDeletes;
+  late TripsListController _list;
   final _scroll = ScrollController();
 
   TripsListController _newController() => TripsListController(
     repo: widget.repo,
     filter: widget.filter,
     timeMoment: widget.timeMoment,
+    isHidden: _pendingDeletes.isHidden,
   )..load();
 
   @override
   void initState() {
     super.initState();
+    // Read now: a deletion still waiting is sent when the list goes away,
+    // when the providers can no longer be looked up.
+    final trainlog = context.read<TrainlogProvider>();
+    final trips = context.read<TripsProvider>();
+    final polylines = context.read<PolylineProvider>();
+    _pendingDeletes = PendingTripDeletesController(
+      deleteTrip: (trip) async {
+        final outcome = await TripActionsController(
+          trip: trip,
+          trainlog: trainlog,
+          trips: trips,
+          polylines: polylines,
+        ).delete();
+        return outcome == TripDeleteOutcome.deleted;
+      },
+      onFailed: _onDeleteFailed,
+    );
+    _list = _newController();
     _scroll.addListener(_onScroll);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Leaving the app: there may be no later to delete in.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        _pendingDeletes.flush();
+      case AppLifecycleState.resumed:
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  /// A full swipe: the row goes, with a few seconds to bring it back.
+  void _deleteWithUndo(Trips trip) {
+    _pendingDeletes.schedule(trip);
+    if (!_pendingDeletes.canUndo(trip.uid)) return;
+    AdaptiveInformationMessage.showUndo(
+      context,
+      AppLocalizations.of(context)!.tripDeletedMessage,
+      icon: AdaptiveIcons.delete,
+      duration: _pendingDeletes.delay,
+      onUndo: () => _pendingDeletes.undo(trip.uid),
+    );
+  }
+
+  void _onDeleteFailed(Trips trip) {
+    if (!mounted) return;
+    AdaptiveInformationMessage.showInfo(
+      AppLocalizations.of(context)!.tripsDetailsDeleteFailed,
+    );
   }
 
   @override
@@ -84,8 +149,11 @@ class _TripsListCupertinoState extends State<TripsListCupertino> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     _list.dispose();
+    // Sends what is still waiting.
+    _pendingDeletes.dispose();
     super.dispose();
   }
 
@@ -97,7 +165,7 @@ class _TripsListCupertinoState extends State<TripsListCupertino> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _list,
+      listenable: Listenable.merge([_list, _pendingDeletes]),
       builder: (context, _) {
         if (_list.isLoading) {
           return const Center(child: AdaptiveProgressIndicator());
@@ -135,7 +203,10 @@ class _TripsListCupertinoState extends State<TripsListCupertino> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       sliver: SliverToBoxAdapter(
-                        child: _MonthGroup(month: month),
+                        child: _MonthGroup(
+                          month: month,
+                          onFullSwipeDelete: _deleteWithUndo,
+                        ),
                       ),
                     ),
                   ],
@@ -207,9 +278,10 @@ class _MonthHeader extends SliverPersistentHeaderDelegate {
 
 /// One month's trips: an inset grouped section, one row per trip.
 class _MonthGroup extends StatelessWidget {
-  const _MonthGroup({required this.month});
+  const _MonthGroup({required this.month, required this.onFullSwipeDelete});
 
   final TripsMonth month;
+  final ValueChanged<Trips> onFullSwipeDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +290,11 @@ class _MonthGroup extends StatelessWidget {
       dividerIndent: _separatorIndent,
       children: [
         for (final trip in month.trips)
-          _TripRow(key: ValueKey(trip.uid), trip: trip),
+          _TripRow(
+            key: ValueKey(trip.uid),
+            trip: trip,
+            onFullSwipeDelete: () => onFullSwipeDelete(trip),
+          ),
       ],
     );
   }
@@ -227,11 +303,17 @@ class _MonthGroup extends StatelessWidget {
 /// One trip: the vehicle tile, "Origin → Destination", times, duration and
 /// distance under it; the day and the operator's logo on the trailing side.
 /// Opens the trip's details sheet; swipes left for Delete (a full swipe
-/// deletes without asking) and Edit; a long press opens Edit, Duplicate, Share, Delete.
+/// deletes without asking, [onFullSwipeDelete]) and Edit; a long press opens
+/// Edit, Duplicate, Share, Delete.
 class _TripRow extends StatelessWidget {
-  const _TripRow({super.key, required this.trip});
+  const _TripRow({
+    super.key,
+    required this.trip,
+    required this.onFullSwipeDelete,
+  });
 
   final Trips trip;
+  final VoidCallback onFullSwipeDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -274,8 +356,9 @@ class _TripRow extends StatelessWidget {
           label: l10n.deleteButton,
           isDestructive: true,
           onPressed: delete,
-          // A full swipe is deliberate: no confirmation, as in iOS Mail.
-          onFullSwipe: () => actions.onDelete(() async => true),
+          // A full swipe is deliberate: no confirmation, as in iOS Mail,
+          // but a few seconds to undo it.
+          onFullSwipe: onFullSwipeDelete,
         ),
         SwipeAction(
           icon: AdaptiveIcons.edit,
