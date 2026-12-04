@@ -105,6 +105,7 @@ class CupertinoGroupPicker extends StatelessWidget {
                         Padding(
                           padding: EdgeInsetsDirectional.only(
                             start: entry.leading != null ? 62 : 16,
+                            end: 16,
                           ),
                           child: Container(height: 0.5, color: separator),
                         ),

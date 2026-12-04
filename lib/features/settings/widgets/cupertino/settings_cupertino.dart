@@ -71,8 +71,11 @@ class CupertinoSettingsGroup extends StatelessWidget {
               children[i],
               if (i < children.length - 1 && !hidesDivider(children[i]))
                 Padding(
+                  // Stops short of the trailing edge, as the app's other
+                  // inset groups (AppGroupedSection, GlassFormGroup).
                   padding: const EdgeInsetsDirectional.only(
                     start: _separatorIndent,
+                    end: _rowPadding,
                   ),
                   child: Container(height: 0.5, color: separator),
                 ),
