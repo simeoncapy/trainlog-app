@@ -4,6 +4,14 @@ import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/adaptive/widget/adaptive_app_bar_square_button.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
+/// The app bar of a pushed page: a Material [AppBar], or on iOS a bar that
+/// blends into the page with glass buttons.
+///
+/// iOS: not the package's `GlassAppBar`. Tried side by side (same height,
+/// padding, title style and glass buttons): it draws the same bar, but a
+/// long title is cut on one line and runs against the buttons without a
+/// gap, where this one wraps it, and [CupertinoNavigationBar] also brings
+/// the title's transition between routes. Not identical, so not switched.
 class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
 

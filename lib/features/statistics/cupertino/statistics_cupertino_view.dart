@@ -12,10 +12,12 @@ import 'package:trainlog_app/features/statistics/cupertino/statistics_table_cupe
 import 'package:trainlog_app/features/statistics/statistics_graph_images.dart';
 import 'package:trainlog_app/features/statistics/widgets/stats_figure_text.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 import 'package:trainlog_app/ui/cupertino/glass_info_popover.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
@@ -66,14 +68,7 @@ class _TitleBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                loc.statisticsTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: CupertinoTheme.of(
-                  context,
-                ).textTheme.navLargeTitleTextStyle,
-              ),
+              child: AppLargeTitle(loc.statisticsTitle),
             ),
             if (controller.canSort)
               GlassMenuIconButton(
@@ -363,7 +358,7 @@ class _UnitsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final label = CupertinoColors.label.resolveFrom(context);
-    final mono = AppTheme.monoFont.copyWith(fontSize: 14, color: label);
+    final mono = AppTheme.monoFont.copyWith(fontSize: AppTextSizes.menuSubtitle, color: label);
     final base = units[UnitFactor.base]!;
     return Column(
       mainAxisSize: MainAxisSize.min,

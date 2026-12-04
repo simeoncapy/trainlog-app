@@ -8,6 +8,7 @@ import 'package:trainlog_app/features/user/signup_controller.dart';
 import 'package:trainlog_app/features/user/widgets/auth_form.dart';
 import 'package:trainlog_app/features/user/widgets/signup_error_text.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/widgets/footer.dart';
 
@@ -93,13 +94,7 @@ class SignupCupertinoView extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 24),
-                            Text(
-                              loc.createAccountTitle,
-                              textAlign: TextAlign.center,
-                              style: CupertinoTheme.of(
-                                context,
-                              ).textTheme.navLargeTitleTextStyle,
-                            ),
+                            AppLargeTitle(loc.createAccountTitle, singleLine: false, textAlign: TextAlign.center),
                             const SizedBox(height: 24),
                             AuthForm(
                               type: AuthFormType.createAccount,

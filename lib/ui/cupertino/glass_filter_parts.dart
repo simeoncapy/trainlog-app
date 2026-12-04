@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' show Theme, ThemeData, Brightness;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 // Apple-only building blocks of the iOS 26 filter sheets (map filter, trips
 // search & filter). Android keeps its own Material widgets.
@@ -53,7 +54,7 @@ class GlassSheetHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: AppTextSizes.body,
                       fontWeight: FontWeight.w600,
                       color: CupertinoColors.label.resolveFrom(context),
                     ),
@@ -147,7 +148,7 @@ class GlassPrimaryButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: AppTextSizes.body,
                   fontWeight: FontWeight.w600,
                   color: fg,
                 ),
@@ -185,7 +186,7 @@ class GlassFilterSectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: AppTextSizes.subheadline,
                 fontWeight: FontWeight.w600,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
@@ -199,7 +200,7 @@ class GlassFilterSectionHeader extends StatelessWidget {
               child: Text(
                 actionLabel!,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppTextSizes.subheadline,
                   color: CupertinoTheme.of(context).primaryColor,
                 ),
               ),
@@ -218,6 +219,13 @@ class GlassFilterSectionHeader extends StatelessWidget {
 /// vehicle keeps its map colour. [outlined] draws a thin solid outline when
 /// unselected (used for future years). [expand] centres the content and lets
 /// the capsule fill its cell (aligned grids).
+///
+/// The plain capsule is the package's [lg.GlassChip] on its solid surface.
+/// The package's chip has no outline, no trailing icon and cannot centre or
+/// scale its content in a fixed cell, so an [outlined], [expand]ed or
+/// [trailing] capsule is drawn here, to the same measures. The contrast
+/// colour over [selectedColor] is worked out here in both cases (the chip
+/// takes the colours it is given).
 class FilterCapsule extends StatelessWidget {
   const FilterCapsule({
     super.key,
@@ -267,7 +275,7 @@ class FilterCapsule extends StatelessWidget {
       softWrap: false,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: 15,
+        fontSize: AppTextSizes.subheadline,
         fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         color: fg,
       ),
@@ -298,6 +306,27 @@ class FilterCapsule extends StatelessWidget {
             ],
           );
 
+    if (!outlined && !expand && trailing == null) {
+      return SizedBox(
+        height: height,
+        child: lg.GlassChip(
+          label: label,
+          semanticLabel: semanticLabel,
+          onTap: onTap,
+          selected: selected,
+          selectedColor: fill,
+          color: bg,
+          surfaceStyle: lg.GlassSurfaceStyle.solid,
+          icon: leading == null ? null : Icon(leading),
+          iconSize: 15,
+          iconColor: iconColor,
+          spacing: 5,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          labelStyle: text.style,
+        ),
+      );
+    }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
@@ -319,8 +348,8 @@ class FilterCapsule extends StatelessWidget {
               side: outlined && !selected
                   ? BorderSide(
                       color: isDark
-                          ? const Color(0x55FFFFFF)
-                          : const Color(0x403C3C43),
+                          ? AppColors.iosOutlineDark
+                          : AppColors.iosOutlineLight,
                     )
                   : BorderSide.none,
             ),
@@ -333,6 +362,10 @@ class FilterCapsule extends StatelessWidget {
 }
 
 /// iOS page dots (UIPageControl without the capsule), tappable.
+///
+/// Hand-made: the package's `GlassPageControl` is the iOS 26 control, its
+/// dots held in a glass capsule; under the pages of a filter sheet the dots
+/// sit bare on the sheet.
 class FilterPageDots extends StatelessWidget {
   const FilterPageDots({
     super.key,
@@ -374,287 +407,15 @@ class FilterPageDots extends StatelessWidget {
   }
 }
 
-// ── Grouped form (trips search & filter) ─────────────────────────────────────
-
-/// iOS inset grouped section without icons: rounded card, hairline
-/// separators starting under the text.
-class GlassFormGroup extends StatelessWidget {
-  const GlassFormGroup({
-    super.key,
-    required this.children,
-    this.separatorIndent = 16,
-  });
-
-  final List<Widget> children;
-
-  /// Where the separators start: under the text of rows that lead with an
-  /// icon, as in iOS lists.
-  final double separatorIndent;
-
-  static const double radius = 26;
-
-  @override
-  Widget build(BuildContext context) {
-    final separator = CupertinoColors.separator.resolveFrom(context);
-    return ClipRSuperellipse(
-      borderRadius: const BorderRadius.all(Radius.circular(radius)),
-      child: ColoredBox(
-        // Cells take the app surface over the sheet's page colour, like the
-        // iOS Settings page (white on beige / navy on dark navy).
-        color: Theme.of(context).colorScheme.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (int i = 0; i < children.length; i++) ...[
-              if (i > 0)
-                Padding(
-                  // Stops short of the trailing edge, as AppGroupedSection.
-                  padding: EdgeInsetsDirectional.only(
-                    start: separatorIndent,
-                    end: 16,
-                  ),
-                  child: Container(height: 0.5, color: separator),
-                ),
-              children[i],
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One row of a [GlassFormGroup]: 17 pt title, trailing widget, grey
-/// highlight while pressed when [onTap] is set.
-class GlassFormRow extends StatefulWidget {
-  const GlassFormRow({
-    super.key,
-    required this.title,
-    this.leading,
-    this.trailing,
-    this.onTap,
-  });
-
-  final String title;
-  final Widget? leading;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-
-  @override
-  State<GlassFormRow> createState() => _GlassFormRowState();
-}
-
-class _GlassFormRowState extends State<GlassFormRow> {
-  bool _pressed = false;
-
-  void _set(bool v) {
-    if (_pressed != v) setState(() => _pressed = v);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tappable = widget.onTap != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: tappable ? (_) => _set(true) : null,
-      onTapUp: tappable ? (_) => _set(false) : null,
-      onTapCancel: tappable ? () => _set(false) : null,
-      onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: _pressed ? 0 : 250),
-        color: _pressed
-            ? CupertinoColors.systemGrey4.resolveFrom(context)
-            : const Color(0x00000000),
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Row(
-          children: [
-            if (widget.leading != null) ...[
-              widget.leading!,
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: 17,
-                  color: CupertinoColors.label.resolveFrom(context),
-                ),
-              ),
-            ),
-            if (widget.trailing != null) ...[
-              const SizedBox(width: 8),
-              widget.trailing!,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Trailing of a row that opens another view: grey value, then a chevron.
-class GlassDisclosure extends StatelessWidget {
-  const GlassDisclosure({super.key, this.value});
-
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints:
-          BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.55),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (value != null)
-            Flexible(
-              child: Text(
-                value!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 17,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-              ),
-            ),
-          const SizedBox(width: 6),
-          Icon(
-            CupertinoIcons.chevron_forward,
-            size: 15,
-            color: CupertinoColors.tertiaryLabel.resolveFrom(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One choice of a [GlassFormMenuRow]. [dividerBefore] separates it from the
-/// choices above (e.g. "Custom…").
-class GlassMenuChoice<T> {
-  const GlassMenuChoice({
-    required this.value,
-    required this.label,
-    this.menuLabel,
-    this.menuIcon,
-    this.dividerBefore = false,
-  });
-
-  /// Optional icon on the trailing side of the menu item (iOS style).
-  final IconData? menuIcon;
-
-  final T value;
-
-  /// Shown as the row's value.
-  final String label;
-
-  /// Shown in the menu when it differs (e.g. "Custom…" vs "Custom").
-  final String? menuLabel;
-  final bool dividerBefore;
-}
-
-/// iOS 26 pop-up button row: the current value with up/down chevrons opens
-/// a Liquid Glass menu morphing out of it; the selected choice is checked.
-class GlassFormMenuRow<T> extends StatefulWidget {
-  const GlassFormMenuRow({
-    super.key,
-    required this.title,
-    required this.choices,
-    required this.selected,
-    required this.onChanged,
-    this.menuWidth = 250,
-  });
-
-  final String title;
-  final List<GlassMenuChoice<T>> choices;
-  final T selected;
-  final ValueChanged<T> onChanged;
-  final double menuWidth;
-
-  @override
-  State<GlassFormMenuRow<T>> createState() => _GlassFormMenuRowState<T>();
-}
-
-class _GlassFormMenuRowState<T> extends State<GlassFormMenuRow<T>> {
-  final lg.GlassMenuController _menu = lg.GlassMenuController();
-
-  @override
-  Widget build(BuildContext context) {
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final label = CupertinoColors.label.resolveFrom(context);
-    final current = widget.choices
-        .where((c) => c.value == widget.selected)
-        .map((c) => c.label)
-        .firstOrNull;
-
-    final trigger = ConstrainedBox(
-      constraints:
-          BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.55),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                current ?? '—',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 17, color: secondary),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(CupertinoIcons.chevron_up_chevron_down,
-                size: 14, color: secondary),
-          ],
-        ),
-      ),
-    );
-
-    return GlassFormRow(
-      title: widget.title,
-      onTap: _menu.open,
-      trailing: lg.GlassMenu(
-        controller: _menu,
-        trigger: trigger,
-        menuWidth: widget.menuWidth,
-        menuAlignment: lg.GlassMenuAlignment.topRight,
-        autoAdjustToScreen: true,
-        menuPadding: const EdgeInsets.all(12),
-        menuSemanticLabel: widget.title,
-        items: [
-          for (final c in widget.choices) ...[
-            if (c.dividerBefore) const lg.GlassMenuDivider(),
-            lg.GlassMenuItem(
-              title: c.menuLabel ?? c.label,
-              maxLines: 1,
-              titleStyle: TextStyle(fontSize: 17, color: label),
-              icon: SizedBox(
-                width: 20,
-                child: c.value == widget.selected
-                    ? const Icon(CupertinoIcons.checkmark, size: 17)
-                    : null,
-              ),
-              iconSize: 17,
-              trailing: c.menuIcon == null
-                  ? null
-                  : Icon(c.menuIcon, size: 18, color: label),
-              semanticsChecked: c.value == widget.selected,
-              onTap: () => widget.onChanged(c.value),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// iOS compact date button (as in Calendar): grey rounded rectangle holding
 /// the date, tinted when set ([tinted]; the label colour otherwise, as the
 /// system picker). [onClear] adds a small clear button after it.
+///
+/// Hand-made: the package's compact picker (`GlassDatePicker.compact`) is a
+/// button that always holds a date and opens the package's own calendar or
+/// wheels. These rows also show a date that is not set yet, clear it, write
+/// the date in the app's formats, and open the app's popovers
+/// (`showGlassDatePopover`, the time wheels), so only the button is drawn.
 class GlassDateButton extends StatelessWidget {
   const GlassDateButton({
     super.key,
@@ -691,7 +452,7 @@ class GlassDateButton extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: AppTextSizes.body,
                 color: !isSet
                     ? CupertinoColors.secondaryLabel.resolveFrom(context)
                     : tinted

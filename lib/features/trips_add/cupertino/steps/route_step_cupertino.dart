@@ -11,11 +11,11 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_map_picker.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/widgets/route_overview_map.dart';
 import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
@@ -197,8 +197,8 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
           children: [
             Stack(
               children: [
-                GlassFormGroup(
-                  separatorIndent: _EndRow.textIndent,
+                AppGroupedSection(
+                  dividerIndent: _EndRow.textIndent,
                   children: [
                     _EndRow(
                       key: const ValueKey('station-row-dep'),
@@ -252,7 +252,7 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
             const SizedBox(height: 20),
             ClipRSuperellipse(
               borderRadius: const BorderRadius.all(
-                Radius.circular(GlassFormGroup.radius),
+                Radius.circular(AppGroupedSection.radius),
               ),
               child: RouteOverviewMap(
                 departure: _pointOf(_departure.current),

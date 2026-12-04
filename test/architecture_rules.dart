@@ -429,18 +429,6 @@ final rules = <ArchRule>[
         (under(p, 'features') || under(p, 'widgets') || under(p, 'ui')),
     breaks: (p, t) => rawTokenRe.hasMatch(t.source(p)),
     known: {
-      'lib/features/settings/widgets/cupertino/settings_cupertino.dart',
-      'lib/features/statistics/cupertino/statistics_cupertino_view.dart',
-      'lib/features/statistics/cupertino/statistics_table_cupertino.dart',
-      'lib/features/trips/search_filter_sheet/cupertino/group_picker_cupertino.dart',
-      'lib/features/trips/search_filter_sheet/cupertino/when_section_cupertino.dart',
-      'lib/features/trips_add/cupertino/widgets/glass_search_page.dart',
-      'lib/features/trips_edit_copy/widgets/cupertino/section_chip_cupertino.dart',
-      'lib/ui/cupertino/glass_date_popover.dart',
-      'lib/ui/cupertino/glass_filter_parts.dart',
-      'lib/ui/cupertino/glass_menu_parts.dart',
-      'lib/ui/cupertino/glass_pop_up_button.dart',
-      'lib/ui/cupertino/liquid_glass.dart',
     },
   ),
   ArchRule(

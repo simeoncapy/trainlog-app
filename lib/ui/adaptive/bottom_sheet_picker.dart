@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_sheet.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
@@ -207,10 +207,10 @@ class _ApplePicker<T> extends StatelessWidget {
           child: ListView(
             padding: EdgeInsets.fromLTRB(16, 4, 16, bottom + 16),
             children: [
-              GlassFormGroup(
+              AppGroupedSection(
                 children: [
                   for (final o in options)
-                    GlassFormRow(
+                    AppListTile.form(
                       title: o.label,
                       leading: o.leading,
                       trailing: Row(

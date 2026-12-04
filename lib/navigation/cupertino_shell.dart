@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' show Material, MaterialType, Scaffold;
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/navigation/nav_models.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_app_bar.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_bottom_navbar.dart'
     show
@@ -154,6 +155,11 @@ class _CupertinoShellState extends State<CupertinoShell> {
 
   /// The "You" menu is presented as an iOS sheet: it slides up over the
   /// current tab (which recedes behind it) and can be swiped down to dismiss.
+  ///
+  /// Flutter's [CupertinoSheetRoute], not the package's `GlassSheet` or
+  /// `GlassModalSheet`: those are glass panels laid over the page, with
+  /// detents; the menu is a whole page shown as a card, the tab receding
+  /// behind it, which is what this route draws.
   void _openFullScreenMenu(BuildContext context) {
     Navigator.of(context, rootNavigator: true).push(
       CupertinoSheetRoute<void>(
@@ -606,12 +612,7 @@ class _LargeTitleBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
-              ),
+              child: AppLargeTitle(title),
             ),
             ValueListenableBuilder<List<AppPrimaryAction>>(
               valueListenable: actions,

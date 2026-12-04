@@ -10,10 +10,11 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/settings/settings_controller.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/ui/cupertino/glass_date_popover.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
@@ -155,9 +156,9 @@ class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AddTripSectionTitle(widget.ticketTitle),
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
-            GlassFormRow(
+            AppListTile.form(
               title: loc.addTripPrice,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -193,7 +194,7 @@ class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
                 ],
               ),
             ),
-            GlassFormRow(
+            AppListTile.form(
               title: loc.addTripPurchaseDate,
               trailing: GlassDateButton(
                 text: purchase == null

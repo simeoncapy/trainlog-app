@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_pop_up_button.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
@@ -11,12 +13,21 @@ import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 // white glyph, 17 pt titles, hairline separators starting under the title).
 // The page uses the facades in settings_group.dart, which pick these or the
 // Material ones.
+//
+// The list itself is the app's grouped list (app_grouped_list.dart):
+// [AppGroupedSection] for a group, [AppListTile.settings] for a row and
+// [AppDisclosure] for its chevron. Only what the settings add is here: the
+// icon square and the rows made of it.
 
-const double _groupRadius = 26;
 const double _iconSize = 30;
 const double _iconGap = 14;
 const double _rowPadding = 16;
-const double _separatorIndent = _rowPadding + _iconSize + _iconGap;
+
+/// Where the hairlines of a settings group start: under the titles.
+const double cupertinoSettingsDividerIndent = _rowPadding + _iconSize + _iconGap;
+
+/// How much of the screen width a row's value may take.
+const double cupertinoSettingsValueWidthFactor = 0.45;
 
 /// iOS section header, sentence case like iOS 26 (no more ALL CAPS).
 class CupertinoSettingsSectionHeader extends StatelessWidget {
@@ -31,57 +42,9 @@ class CupertinoSettingsSectionHeader extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 15,
+          fontSize: AppTextSizes.subheadline,
           fontWeight: FontWeight.w600,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
-        ),
-      ),
-    );
-  }
-}
-
-/// iOS grouped cell: white / elevated dark, hairline separators under the
-/// titles, except after a child for which [hidesDivider] is true.
-class CupertinoSettingsGroup extends StatelessWidget {
-  const CupertinoSettingsGroup({
-    super.key,
-    required this.children,
-    required this.hidesDivider,
-  });
-
-  final List<Widget> children;
-  final bool Function(Widget child) hidesDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    final separator = CupertinoColors.separator.resolveFrom(context);
-    const shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(Radius.circular(_groupRadius)),
-    );
-    return ClipRSuperellipse(
-      borderRadius: const BorderRadius.all(Radius.circular(_groupRadius)),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          shape: shape,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (int i = 0; i < children.length; i++) ...[
-              children[i],
-              if (i < children.length - 1 && !hidesDivider(children[i]))
-                Padding(
-                  // Stops short of the trailing edge, as the app's other
-                  // inset groups (AppGroupedSection, GlassFormGroup).
-                  padding: const EdgeInsetsDirectional.only(
-                    start: _separatorIndent,
-                    end: _rowPadding,
-                  ),
-                  child: Container(height: 0.5, color: separator),
-                ),
-            ],
-          ],
         ),
       ),
     );
@@ -134,9 +97,9 @@ class CupertinoSettingsIcon extends StatelessWidget {
   }
 }
 
-/// One iOS grouped-list row: icon, 17 pt title (+ subtitle), trailing.
-/// Highlights grey while pressed, like a UITableViewCell.
-class CupertinoSettingsRow extends StatefulWidget {
+/// One settings row: the settings look of the app's list tile
+/// ([AppListTile.settings]) led by the icon square.
+class CupertinoSettingsRow extends StatelessWidget {
   const CupertinoSettingsRow({
     super.key,
     required this.icon,
@@ -159,126 +122,15 @@ class CupertinoSettingsRow extends StatefulWidget {
   final bool destructive;
 
   @override
-  State<CupertinoSettingsRow> createState() => _CupertinoSettingsRowState();
-}
-
-class _CupertinoSettingsRowState extends State<CupertinoSettingsRow> {
-  bool _pressed = false;
-
-  void _setPressed(bool v) {
-    if (_pressed != v) setState(() => _pressed = v);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tappable = widget.enabled && widget.onTap != null;
-    final label = CupertinoColors.label.resolveFrom(context);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final disabled = CupertinoColors.tertiaryLabel.resolveFrom(context);
-    final titleColor = !widget.enabled
-        ? disabled
-        : widget.destructive
-        ? CupertinoColors.destructiveRed.resolveFrom(context)
-        : label;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: tappable ? (_) => _setPressed(true) : null,
-      onTapUp: tappable ? (_) => _setPressed(false) : null,
-      onTapCancel: tappable ? () => _setPressed(false) : null,
-      onTap: tappable ? widget.onTap : null,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: _pressed ? 0 : 250),
-        color: _pressed
-            ? CupertinoColors.systemGrey4.resolveFrom(context)
-            : CupertinoColors.systemGrey4.resolveFrom(context).withAlpha(0),
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(
-          horizontal: _rowPadding,
-          vertical: 10,
-        ),
-        child: Row(
-          children: [
-            CupertinoSettingsIcon(
-              icon: widget.icon,
-              color: widget.iconColor,
-              enabled: widget.enabled,
-            ),
-            const SizedBox(width: _iconGap),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.title,
-                    style: TextStyle(fontSize: 17, color: titleColor),
-                  ),
-                  if (widget.subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: widget.enabled ? secondary : disabled,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (widget.trailing != null) ...[
-              const SizedBox(width: 8),
-              DefaultTextStyle.merge(
-                style: TextStyle(
-                  fontSize: 17,
-                  color: widget.enabled ? secondary : disabled,
-                ),
-                child: widget.trailing!,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// iOS disclosure: optional grey value, then a small chevron.
-class CupertinoSettingsDisclosure extends StatelessWidget {
-  const CupertinoSettingsDisclosure({super.key, this.value});
-
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.45,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (value != null)
-            Flexible(
-              child: Text(
-                value!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 17, color: secondary),
-              ),
-            ),
-          const SizedBox(width: 6),
-          Icon(
-            CupertinoIcons.chevron_forward,
-            size: 15,
-            color: CupertinoColors.tertiaryLabel.resolveFrom(context),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppListTile.settings(
+    icon: CupertinoSettingsIcon(icon: icon, color: iconColor, enabled: enabled),
+    title: title,
+    subtitle: subtitle,
+    trailing: trailing,
+    onTap: onTap,
+    enabled: enabled,
+    destructive: destructive,
+  );
 }
 
 /// A row whose value is picked from a Liquid Glass pop-up menu; the whole
@@ -309,7 +161,9 @@ class CupertinoSettingsMenuTile<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = enabled && selected != null;
     return GlassPopUpButton<T>(
-      options: options,
+      choices: [
+        for (final o in options) GlassMenuChoice(value: o.value, label: o.label),
+      ],
       selected: selected,
       onChanged: onChanged,
       enabled: active,
@@ -430,7 +284,7 @@ class CupertinoSettingsThemeRow extends StatelessWidget {
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: AppTextSizes.body,
                     color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),

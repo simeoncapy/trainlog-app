@@ -9,6 +9,7 @@ import 'package:trainlog_app/features/spr/cupertino/spr_vehicle_tile.dart';
 import 'package:trainlog_app/features/spr/widgets/spr_page_actions.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/glass_info_popover.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
@@ -207,12 +208,7 @@ class _Header extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 6, 16, 6),
-          child: Text(
-            loc.menuSmartPrerecorderTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
-          ),
+          child: AppLargeTitle(loc.menuSmartPrerecorderTitle),
         ),
       ],
     );

@@ -4,7 +4,10 @@ import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/when_section.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/glass_date_popover.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/glass_pop_up_button.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 
 /// "When" section, iOS: a "Period" row opening a Liquid Glass menu (quick
@@ -57,7 +60,7 @@ class CupertinoWhenSection extends StatelessWidget with WhenSectionInputs {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
             GlassFormMenuRow<TripsQuickDateFilter?>(
               title: l10n.mapFilterTimeRange,
@@ -96,7 +99,7 @@ class CupertinoWhenSection extends StatelessWidget with WhenSectionInputs {
               ],
             ),
             if (isCustom) ...[
-              GlassFormRow(
+              AppListTile.form(
                 title: isExactDate
                     ? l10n.tripsSearchFilterOn
                     : l10n.tripsSearchFilterFrom,
@@ -109,7 +112,7 @@ class CupertinoWhenSection extends StatelessWidget with WhenSectionInputs {
                       : () => onFromDateChanged(null),
                 ),
               ),
-              GlassFormRow(
+              AppListTile.form(
                 title: l10n.tripsSearchFilterTo,
                 trailing: GlassDateButton(
                   text: dateText(toDate),
@@ -127,7 +130,7 @@ class CupertinoWhenSection extends StatelessWidget with WhenSectionInputs {
             child: Text(
               l10n.tripsSearchFilterOnHelper,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppTextSizes.footnote,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             ),

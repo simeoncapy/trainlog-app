@@ -5,7 +5,7 @@ import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 
 /// Optional details, iOS: line, material, registration and seat as text
 /// rows of one inset group, each with an amber icon, then the note in its
@@ -45,9 +45,9 @@ class TripDetailsFieldsCupertino extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlassFormGroup(
+        AppGroupedSection(
           // Under the text, past the icons.
-          separatorIndent: AddTripTextRow.textIndent,
+          dividerIndent: AddTripTextRow.textIndent,
           children: [
             AddTripTextRow(
               icon: Icons.route,
@@ -88,7 +88,7 @@ class TripDetailsFieldsCupertino extends StatelessWidget {
           ],
         ),
         AddTripSectionTitle(loc.addTripNotes),
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
             AddTripTextRow(
               placeholder: loc.addTripNotes,

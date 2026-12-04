@@ -2,9 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:trainlog_app/ui/tokens/app_colors.dart';
 
 /// iOS: the graphical calendar of the compact date picker, in a popover
 /// card. Tapping a day picks it and closes; tapping outside cancels.
+///
+/// The calendar is the package's [lg.GlassDatePicker]; only the popover
+/// around it is written here (see [_showWheelSheet] for why).
 Future<DateTime?> showGlassDatePopover(
   BuildContext context, {
   required DateTime initial,
@@ -33,7 +37,7 @@ Future<DateTime?> showGlassDatePopover(
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x14000000),
+    barrierColor: AppColors.iosPopoverBarrier,
     transitionDuration: const Duration(milliseconds: 220),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: anim,
@@ -81,11 +85,17 @@ String _capitalize(String s) =>
 /// closed by a tap outside, as on iOS (no Cancel / Done). Resolves to the
 /// value shown: [initial] when the wheels were not moved, so that closing
 /// the popover accepts the value it proposed.
+///
+/// The presentation is written here: the package shows its pickers in a
+/// bottom sheet with "Cancel" and "Done" written in English
+/// (`showGlassDatePicker`, `GlassPicker.showSheet`), and its `GlassPopover`
+/// has to wrap the widget that opens it, where the app's rows call a
+/// function. [card] builds the card and its wheels.
 Future<T> _showWheelSheet<T>(
   BuildContext context, {
   required String title,
   required T initial,
-  required Widget Function(ValueChanged<T> onChanged) wheels,
+  required Widget Function(ValueChanged<T> onChanged) card,
 }) async {
   T picked = initial;
   await showGeneralDialog<void>(
@@ -93,7 +103,7 @@ Future<T> _showWheelSheet<T>(
     useRootNavigator: true,
     barrierDismissible: true,
     barrierLabel: title,
-    barrierColor: const Color(0x14000000),
+    barrierColor: AppColors.iosPopoverBarrier,
     transitionDuration: const Duration(milliseconds: 220),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: anim,
@@ -108,26 +118,7 @@ Future<T> _showWheelSheet<T>(
     pageBuilder: (ctx, _, __) => Center(
       child: Semantics(
         label: title,
-        child: Container(
-          width: 320,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          decoration: ShapeDecoration(
-            color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
-              ctx,
-            ),
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(26)),
-            ),
-            shadows: [
-              BoxShadow(
-                color: CupertinoColors.black.withValues(alpha: 0.18),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: SizedBox(height: 216, child: wheels((v) => picked = v)),
-        ),
+        child: SizedBox(width: _wheelCardWidth, child: card((v) => picked = v)),
       ),
     ),
   );
@@ -148,10 +139,11 @@ Future<DateTime> showGlassTimeWheel(
     context,
     title: title,
     initial: initial,
-    wheels: (onChanged) => CupertinoDatePicker(
-      mode: CupertinoDatePickerMode.time,
+    card: (onChanged) => lg.GlassDatePicker.wheel(
+      mode: lg.GlassDatePickerMode.time,
       initialDateTime: initial,
       use24hFormat: h24,
+      surfaceStyle: lg.GlassSurfaceStyle.solid,
       onDateTimeChanged: onChanged,
     ),
   );
@@ -171,10 +163,11 @@ Future<DateTime> showGlassDateTimeWheel(
     context,
     title: title,
     initial: initial,
-    wheels: (onChanged) => CupertinoDatePicker(
-      mode: CupertinoDatePickerMode.dateAndTime,
+    card: (onChanged) => lg.GlassDatePicker.wheel(
+      mode: lg.GlassDatePickerMode.dateAndTime,
       initialDateTime: initial,
       use24hFormat: h24,
+      surfaceStyle: lg.GlassSurfaceStyle.solid,
       onDateTimeChanged: onChanged,
     ),
   );
@@ -182,6 +175,10 @@ Future<DateTime> showGlassDateTimeWheel(
 
 /// iOS: picks a duration in hours and minutes on wheels. Resolves to
 /// [initial] when the popover is closed without moving the wheels.
+///
+/// Hand-made: the package's wheel picker (`GlassDatePicker.wheel`) has the
+/// date, time and date-and-time modes only, no duration. The wheels are
+/// Flutter's [CupertinoTimerPicker] in a card like the package's solid one.
 Future<Duration> showGlassDurationWheel(
   BuildContext context, {
   required String title,
@@ -191,10 +188,45 @@ Future<Duration> showGlassDurationWheel(
     context,
     title: title,
     initial: initial,
-    wheels: (onChanged) => CupertinoTimerPicker(
-      mode: CupertinoTimerPickerMode.hm,
-      initialTimerDuration: initial,
-      onTimerDurationChanged: onChanged,
+    card: (onChanged) => _WheelCard(
+      child: CupertinoTimerPicker(
+        mode: CupertinoTimerPickerMode.hm,
+        initialTimerDuration: initial,
+        onTimerDurationChanged: onChanged,
+      ),
     ),
   );
+}
+
+const double _wheelCardWidth = 320;
+
+/// The card of [showGlassDurationWheel], as the package's solid date picker
+/// card (see there why it is not the package's).
+class _WheelCard extends StatelessWidget {
+  const _WheelCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: ShapeDecoration(
+        color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+          context,
+        ),
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(26)),
+        ),
+        shadows: [
+          BoxShadow(
+            color: CupertinoColors.black.withValues(alpha: 0.18),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: SizedBox(height: 216, child: child),
+    );
+  }
 }

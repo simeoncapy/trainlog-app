@@ -8,6 +8,7 @@ import 'package:trainlog_app/features/statistics/widgets/stats_figure_text.dart'
 import 'package:trainlog_app/features/statistics/widgets/stats_table_chart.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/features/statistics/statistics_labels.dart';
 
@@ -70,9 +71,9 @@ class _EntryRowState extends State<_EntryRow> {
     final raw = widget.raw;
     final canOpen = widget.subRows.isNotEmpty;
 
-    final mono = AppTheme.monoFont.copyWith(fontSize: 15, color: label);
+    final mono = AppTheme.monoFont.copyWith(fontSize: AppTextSizes.subheadline, color: label);
     final smallMono = AppTheme.monoFont.copyWith(
-      fontSize: 12,
+      fontSize: AppTextSizes.caption,
       color: secondary,
     );
 
@@ -169,7 +170,7 @@ class _EntryRowState extends State<_EntryRow> {
                                         ? null
                                         : sub.raw!.past + sub.raw!.future,
                                   ),
-                                  mono: smallMono.copyWith(fontSize: 13),
+                                  mono: smallMono.copyWith(fontSize: AppTextSizes.footnote),
                                 ),
                               ),
                               // Lines up with the entry's total, left of the chevron.

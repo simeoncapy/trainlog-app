@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 enum AdaptiveButtonType {
@@ -140,6 +141,11 @@ class AdaptiveButton {
   // ------------------------------------------------------------
   // CUPERTINO
   // ------------------------------------------------------------
+  /// iOS: the package's button on its solid surface (no glass shader), as
+  /// [GlassPrimaryButton]: a flat fill in the type's colour, to the sizes of
+  /// the Cupertino button it replaces. The package's solid button has no
+  /// outline, so [AdaptiveButtonType.outlined] draws its border around a
+  /// transparent one.
   static Widget _cupertinoButton({
     required BuildContext context,
     required VoidCallback? onPressed,
@@ -153,27 +159,37 @@ class AdaptiveButton {
     BorderRadius? borderRadius,
     CupertinoButtonSize? size,
   }) {
-
-    Widget? content = child;
-
+    final sizeStyle = size ?? CupertinoButtonSize.medium;
+    final theme = CupertinoTheme.of(context);
     final bool isDisabled = onPressed == null;
+    final bool isOutlined = type == AdaptiveButtonType.outlined;
 
-    final Color? effectiveBg = isDisabled
-        ? CupertinoColors.tertiarySystemFill.resolveFrom(context)
-        : backgroundColor;
-
-    final Color? effectiveFg = isDisabled
+    final Color effectiveFg = isDisabled
         ? CupertinoColors.secondaryLabel.resolveFrom(context)
-        : foregroundColor;
+        : foregroundColor ??
+              (isOutlined ? theme.primaryColor : theme.primaryContrastingColor);
+    // Disabled: the grey fill of a disabled Cupertino button.
+    final Color? fill = isDisabled
+        ? CupertinoColors.quaternarySystemFill.resolveFrom(context)
+        : isOutlined
+        ? null
+        : backgroundColor ?? theme.primaryColor;
 
-    // Reference text style used in Cupertino buttons
-    final TextStyle baseTextStyle = CupertinoTheme.of(context).textTheme.textStyle;
+    // The text styles of a Cupertino button, in the app's font.
+    final TextStyle textStyle =
+        (sizeStyle == CupertinoButtonSize.small
+                ? theme.textTheme.actionSmallTextStyle
+                : theme.textTheme.actionTextStyle)
+            .copyWith(color: effectiveFg);
 
     // Pick an explicit icon size so it never shrinks
-    final double iconPx = (size ?? CupertinoButtonSize.medium) == CupertinoButtonSize.large ? 24.0 : 20.0;
+    final double iconPx = sizeStyle == CupertinoButtonSize.large ? 24.0 : 20.0;
 
     // Measure typical text height from current theme (no arbitrary height)
-    final double textHeight = _measureCupertinoTextHeight(context, baseTextStyle);
+    final double textHeight = _measureCupertinoTextHeight(
+      context,
+      theme.textTheme.textStyle,
+    );
 
     // Ensure icon-only has at least the same content height as text buttons
     final double targetContentHeight = math.max(iconPx, textHeight);
@@ -195,6 +211,7 @@ class AdaptiveButton {
       );
     }
 
+    Widget content = child ?? const SizedBox.shrink();
     if (icon != null || iconWidget != null) {
       content = Row(
         mainAxisSize: MainAxisSize.min,
@@ -208,35 +225,57 @@ class AdaptiveButton {
       );
     }
 
-    if (type == AdaptiveButtonType.outlined) {
-      final radius = borderRadius ?? BorderRadius.circular(8);
-      final borderColor = effectiveFg ?? CupertinoTheme.of(context).primaryColor;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: borderColor),
+    final radius = borderRadius ?? BorderRadius.circular(8);
+    final minSize = kCupertinoButtonMinSize[sizeStyle]!;
+    Widget button = lg.GlassButton.custom(
+      onTap: onPressed ?? () {},
+      shape: lg.LiquidRoundedSuperellipse(borderRadius: radius.topLeft.x),
+      surfaceStyle: lg.GlassSurfaceStyle.solid,
+      style: fill == null
+          ? lg.GlassButtonStyle.transparent
+          : lg.GlassButtonStyle.prominent,
+      color: fill,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: minSize, minHeight: minSize),
+        child: Padding(
+          padding: padding ?? kCupertinoButtonPadding[sizeStyle]!,
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: DefaultTextStyle(
+              style: textStyle,
+              child: IconTheme(
+                data: IconThemeData(
+                  color: effectiveFg,
+                  size: (textStyle.fontSize ?? 17) * 1.2,
+                ),
+                child: content,
+              ),
+            ),
+          ),
         ),
-        child: CupertinoButton(
-          onPressed: onPressed,
-          sizeStyle: size ?? CupertinoButtonSize.medium,
-          padding: padding,
-          color: CupertinoColors.transparent,
-          foregroundColor: borderColor,
-          borderRadius: radius,
-          child: content!,
+      ),
+    );
+
+    if (isOutlined) {
+      button = DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: radius,
+            side: BorderSide(color: effectiveFg),
+          ),
         ),
+        child: button,
       );
     }
-
-    return CupertinoButton.filled(
-      onPressed: onPressed,
-      sizeStyle: size ?? CupertinoButtonSize.medium,
-      padding: padding,
-      color: effectiveBg,
-      foregroundColor: effectiveFg,
-      borderRadius: borderRadius ?? BorderRadius.circular(8),
-      child: content!,
-    );
+    // Disabled: inert, and drawn as it is (the package would dim it).
+    if (isDisabled) {
+      button = Semantics(
+        enabled: false,
+        child: IgnorePointer(child: ExcludeFocus(child: button)),
+      );
+    }
+    return button;
   }
 
   static double _measureCupertinoTextHeight(BuildContext context, TextStyle style) {

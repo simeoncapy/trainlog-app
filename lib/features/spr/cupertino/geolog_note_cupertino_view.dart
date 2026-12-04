@@ -12,7 +12,7 @@ import 'package:trainlog_app/features/spr/geolog_station_search_controller.dart'
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/details_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
-import 'package:trainlog_app/features/trips_add/cupertino/widgets/glass_search_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
 import 'package:trainlog_app/features/trips_edit_copy/cupertino/trip_form_rows_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_trip_section.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/cupertino/edit_trip_app_bar_cupertino.dart';
@@ -22,6 +22,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/ui/cupertino/glass_date_popover.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
@@ -291,18 +292,18 @@ class _Form extends StatelessWidget {
         children: [
           // The vehicle type follows the station: it is not changed here.
           AddTripSectionTitle(loc.editTripVehicleTypeLabel),
-          GlassFormGroup(
+          AppGroupedSection(
             children: [
-              GlassFormRow(
+              AppListTile.form(
                 leading: VehicleTypeBadge(type: type, colour: colour),
                 title: type.label(context),
               ),
             ],
           ),
           section(EditTripSection.station, [
-            GlassFormGroup(
+            AppGroupedSection(
               children: [
-                GlassFormRow(
+                AppListTile.form(
                   key: const ValueKey('geolog-note-station'),
                   leading: SizedBox(
                     width: 24,
@@ -314,7 +315,7 @@ class _Form extends StatelessWidget {
                       ? stationName
                       : loc.prerecorderUnknownStation,
                   trailing: controller.canSearchStation
-                      ? const GlassDisclosure()
+                      ? const AppDisclosure()
                       : null,
                   onTap: controller.canSearchStation ? onSearchStation : null,
                 ),
@@ -451,9 +452,9 @@ class _GeologWhenState extends State<_GeologWhen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
-            GlassFormRow(
+            AppListTile.form(
               title: loc.geologNoteDateLabel,
               trailing: GlassDateButton(
                 key: const ValueKey('geolog-note-date'),
@@ -463,7 +464,7 @@ class _GeologWhenState extends State<_GeologWhen> {
                 onTap: _pickDate,
               ),
             ),
-            GlassFormRow(
+            AppListTile.form(
               title: loc.geologNoteTimeLabel,
               trailing: GlassDateButton(
                 key: const ValueKey('geolog-note-time'),
@@ -525,9 +526,9 @@ class _GeologWhenState extends State<_GeologWhen> {
         ),
         if (_delayed) ...[
           const SizedBox(height: 12),
-          GlassFormGroup(
+          AppGroupedSection(
             children: [
-              GlassFormRow(
+              AppListTile.form(
                 title: loc.addTripDelayMinutes,
                 trailing: SizedBox(
                   width: 110,

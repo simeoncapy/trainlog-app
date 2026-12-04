@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trainlog_app/features/settings/widgets/cupertino/settings_cupertino.dart';
 import 'package:trainlog_app/features/settings/widgets/material/settings_material.dart';
 import 'package:trainlog_app/features/settings/widgets/settings_group.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
@@ -66,9 +67,9 @@ void main() {
       const SettingsTile(icon: Icons.info, title: 'Version'),
     ]);
 
-    expect(find.byType(CupertinoSettingsGroup), findsOneWidget);
+    expect(find.byType(AppGroupedSection), findsOneWidget);
     expect(find.byType(CupertinoSettingsRow), findsNWidgets(2));
-    expect(find.byType(CupertinoSettingsDisclosure), findsOneWidget);
+    expect(find.byType(AppDisclosure), findsOneWidget);
     expect(find.byType(MaterialSettingsTile), findsNothing);
 
     await t.tap(find.text('Currency'));

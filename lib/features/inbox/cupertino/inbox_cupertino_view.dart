@@ -8,6 +8,7 @@ import 'package:trainlog_app/features/inbox/cupertino/news_author_chip.dart';
 import 'package:trainlog_app/features/inbox/cupertino/news_detail_cupertino_page.dart';
 import 'package:trainlog_app/features/inbox/inbox_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_large_title.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
@@ -158,14 +159,7 @@ class _InboxCupertinoViewState extends State<InboxCupertinoView> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 6, 16, 6),
-            child: Text(
-              loc.inboxPageTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: CupertinoTheme.of(
-                context,
-              ).textTheme.navLargeTitleTextStyle,
-            ),
+            child: AppLargeTitle(loc.inboxPageTitle),
           ),
           if (notInLanguage)
             // The news are written in English: a footnote rather than a

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' show Theme;
 import 'package:trainlog_app/features/user/auth_validation.dart';
 import 'package:trainlog_app/features/user/widgets/auth_form.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 
@@ -35,8 +36,8 @@ class AuthFormCupertino extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlassFormGroup(
-          separatorIndent: _textIndent,
+        AppGroupedSection(
+          dividerIndent: _textIndent,
           children: [
             if (form.isCreate)
               _AuthFieldRow(

@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
 import 'package:provider/provider.dart';
@@ -9,6 +7,7 @@ import 'package:trainlog_app/features/map/map_page_controller.dart';
 import 'package:trainlog_app/features/settings/widgets/cupertino/settings_cupertino.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_bottom_navbar.dart';
+import 'package:trainlog_app/ui/cupertino/glass_blur_panel.dart';
 import 'package:trainlog_app/ui/cupertino/glass_search_bar.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
@@ -207,53 +206,45 @@ class _ResultsPanel extends StatelessWidget {
       ),
     );
 
-    return ClipRSuperellipse(
-      borderRadius: BorderRadius.circular(fullScreen ? 0 : 26),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-        child: ColoredBox(
-          color: CupertinoColors.systemBackground
-              .resolveFrom(context)
-              .withValues(alpha: fullScreen ? 0.85 : 0.72),
-          child: CustomScrollView(
-            shrinkWrap: !fullScreen,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              if (fullScreen)
-                SliverToBoxAdapter(
-                  child: SizedBox(height: MediaQuery.paddingOf(context).top),
-                ),
-              // No result: one big message, centred in the page (the tip
-              // goes into it), like ContentUnavailableView.search.
-              if (noResult && fullScreen)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: bottomInset),
-                    child: Center(child: noResultView),
-                  ),
-                )
-              else if (noResult)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: noResultView,
-                  ),
-                )
-              else ...[
-                SliverToBoxAdapter(child: header),
-                SliverList.builder(
-                  itemCount: results.length,
-                  itemBuilder: (context, i) => _ResultRow(
-                    place: results[i],
-                    onTap: () => controller.choosePlace(results[i]),
-                  ),
-                ),
-                SliverToBoxAdapter(child: SizedBox(height: 8 + bottomInset)),
-              ],
-            ],
-          ),
-        ),
+    return GlassBlurPanel(
+      radius: fullScreen ? null : GlassBlurPanel.cardRadius,
+      child: CustomScrollView(
+        shrinkWrap: !fullScreen,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          if (fullScreen)
+            SliverToBoxAdapter(
+              child: SizedBox(height: MediaQuery.paddingOf(context).top),
+            ),
+          // No result: one big message, centred in the page (the tip
+          // goes into it), like ContentUnavailableView.search.
+          if (noResult && fullScreen)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: bottomInset),
+                child: Center(child: noResultView),
+              ),
+            )
+          else if (noResult)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: noResultView,
+              ),
+            )
+          else ...[
+            SliverToBoxAdapter(child: header),
+            SliverList.builder(
+              itemCount: results.length,
+              itemBuilder: (context, i) => _ResultRow(
+                place: results[i],
+                onTap: () => controller.choosePlace(results[i]),
+              ),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: 8 + bottomInset)),
+          ],
+        ],
       ),
     );
   }

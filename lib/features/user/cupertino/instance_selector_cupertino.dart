@@ -5,6 +5,7 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/user/instance_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -20,17 +21,17 @@ class InstanceSelectorCupertino extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final url = context.watch<TrainlogProvider>().instanceUrl;
-    return GlassFormGroup(
-      separatorIndent: 48,
+    return AppGroupedSection(
+      dividerIndent: 48,
       children: [
-        GlassFormRow(
+        AppListTile.form(
           title: loc.instanceSelectorLabel,
           leading: Icon(
             CupertinoIcons.globe,
             size: 20,
             color: CupertinoTheme.of(context).primaryColor,
           ),
-          trailing: GlassDisclosure(value: Uri.tryParse(url)?.host ?? url),
+          trailing: AppDisclosure(value: Uri.tryParse(url)?.host ?? url),
           onTap: onTap,
         ),
       ],
@@ -128,7 +129,7 @@ class _InstanceSheetCupertinoState extends State<InstanceSheetCupertino> {
                 ],
               ),
             ),
-            GlassFormGroup(
+            AppGroupedSection(
               children: [
                 for (final e in instance.presets)
                   _InstanceRow(

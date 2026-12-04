@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/bottom_sheet_picker.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
@@ -44,7 +44,7 @@ void main() {
       expect(find.text('Country'), findsOneWidget);
       // iOS: an inset grouped list of form rows.
       expect(
-        find.byType(GlassFormRow),
+        find.byType(AppListTile),
         design == DesignLanguage.cupertino ? findsNWidgets(2) : findsNothing,
       );
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' show Theme;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
+import 'package:trainlog_app/ui/tokens/app_text_sizes.dart';
 
 /// One choice of a Liquid Glass menu: a check mark when [checked], the
 /// [label], and an optional [trailing] icon. With a [leading] icon (e.g. the
@@ -17,6 +18,7 @@ class AppMenuEntry {
     this.leading,
     this.subtitle,
     this.submenu,
+    this.maxLines = 1,
   });
 
   /// An entry opening a submenu (e.g. "Year" in a filter menu), showing the
@@ -28,7 +30,8 @@ class AppMenuEntry {
     this.leading,
   })  : onTap = _noop,
         checked = false,
-        trailing = null;
+        trailing = null,
+        maxLines = 1;
 
   static void _noop() {}
 
@@ -43,6 +46,10 @@ class AppMenuEntry {
 
   /// The choices opened by this entry, on a card over the menu.
   final List<AppMenuSection>? submenu;
+
+  /// Lines the label may take. The menu sizes each item from it, so only a
+  /// long label asks for two (else an empty band shows under the item).
+  final int maxLines;
 }
 
 /// A group of [AppMenuEntry]s, with an optional caption above it (as in the
@@ -54,13 +61,24 @@ class AppMenuSection {
   final List<AppMenuEntry> entries;
 }
 
-List<Widget> _menuItems(BuildContext context, List<AppMenuSection> sections) {
+/// The items of every Liquid Glass menu of the app, built from [sections]:
+/// the one place that says how a choice looks (17 pt label, the check mark
+/// in a leading slot so the labels line up, the caption of a section).
+///
+/// [checkSlot] false leaves the leading slot out, for a menu of plain
+/// actions where nothing is ever checked.
+List<Widget> buildAppMenuItems(
+  BuildContext context,
+  List<AppMenuSection> sections, {
+  bool checkSlot = true,
+}) {
   final label = CupertinoColors.label.resolveFrom(context);
   final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
   final caption = Theme.of(context).textTheme.bodySmall?.copyWith(
     color: secondary,
     letterSpacing: 0,
   );
+  const check = Icon(CupertinoIcons.checkmark, size: AppTextSizes.body);
   return [
     for (var i = 0; i < sections.length; i++) ...[
       if (i > 0) const lg.GlassMenuDivider(),
@@ -76,38 +94,99 @@ List<Widget> _menuItems(BuildContext context, List<AppMenuSection> sections) {
       for (final e in sections[i].entries)
         lg.GlassMenuItem(
           title: e.label,
-          maxLines: 1,
-          titleStyle: TextStyle(fontSize: 17, color: label),
+          maxLines: e.maxLines,
+          titleStyle: TextStyle(fontSize: AppTextSizes.body, color: label),
           subtitle: e.subtitle,
           subtitleStyle: e.subtitle == null
               ? null
-              : TextStyle(fontSize: 14, color: secondary),
-          submenu: e.submenu == null ? null : _menuItems(context, e.submenu!),
+              : TextStyle(fontSize: AppTextSizes.menuSubtitle, color: secondary),
+          submenu: e.submenu == null
+              ? null
+              : buildAppMenuItems(context, e.submenu!, checkSlot: checkSlot),
           // Same slot width with or without the check, so labels line up.
-          icon: SizedBox(
-            width: 20,
-            child: e.leading != null
-                ? Center(child: e.leading)
-                : e.checked
-                ? const Icon(CupertinoIcons.checkmark, size: 17)
-                : null,
-          ),
-          iconSize: 17,
+          icon: checkSlot
+              ? SizedBox(
+                  width: 20,
+                  child: e.leading != null
+                      ? Center(child: e.leading)
+                      : e.checked
+                      ? check
+                      : null,
+                )
+              : null,
+          iconSize: AppTextSizes.body,
           trailing: e.submenu != null
               ? null
               : e.leading != null && e.checked
-              ? const Icon(CupertinoIcons.checkmark, size: 17)
+              ? check
               : e.trailing,
-          semanticsChecked: e.checked,
+          semanticsChecked: checkSlot ? e.checked : null,
           onTap: e.onTap,
         ),
     ],
   ];
 }
 
+/// The app's Liquid Glass menu: the package's [lg.GlassMenu] morphing out of
+/// its trigger, with the app's measures and the items of
+/// [buildAppMenuItems]. Every menu of the iOS views is one of these.
+///
+/// Give the [trigger], or a [triggerBuilder] for a control that opens the
+/// menu itself (a button with its own press response). A [controller] lets
+/// something else open it too (a whole row).
+class AppGlassMenu extends StatelessWidget {
+  const AppGlassMenu({
+    super.key,
+    required this.sections,
+    this.trigger,
+    this.triggerBuilder,
+    this.controller,
+    this.semanticLabel,
+    this.triggerSemanticLabel,
+    this.menuWidth = 250,
+    this.alignment = lg.GlassMenuAlignment.topRight,
+    this.checkSlot = true,
+  }) : assert(trigger != null || triggerBuilder != null);
+
+  final List<AppMenuSection> sections;
+  final Widget? trigger;
+  final Widget Function(BuildContext context, VoidCallback toggle)?
+  triggerBuilder;
+  final lg.GlassMenuController? controller;
+
+  /// Names the open menu for screen readers.
+  final String? semanticLabel;
+
+  /// Names the trigger, when it does not name itself.
+  final String? triggerSemanticLabel;
+  final double menuWidth;
+
+  /// The corner of the trigger the menu grows from.
+  final lg.GlassMenuAlignment alignment;
+
+  /// See [buildAppMenuItems].
+  final bool checkSlot;
+
+  @override
+  Widget build(BuildContext context) {
+    return lg.GlassMenu(
+      controller: controller,
+      semanticLabel: triggerSemanticLabel,
+      trigger: trigger,
+      triggerBuilder: triggerBuilder,
+      menuWidth: menuWidth,
+      menuAlignment: alignment,
+      autoAdjustToScreen: true,
+      menuPadding: const EdgeInsets.all(12),
+      menuSemanticLabel: semanticLabel,
+      items: buildAppMenuItems(context, sections, checkSlot: checkSlot),
+    );
+  }
+}
+
 /// A [FilterCapsule] with a chevron that opens a Liquid Glass menu morphing
 /// out of it (e.g. the Ranking page's "Vehicle" category).
-class GlassMenuCapsule extends StatefulWidget {
+class GlassMenuCapsule extends StatelessWidget {
   const GlassMenuCapsule({
     super.key,
     required this.label,
@@ -130,39 +209,29 @@ class GlassMenuCapsule extends StatefulWidget {
   final double menuWidth;
 
   @override
-  State<GlassMenuCapsule> createState() => _GlassMenuCapsuleState();
-}
-
-class _GlassMenuCapsuleState extends State<GlassMenuCapsule> {
-  final lg.GlassMenuController _menu = lg.GlassMenuController();
-
-  @override
   Widget build(BuildContext context) {
-    return lg.GlassMenu(
-      controller: _menu,
+    return AppGlassMenu(
+      sections: sections,
+      semanticLabel: semanticLabel,
+      menuWidth: menuWidth,
+      alignment: lg.GlassMenuAlignment.topLeft,
       triggerBuilder: (context, toggle) => FilterCapsule(
-        label: widget.label,
-        selected: widget.selected,
+        label: label,
+        selected: selected,
         onTap: toggle,
-        leading: widget.leading,
-        leadingColor: widget.leadingColor,
-        selectedColor: widget.selectedColor,
+        leading: leading,
+        leadingColor: leadingColor,
+        selectedColor: selectedColor,
         trailing: CupertinoIcons.chevron_down,
-        semanticLabel: widget.semanticLabel,
+        semanticLabel: semanticLabel,
       ),
-      menuWidth: widget.menuWidth,
-      menuAlignment: lg.GlassMenuAlignment.topLeft,
-      autoAdjustToScreen: true,
-      menuPadding: const EdgeInsets.all(12),
-      menuSemanticLabel: widget.semanticLabel,
-      items: _menuItems(context, widget.sections),
     );
   }
 }
 
 /// An icon for a [GlassButtonGroup] that opens a Liquid Glass menu (e.g. the
 /// sort menu of a navigation bar).
-class GlassMenuGroupItem extends StatefulWidget {
+class GlassMenuGroupItem extends StatelessWidget {
   const GlassMenuGroupItem({
     super.key,
     required this.icon,
@@ -177,31 +246,20 @@ class GlassMenuGroupItem extends StatefulWidget {
   final double menuWidth;
 
   @override
-  State<GlassMenuGroupItem> createState() => _GlassMenuGroupItemState();
-}
-
-class _GlassMenuGroupItemState extends State<GlassMenuGroupItem> {
-  final lg.GlassMenuController _menu = lg.GlassMenuController();
-
-  @override
   Widget build(BuildContext context) {
-    return lg.GlassMenu(
-      controller: _menu,
-      semanticLabel: widget.semanticLabel,
+    return AppGlassMenu(
+      sections: sections,
+      semanticLabel: semanticLabel,
+      triggerSemanticLabel: semanticLabel,
+      menuWidth: menuWidth,
       trigger: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Icon(
-          widget.icon,
+          icon,
           size: 20,
           color: CupertinoColors.label.resolveFrom(context),
         ),
       ),
-      menuWidth: widget.menuWidth,
-      menuAlignment: lg.GlassMenuAlignment.topRight,
-      autoAdjustToScreen: true,
-      menuPadding: const EdgeInsets.all(12),
-      menuSemanticLabel: widget.semanticLabel,
-      items: _menuItems(context, widget.sections),
     );
   }
 }
@@ -209,7 +267,7 @@ class _GlassMenuGroupItemState extends State<GlassMenuGroupItem> {
 /// A round glass icon button (the app's [GlassIconButton], 44 pt) that opens
 /// a Liquid Glass menu, for a single action where a [GlassButtonGroup] of one
 /// item would be a narrow capsule.
-class GlassMenuIconButton extends StatefulWidget {
+class GlassMenuIconButton extends StatelessWidget {
   const GlassMenuIconButton({
     super.key,
     required this.icon,
@@ -224,27 +282,16 @@ class GlassMenuIconButton extends StatefulWidget {
   final double menuWidth;
 
   @override
-  State<GlassMenuIconButton> createState() => _GlassMenuIconButtonState();
-}
-
-class _GlassMenuIconButtonState extends State<GlassMenuIconButton> {
-  final lg.GlassMenuController _menu = lg.GlassMenuController();
-
-  @override
   Widget build(BuildContext context) {
-    return lg.GlassMenu(
-      controller: _menu,
+    return AppGlassMenu(
+      sections: sections,
+      semanticLabel: semanticLabel,
+      menuWidth: menuWidth,
       triggerBuilder: (context, toggle) => GlassIconButton(
-        icon: widget.icon,
-        tooltip: widget.semanticLabel,
+        icon: icon,
+        tooltip: semanticLabel,
         onPressed: toggle,
       ),
-      menuWidth: widget.menuWidth,
-      menuAlignment: lg.GlassMenuAlignment.topRight,
-      autoAdjustToScreen: true,
-      menuPadding: const EdgeInsets.all(12),
-      menuSemanticLabel: widget.semanticLabel,
-      items: _menuItems(context, widget.sections),
     );
   }
 }
@@ -252,7 +299,7 @@ class _GlassMenuIconButtonState extends State<GlassMenuIconButton> {
 /// A heading that opens a Liquid Glass menu: the [label] in the iOS section
 /// title style (Space Grotesk bold, amber) with a chevron, as the chart
 /// titles of Health.
-class GlassMenuHeading extends StatefulWidget {
+class GlassMenuHeading extends StatelessWidget {
   const GlassMenuHeading({
     super.key,
     required this.label,
@@ -269,20 +316,16 @@ class GlassMenuHeading extends StatefulWidget {
   final double menuWidth;
 
   @override
-  State<GlassMenuHeading> createState() => _GlassMenuHeadingState();
-}
-
-class _GlassMenuHeadingState extends State<GlassMenuHeading> {
-  final lg.GlassMenuController _menu = lg.GlassMenuController();
-
-  @override
   Widget build(BuildContext context) {
-    final style = widget.style ?? DefaultTextStyle.of(context).style;
-    return lg.GlassMenu(
-      controller: _menu,
+    final style = this.style ?? DefaultTextStyle.of(context).style;
+    return AppGlassMenu(
+      sections: sections,
+      semanticLabel: semanticLabel,
+      menuWidth: menuWidth,
+      alignment: lg.GlassMenuAlignment.topLeft,
       triggerBuilder: (context, toggle) => Semantics(
         button: true,
-        label: widget.semanticLabel,
+        label: semanticLabel,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: toggle,
@@ -291,7 +334,7 @@ class _GlassMenuHeadingState extends State<GlassMenuHeading> {
             children: [
               Flexible(
                 child: Text(
-                  widget.label,
+                  label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: style,
@@ -300,19 +343,13 @@ class _GlassMenuHeadingState extends State<GlassMenuHeading> {
               const SizedBox(width: 4),
               Icon(
                 CupertinoIcons.chevron_down,
-                size: (style.fontSize ?? 17) * 0.7,
+                size: (style.fontSize ?? AppTextSizes.body) * 0.7,
                 color: style.color,
               ),
             ],
           ),
         ),
       ),
-      menuWidth: widget.menuWidth,
-      menuAlignment: lg.GlassMenuAlignment.topLeft,
-      autoAdjustToScreen: true,
-      menuPadding: const EdgeInsets.all(12),
-      menuSemanticLabel: widget.semanticLabel,
-      items: _menuItems(context, widget.sections),
     );
   }
 }
