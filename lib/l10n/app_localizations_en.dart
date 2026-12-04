@@ -2059,6 +2059,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trips',
+      one: 'trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => 'Couldn\'t load the trips.';
+
+  @override
+  String get tripsLoadRetry => 'Try again';
+
+  @override
   String get tripsCountFiltered => 'filtered';
 
   @override

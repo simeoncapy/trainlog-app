@@ -3430,6 +3430,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1 {upcoming trip} other {upcoming trips}}'**
   String tripsCountFutureLabel(num count);
 
+  /// iOS trips page subtitle, after the number of trips when the filter has its own period, so the count is neither past nor future trips only (the number is drawn apart)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {trip} other {trips}}'**
+  String tripsCountLabel(num count);
+
+  /// iOS trips list: shown when the trips could not be read from the device, above the button to try again
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the trips.'**
+  String get tripsLoadFailed;
+
+  /// iOS trips list: button under the load failure message, loads the trips again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tripsLoadRetry;
+
   /// iOS trips page subtitle, after the trip count when a search or filter is active
   ///
   /// In en, this message translates to:

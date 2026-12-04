@@ -15,6 +15,7 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/trips/cupertino/trips_list_cupertino.dart';
+import 'package:trainlog_app/features/trips/cupertino/trips_page_cupertino_view.dart';
 import 'package:trainlog_app/features/trips/trips_list_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
@@ -55,11 +56,18 @@ final _trips = [
 class _FakeRepo implements TripsRepository {
   final pages = <(int?, int?)>[];
 
+  /// The count, then the pages, throw while set.
+  bool failCount = false;
+  bool failPages = false;
+
   @override
   Future<int> countFilteredTrips({
     required bool showFutureTrips,
     TripsFilterResult? filter,
-  }) async => _trips.length;
+  }) async {
+    if (failCount) throw StateError('database is closed');
+    return _trips.length;
+  }
 
   @override
   Future<List<Trips>> getTripsFiltered({
@@ -69,6 +77,7 @@ class _FakeRepo implements TripsRepository {
     String? orderBy,
     TripsFilterResult? filter,
   }) async {
+    if (failPages) throw StateError('database is closed');
     pages.add((offset, limit));
     return _trips.skip(offset ?? 0).take(limit ?? _trips.length).toList();
   }
@@ -117,12 +126,92 @@ void main() {
       expect(list.months.expand((m) => m.trips).length, 4);
       list.dispose();
     });
+
+    test('a failed first load ends as an error, and can be retried', () async {
+      final repo = _FakeRepo()..failCount = true;
+      final list = TripsListController(
+        repo: repo,
+        filter: null,
+        timeMoment: TimeMoment.past,
+        pageSize: 2,
+      );
+      await list.load();
+      expect(list.isLoading, isFalse);
+      expect(list.loadFailed, isTrue);
+      expect(list.isEmpty, isFalse);
+
+      // The count answers, the page does not.
+      repo
+        ..failCount = false
+        ..failPages = true;
+      await list.load();
+      expect(list.isLoading, isFalse);
+      expect(list.loadFailed, isTrue);
+      expect(list.total, 0);
+
+      repo.failPages = false;
+      final retry = list.load();
+      expect(list.isLoading, isTrue);
+      expect(list.loadFailed, isFalse);
+      await retry;
+      expect(list.loadFailed, isFalse);
+      expect(list.total, 5);
+      expect(list.months.single.trips, hasLength(2));
+      list.dispose();
+    });
+
+    test('a failed next page stops the paging until retried', () async {
+      final repo = _FakeRepo();
+      final list = TripsListController(
+        repo: repo,
+        filter: null,
+        timeMoment: TimeMoment.past,
+        pageSize: 2,
+      );
+      await list.load();
+
+      repo.failPages = true;
+      await list.loadMore();
+      expect(list.isLoadingMore, isFalse);
+      expect(list.loadMoreFailed, isTrue);
+      expect(list.loadFailed, isFalse);
+      expect(list.months.expand((m) => m.trips), hasLength(2));
+
+      // The view asks again as it scrolls: nothing is read.
+      repo.failPages = false;
+      await list.loadMore();
+      expect(repo.pages, [(0, 2)]);
+
+      await list.retryLoadMore();
+      expect(list.loadMoreFailed, isFalse);
+      expect(repo.pages, [(0, 2), (2, 2)]);
+      list.dispose();
+    });
+
+    test('a failed refresh keeps the trips on screen', () async {
+      final repo = _FakeRepo();
+      final list = TripsListController(
+        repo: repo,
+        filter: null,
+        timeMoment: TimeMoment.past,
+        pageSize: 2,
+      );
+      await list.load();
+
+      repo.failCount = true;
+      await list.load(showLoader: false);
+      expect(list.isLoading, isFalse);
+      expect(list.loadFailed, isFalse);
+      expect(list.total, 5);
+      expect(list.months.expand((m) => m.trips), hasLength(2));
+      list.dispose();
+    });
   });
 
   group('TripsListCupertino', () {
     tearDown(() => AppPlatform.debugDesignOverride = null);
 
-    Future<void> pump(WidgetTester t) async {
+    Future<void> pump(WidgetTester t, {_FakeRepo? repo}) async {
       AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
       late SettingsProvider settings;
       late TrainlogProvider trainlog;
@@ -151,7 +240,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: TripsListCupertino(
-                repo: _FakeRepo(),
+                repo: repo ?? _FakeRepo(),
                 filter: null,
                 timeMoment: TimeMoment.past,
                 revision: 0,
@@ -170,6 +259,20 @@ void main() {
       expect(find.text('Origin 1 → Destination 1'), findsOneWidget);
       expect(find.text('Origin 5 → Destination 5'), findsOneWidget);
       expect(find.byType(AppGroupedSection), findsNWidgets(2));
+      expect(find.byType(AppListTile), findsNWidgets(5));
+    });
+
+    testWidgets('a failed load says so, "Try again" loads', (t) async {
+      final repo = _FakeRepo()..failCount = true;
+      await pump(t, repo: repo);
+      expect(find.text("Couldn't load the trips."), findsOneWidget);
+      expect(find.text('No trips yet'), findsNothing);
+      expect(find.byType(AppListTile), findsNothing);
+
+      repo.failCount = false;
+      await t.tap(find.text('Try again'));
+      await t.pumpAndSettle();
+      expect(find.text("Couldn't load the trips."), findsNothing);
       expect(find.byType(AppListTile), findsNWidgets(5));
     });
 
@@ -198,6 +301,36 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Delete'), findsNothing);
       expect(alphas().every((a) => a > 0), isTrue);
+    });
+  });
+
+  group('TripCountSubtitleCupertino', () {
+    Future<void> pump(WidgetTester t, TimeMoment? scope) => t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TripCountSubtitleCupertino(
+            count: 1234,
+            scope: scope,
+            filtered: scope == null,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('past or upcoming trips, as the page shows', (t) async {
+      await pump(t, TimeMoment.past);
+      expect(find.text('1,234 past trips'), findsOneWidget);
+      await pump(t, TimeMoment.future);
+      expect(find.text('1,234 upcoming trips'), findsOneWidget);
+    });
+
+    testWidgets('just "trips" when the filter has its own period', (t) async {
+      await pump(t, null);
+      expect(find.text('1,234 trips · filtered'), findsOneWidget);
     });
   });
 

@@ -39,6 +39,8 @@ class TripsListController extends ChangeNotifier {
   int _total = 0;
   bool _loading = true;
   bool _loadingMore = false;
+  bool _loadFailed = false;
+  bool _loadMoreFailed = false;
   bool _disposed = false;
 
   /// The first page is loading (nothing to show yet).
@@ -53,7 +55,15 @@ class TripsListController extends ChangeNotifier {
   /// Some trips are not loaded yet.
   bool get hasMore => _trips.length < _total;
 
-  bool get isEmpty => !_loading && _total == 0;
+  bool get isEmpty => !_loading && !_loadFailed && _total == 0;
+
+  /// The trips could not be read and there is nothing to show: the view
+  /// offers to [load] again.
+  bool get loadFailed => _loadFailed;
+
+  /// The next page could not be read. No further page is loaded until
+  /// [retryLoadMore].
+  bool get loadMoreFailed => _loadMoreFailed;
 
   /// The loaded trips, grouped by month in list order.
   List<TripsMonth> get months {
@@ -75,41 +85,71 @@ class TripsListController extends ChangeNotifier {
   /// Loads the first page. With [showLoader] the list empties first; without
   /// it the trips on screen stay until the fresh ones land (a data refresh).
   Future<void> load({bool showLoader = true}) async {
-    if (showLoader) {
+    if (showLoader || _loadFailed) {
       _loading = true;
+      _loadFailed = false;
       _trips.clear();
       _total = 0;
       _notify();
     }
-    final total = await _repo.countFilteredTrips(
-      showFutureTrips: _future,
-      filter: filter,
-    );
-    // A refresh re-reads as many trips as are shown, so the list keeps its
-    // length (and the scroll position) instead of shrinking to one page.
-    final count = _trips.length > pageSize ? _trips.length : pageSize;
-    final first = total == 0 ? const <Trips>[] : await _page(0, count);
-    if (_disposed) return;
-    _total = total;
-    _trips
-      ..clear()
-      ..addAll(first);
-    _loading = false;
-    _notify();
+    try {
+      final total = await _repo.countFilteredTrips(
+        showFutureTrips: _future,
+        filter: filter,
+      );
+      // A refresh re-reads as many trips as are shown, so the list keeps its
+      // length (and the scroll position) instead of shrinking to one page.
+      final count = _trips.length > pageSize ? _trips.length : pageSize;
+      final first = total == 0 ? const <Trips>[] : await _page(0, count);
+      if (_disposed) return;
+      _total = total;
+      _trips
+        ..clear()
+        ..addAll(first);
+      _loadMoreFailed = false;
+    } catch (e) {
+      debugPrint('Trips list: load failed: $e');
+      if (_disposed) return;
+      // A failed refresh keeps the trips on screen; with none to show, the
+      // failure is the state.
+      _loadFailed = _trips.isEmpty;
+    } finally {
+      if (!_disposed) {
+        _loading = false;
+        _notify();
+      }
+    }
   }
 
-  /// Loads the next page, if any and none is loading.
+  /// Loads the next page, if any and none is loading. Does nothing after a
+  /// failure (the view asks for pages as it scrolls: it would ask for ever),
+  /// until [retryLoadMore].
   Future<void> loadMore() async {
-    if (_loading || _loadingMore || !hasMore) return;
+    if (_loading || _loadingMore || _loadMoreFailed || !hasMore) return;
     _loadingMore = true;
     _notify();
-    final next = await _page(_trips.length, pageSize);
-    if (_disposed) return;
-    _trips.addAll(next);
-    _loadingMore = false;
-    // The count changed under us (e.g. a sync): stop where the data stops.
-    if (next.isEmpty) _total = _trips.length;
-    _notify();
+    try {
+      final next = await _page(_trips.length, pageSize);
+      if (_disposed) return;
+      _trips.addAll(next);
+      // The count changed under us (e.g. a sync): stop where the data stops.
+      if (next.isEmpty) _total = _trips.length;
+    } catch (e) {
+      debugPrint('Trips list: next page failed: $e');
+      if (_disposed) return;
+      _loadMoreFailed = true;
+    } finally {
+      if (!_disposed) {
+        _loadingMore = false;
+        _notify();
+      }
+    }
+  }
+
+  /// Asks again for the page that failed.
+  Future<void> retryLoadMore() {
+    _loadMoreFailed = false;
+    return loadMore();
   }
 
   Future<List<Trips>> _page(int offset, int limit) => _repo.getTripsFiltered(

@@ -1281,6 +1281,21 @@
       "count": {}
     }
   },
+  "tripsCountLabel": "{count, plural, =1 {trip} other {trips}}",
+  "@tripsCountLabel": {
+    "description": "iOS trips page subtitle, after the number of trips when the filter has its own period, so the count is neither past nor future trips only (the number is drawn apart)",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripsLoadFailed": "Couldn't load the trips.",
+  "@tripsLoadFailed": {
+    "description": "iOS trips list: shown when the trips could not be read from the device, above the button to try again"
+  },
+  "tripsLoadRetry": "Try again",
+  "@tripsLoadRetry": {
+    "description": "iOS trips list: button under the load failure message, loads the trips again"
+  },
   "tripsCountFiltered": "filtered",
   "@tripsCountFiltered": {
     "description": "iOS trips page subtitle, after the trip count when a search or filter is active"
