@@ -426,10 +426,13 @@ class _GeologRow extends StatelessWidget {
           : isDark
           ? Color.alphaBlend(AppColors.amber.withValues(alpha: 0.18), surface)
           : AppColors.amberSoft,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        prerecords.toggleSelection(record.id);
-      },
+      // A Geolog still being recorded cannot be selected.
+      onTap: !record.loaded
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              prerecords.toggleSelection(record.id);
+            },
       leading: leading,
       title: record.loaded
           ? Text(
@@ -479,8 +482,10 @@ class _GeologRow extends StatelessWidget {
           ],
         ],
       ),
+      // No swipe while it is being recorded (the long press still deletes
+      // one left unfinished).
       swipeActions: [
-        if (deleteOne != null)
+        if (deleteOne != null && record.loaded)
           SwipeAction(
             icon: AdaptiveIcons.delete,
             label: loc.deleteButton,

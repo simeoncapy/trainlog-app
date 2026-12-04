@@ -2692,6 +2692,24 @@ abstract class AppLocalizations {
   /// **'Delete this Geolog? This cannot be undone.'**
   String get prerecorderDeleteOneConfirm;
 
+  /// Button of the message shown after a deletion, which cancels that deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoButton;
+
+  /// Message shown with an Undo button after a trip was deleted by a full swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Trip deleted'**
+  String get tripDeletedMessage;
+
+  /// Message shown with an Undo button after a Geolog was deleted by a full swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Geolog deleted'**
+  String get prerecorderGeologDeleted;
+
   /// No description provided for @prerecorderDayToday.
   ///
   /// In en, this message translates to:

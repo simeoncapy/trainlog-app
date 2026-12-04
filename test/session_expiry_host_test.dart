@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,14 +26,39 @@ class _App {
   final FakeAdapter adapter;
 }
 
+/// The fake server, holding the answer to a log-in until [gate] completes.
+class _GatedAdapter extends FakeAdapter {
+  _GatedAdapter(super.handler);
+
+  Completer<void>? gate;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.path == '/login' && options.method == 'POST') {
+      await gate?.future;
+    }
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+}
+
 /// Signed-in app whose session has expired at startup.
-Future<_App> _expiredApp(WidgetTester tester, {required bool Function() signedIn}) async {
+Future<_App> _expiredApp(
+  WidgetTester tester, {
+  required bool Function() signedIn,
+  bool gated = false,
+}) async {
   late _App app;
   await tester.runAsync(() async {
     SharedPreferences.setMockInitialValues({'auth.username': 'alice'});
     final settings = SettingsProvider();
     await settings.ready;
-    final adapter = FakeAdapter(fakeServer(signedIn: signedIn));
+    final adapter = gated
+        ? _GatedAdapter(fakeServer(signedIn: signedIn))
+        : FakeAdapter(fakeServer(signedIn: signedIn));
     final client = TrainlogHttpClient()..dio.httpClientAdapter = adapter;
     final auth = TrainlogProvider(client: client);
     await auth.tryRestoreSession(settings: settings);
@@ -164,4 +192,62 @@ void main() {
     }
     expect(find.text('Incorrect password'), findsOneWidget);
   });
+
+  for (final design in DesignLanguage.values) {
+    testWidgets(
+      '${design.name}: the sheet stays while logging in; closed under the '
+      'request, nothing else is popped',
+      (tester) async {
+        AppPlatform.debugDesignOverride = design;
+        var signedIn = false;
+        final app = await _expiredApp(
+          tester,
+          signedIn: () => signedIn,
+          gated: true,
+        );
+        final gate = Completer<void>();
+        (app.adapter as _GatedAdapter).gate = gate;
+        final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+        await tester.tap(find.text('Log in'));
+        await tester.pumpAndSettle();
+        expect(find.text('Session expired'), findsOneWidget);
+
+        final ios = design == DesignLanguage.cupertino;
+        await tester.enterText(
+          find.byType(ios ? CupertinoTextField : TextFormField).last,
+          'secret',
+        );
+        // No runAsync (see the iOS test above): the request runs on pumps.
+        await tester.tap(
+          ios
+              ? find.byKey(const ValueKey('auth-submit'))
+              : find.widgetWithText(FilledButton, 'Log in').last,
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // The request is running: back and a tap outside do not close it.
+        expect(await navigator.maybePop(), isTrue);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Session expired'), findsOneWidget);
+
+        // Closed all the same (a drag): the answer must not pop the page
+        // left on top.
+        navigator.pop();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Session expired'), findsNothing);
+
+        signedIn = true;
+        gate.complete();
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(tester.takeException(), isNull);
+        expect(app.auth.sessionExpired, isFalse);
+        expect(find.text('trips'), findsOneWidget);
+        expect(navigator.canPop(), isFalse);
+      },
+    );
+  }
 }

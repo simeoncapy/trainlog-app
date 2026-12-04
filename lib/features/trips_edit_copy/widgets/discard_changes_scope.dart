@@ -28,9 +28,6 @@ class DiscardChangesScope extends StatelessWidget {
       message: loc.discardChangesMessage,
       useActionSheetOnIOS: true,
       barrierDismissible: true,
-      // These pages sit on the root navigator, which can therefore always
-      // pop: without this the confirmation would silently be skipped.
-      skipWhenRootCanPop: false,
       actions: [
         AdaptiveDialogAction(
           label: loc.discardChangesKeepEditing,

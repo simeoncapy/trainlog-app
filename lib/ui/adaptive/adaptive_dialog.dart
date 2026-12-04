@@ -40,6 +40,33 @@ class AdaptiveDialogAction {
 }
 
 class AdaptiveDialog {
+  /// Whether the route on top of the root navigator is already a dialog: a
+  /// Material alert ([DialogRoute]), the Liquid Glass alert or action sheet
+  /// ([CupertinoDialogRoute]), or a Cupertino modal popup (the classic
+  /// action sheet, [showCustom] on iOS).
+  ///
+  /// A dialog is not shown over another one. A page or a sheet on top does
+  /// not count: a page pushed on the root navigator (settings, Geolog, the
+  /// trip form) and a bottom sheet (trip details) show their own dialogs.
+  /// "The root navigator can pop" was the former test, and hid them all.
+  ///
+  /// The route's class is tested, not [RawDialogRoute]: the Liquid Glass
+  /// sheets are raw dialog routes too.
+  static bool isDialogOnTop(BuildContext context) {
+    final navigator = Navigator.maybeOf(context, rootNavigator: true);
+    if (navigator == null) return false;
+    Route<dynamic>? top;
+    // Reads the current route without popping anything: the predicate
+    // accepts the first route it is given.
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top is DialogRoute ||
+        top is CupertinoDialogRoute ||
+        top is CupertinoModalPopupRoute;
+  }
+
   static Future<AdaptiveDialogResult> show({
     required BuildContext context,
     String? title,
@@ -57,17 +84,10 @@ class AdaptiveDialog {
 
     /// If true, tapping outside closes (Material: barrierDismissible; iOS AlertDialog: false by convention).
     bool barrierDismissible = false,
-
-    /// By default nothing is shown while the root navigator can pop, so a
-    /// dialog never stacks on another one. A page pushed on the root
-    /// navigator (which can then always pop) sets this to false to show its
-    /// own dialogs.
-    bool skipWhenRootCanPop = true,
   }) async {
-    if (skipWhenRootCanPop &&
-        Navigator.of(context, rootNavigator: true).canPop()) {
-      return AdaptiveDialogResult.cancelled;
-    }
+    // Never stack a dialog on another one: the request is dropped, as if
+    // cancelled.
+    if (isDialogOnTop(context)) return AdaptiveDialogResult.cancelled;
 
     final loc = AppLocalizations.of(context)!;
 
@@ -284,7 +304,6 @@ class AdaptiveDialog {
     String? confirmLabel,
     bool destructive = false,
     bool useActionSheetOnIOS = true,
-    bool skipWhenRootCanPop = true,
   }) async {
     final res = await show(
       context: context,
@@ -292,7 +311,6 @@ class AdaptiveDialog {
       message: message,
       content: content,
       useActionSheetOnIOS: useActionSheetOnIOS && destructive,
-      skipWhenRootCanPop: skipWhenRootCanPop,
       actions: [
         AdaptiveDialogAction.cancel(context),
         AdaptiveDialogAction(
@@ -316,7 +334,6 @@ class AdaptiveDialog {
     String? title,
     required String message,
     String? confirmLabel,
-    bool skipWhenRootCanPop = true,
   }) async {
     if (!AppPlatform.isApple) {
       return confirm(
@@ -325,8 +342,7 @@ class AdaptiveDialog {
         message: message,
         confirmLabel: confirmLabel,
         destructive: true,
-        skipWhenRootCanPop: skipWhenRootCanPop,
-      );
+        );
     }
     final loc = AppLocalizations.of(context)!;
     final result = await show(
@@ -335,7 +351,6 @@ class AdaptiveDialog {
       message: message,
       useActionSheetOnIOS: true,
       barrierDismissible: true,
-      skipWhenRootCanPop: skipWhenRootCanPop,
       actions: [
         AdaptiveDialogAction(
           label: loc.deleteButton,

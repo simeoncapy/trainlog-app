@@ -91,6 +91,10 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
   final _focus = FocusNode();
   List<T> _results = const [];
   bool _searching = false;
+
+  /// A search has not answered yet (the first one included, which
+  /// [_searching] leaves out as nothing is typed).
+  bool _pending = true;
   int _request = 0;
 
   @override
@@ -113,12 +117,16 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
 
   Future<void> _onChanged(String query) async {
     final request = ++_request;
-    setState(() => _searching = query.trim().isNotEmpty);
+    setState(() {
+      _searching = query.trim().isNotEmpty;
+      _pending = true;
+    });
     final results = await widget.search(query);
     if (!mounted || request != _request) return;
     setState(() {
       _results = results;
       _searching = false;
+      _pending = false;
     });
   }
 
@@ -137,6 +145,9 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
     final extraValue = extra?.value(query);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final text = Theme.of(context).textTheme;
+    // The hint says nothing was found: only once a search has answered
+    // with no result, never above results or while one is running.
+    final emptyHint = !_pending && _results.isEmpty ? widget.emptyHint : null;
 
     return CupertinoPageScaffold(
       backgroundColor: const Color(0x00000000),
@@ -162,13 +173,13 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
                       bottom: bottom + AppGlassSearchBar.height + 16,
                     ),
                     children: [
-                      if (widget.emptyHint != null ||
-                          _searching) // the tip, and the spinner
+                      if (emptyHint != null ||
+                          _searching) // the hint, or the spinner
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                           child: Row(
                             children: [
-                              if (widget.emptyHint != null) ...[
+                              if (emptyHint != null) ...[
                                 Icon(
                                   CupertinoIcons.info_circle,
                                   size: 16,
@@ -177,7 +188,7 @@ class _GlassSearchPageState<T> extends State<_GlassSearchPage<T>> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    widget.emptyHint!,
+                                    emptyHint,
                                     style: text.bodySmall?.copyWith(
                                       color: secondary,
                                       letterSpacing: 0,

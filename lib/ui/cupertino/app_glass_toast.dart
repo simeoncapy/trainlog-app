@@ -18,7 +18,8 @@ const _toastGlass = lg.LiquidGlassSettings(
 /// [show] draws our text-only pill: the package toast's glass and shape
 /// (radius 24, at least 48 high) with the text alone, centred, in the app
 /// font. [showWithIcon] calls the package's own toast (`lg.GlassToast`),
-/// which has an icon. Either goes away on its own after its duration, or
+/// which has an icon, and [showWithAction] the same toast with its action
+/// button. Either goes away on its own after its duration, or
 /// when swiped up (ours also on a tap), and only one message is on screen
 /// at a time: a new one, of either kind, replaces it.
 ///
@@ -63,16 +64,43 @@ class AppGlassToast {
     String message, {
     lg.GlassToastType type = lg.GlassToastType.info,
     Duration duration = const Duration(seconds: 3),
+  }) => _showPackageToast(context, message, type: type, duration: duration);
+
+  /// Shows [message] in the package's toast with a button after it (e.g.
+  /// "Undo"): the package's own toast action, so nothing is drawn here. A
+  /// tap on the button closes the toast, then runs [onAction].
+  ///
+  /// [icon] replaces the icon of [type]. [context] as for [showWithIcon].
+  static void showWithAction(
+    BuildContext context,
+    String message, {
+    required String actionLabel,
+    required VoidCallback onAction,
+    Widget? icon,
+    lg.GlassToastType type = lg.GlassToastType.neutral,
+    Duration duration = const Duration(seconds: 5),
+  }) => _showPackageToast(
+    context,
+    message,
+    type: type,
+    icon: icon,
+    duration: duration,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
+
+  static void _showPackageToast(
+    BuildContext context,
+    String message, {
+    required lg.GlassToastType type,
+    required Duration duration,
+    Widget? icon,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     _hideAll();
-    final dismiss = lg.GlassToast.show(
-      context,
-      message: message,
-      type: type,
-      position: lg.GlassToastPosition.top,
-      duration: duration,
-    );
     var gone = false;
+    VoidCallback? dismiss;
     late final VoidCallback dismissOnce;
     dismissOnce = () {
       if (gone) return;
@@ -84,9 +112,27 @@ class AppGlassToast {
       // after a swipe, and gives no callback for it: removing it again then
       // fails, and means it is already gone.
       try {
-        dismiss();
+        dismiss?.call();
       } catch (_) {}
     };
+    dismiss = lg.GlassToast.show(
+      context,
+      message: message,
+      type: type,
+      icon: icon,
+      position: lg.GlassToastPosition.top,
+      duration: duration,
+      action: actionLabel == null
+          ? null
+          : lg.GlassToastAction(
+              label: actionLabel,
+              // The package leaves the toast up after its action.
+              onPressed: () {
+                dismissOnce();
+                onAction?.call();
+              },
+            ),
+    );
     _dismissPackageToast = dismissOnce;
   }
 

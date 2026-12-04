@@ -138,6 +138,8 @@ class SprPageLayout extends StatelessWidget {
                             record.id,
                           ),
                           onTap: () {
+                            // Not while it is being recorded.
+                            if (!record.loaded) return;
                             onSelectionTap?.call();
                             prerecords.toggleSelection(record.id);
                           },

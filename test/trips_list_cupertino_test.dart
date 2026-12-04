@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' show GlassDivider;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trainlog_app/app/app_globals.dart';
 import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
@@ -18,6 +19,7 @@ import 'package:trainlog_app/features/trips/cupertino/trips_list_cupertino.dart'
 import 'package:trainlog_app/features/trips/cupertino/trips_page_cupertino_view.dart';
 import 'package:trainlog_app/features/trips/trips_list_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/cupertino/app_glass_toast.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -86,8 +88,47 @@ class _FakeRepo implements TripsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A signed-in server that notes the trips it is asked to delete.
+class _DeletingTrainlog extends TrainlogProvider {
+  _DeletingTrainlog({super.client});
+
+  final deleted = <int>[];
+  bool accepts = true;
+
+  @override
+  Future<bool> deleteTrip(int tripId) async {
+    deleted.add(tripId);
+    return accepts;
+  }
+}
+
 void main() {
   group('TripsListController', () {
+    test('hidden trips are left out, and an all-hidden list is empty', () async {
+      final hidden = <String>{};
+      final list = TripsListController(
+        repo: _FakeRepo(),
+        filter: null,
+        timeMoment: TimeMoment.past,
+        isHidden: hidden.contains,
+      );
+      await list.load();
+      expect(list.months.map((m) => m.trips.length), [3, 2]);
+
+      // A whole month hidden: its group goes with it.
+      hidden.addAll(['4', '5']);
+      expect(list.months.map((m) => m.month), [11]);
+      expect(list.isEmpty, isFalse);
+
+      hidden.addAll(['1', '2', '3']);
+      expect(list.months, isEmpty);
+      expect(list.isEmpty, isTrue);
+
+      hidden.remove('2');
+      expect(list.months.single.trips.single.uid, '2');
+      list.dispose();
+    });
+
     test('loads page by page and groups by month', () async {
       final repo = _FakeRepo();
       final list = TripsListController(
@@ -209,12 +250,16 @@ void main() {
   });
 
   group('TripsListCupertino', () {
-    tearDown(() => AppPlatform.debugDesignOverride = null);
+    tearDown(() {
+      AppGlassToast.hide();
+      AppPlatform.debugDesignOverride = null;
+    });
+
+    late _DeletingTrainlog trainlog;
 
     Future<void> pump(WidgetTester t, {_FakeRepo? repo}) async {
       AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
       late SettingsProvider settings;
-      late TrainlogProvider trainlog;
       await t.runAsync(() async {
         SharedPreferences.setMockInitialValues({});
         settings = SettingsProvider();
@@ -223,17 +268,19 @@ void main() {
           ..dio.httpClientAdapter = FakeAdapter(
             fakeServer(signedIn: () => true),
           );
-        trainlog = TrainlogProvider(client: client);
+        trainlog = _DeletingTrainlog(client: client);
       });
       await t.pumpWidget(
         MultiProvider(
           providers: [
             ChangeNotifierProvider.value(value: settings),
-            ChangeNotifierProvider.value(value: trainlog),
+            ChangeNotifierProvider<TrainlogProvider>.value(value: trainlog),
             ChangeNotifierProvider(create: (_) => TripsProvider()),
             ChangeNotifierProvider(create: (_) => PolylineProvider()),
           ],
           child: MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            scaffoldMessengerKey: rootScaffoldMessengerKey,
             theme: AppTheme.light,
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -331,6 +378,189 @@ void main() {
     testWidgets('just "trips" when the filter has its own period', (t) async {
       await pump(t, null);
       expect(find.text('1,234 trips · filtered'), findsOneWidget);
+    });
+  });
+
+  group('TripsListCupertino full swipe', () {
+    tearDown(() {
+      AppGlassToast.hide();
+      AppPlatform.debugDesignOverride = null;
+    });
+
+    late _DeletingTrainlog trainlog;
+    const row1 = 'Origin 1 → Destination 1';
+
+    Future<void> pump(WidgetTester t) async {
+      AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
+      late SettingsProvider settings;
+      await t.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        settings = SettingsProvider();
+        await settings.ready;
+        final client = TrainlogHttpClient()
+          ..dio.httpClientAdapter = FakeAdapter(
+            fakeServer(signedIn: () => true),
+          );
+        trainlog = _DeletingTrainlog(client: client);
+      });
+      await t.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider<TrainlogProvider>.value(value: trainlog),
+            ChangeNotifierProvider(create: (_) => TripsProvider()),
+            ChangeNotifierProvider(create: (_) => PolylineProvider()),
+          ],
+          child: MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            scaffoldMessengerKey: rootScaffoldMessengerKey,
+            theme: AppTheme.light,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TripsListCupertino(
+                repo: _FakeRepo(),
+                filter: null,
+                timeMoment: TimeMoment.past,
+                revision: 0,
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    /// Swipes the first trip's row away; the "Undo" toast is then up.
+    Future<void> fullSwipe(WidgetTester t, [String row = row1]) async {
+      final width = t.getSize(find.byType(AppListTile).first).width;
+      await t.drag(find.text(row), Offset(-width * 0.9, 0));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    testWidgets('the row goes at once, without asking, and Undo is offered', (
+      t,
+    ) async {
+      await pump(t);
+      await fullSwipe(t);
+
+      expect(find.text(row1), findsNothing);
+      expect(find.byType(AppListTile), findsNWidgets(4));
+      expect(find.text('Trip deleted'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      // No confirmation, and the server is not asked yet.
+      expect(find.text('Delete this trip?'), findsNothing);
+      expect(trainlog.deleted, isEmpty);
+
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('Undo brings the row back and nothing is deleted', (t) async {
+      await pump(t);
+      await fullSwipe(t);
+
+      await t.tap(find.text('Undo'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text(row1), findsOneWidget);
+      expect(find.text('Trip deleted'), findsNothing);
+      // Back in its place, first of its month.
+      expect(
+        t.getTopLeft(find.text(row1)).dy,
+        lessThan(t.getTopLeft(find.text('Origin 2 → Destination 2')).dy),
+      );
+
+      await t.pump(const Duration(seconds: 10));
+      expect(trainlog.deleted, isEmpty);
+    });
+
+    testWidgets('once the toast is gone the trip is deleted on the server', (
+      t,
+    ) async {
+      await pump(t);
+      await fullSwipe(t);
+
+      await t.pump(const Duration(seconds: 3));
+      expect(trainlog.deleted, isEmpty);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump(const Duration(seconds: 1));
+      expect(trainlog.deleted, [1]);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text(row1), findsNothing);
+      expect(find.text('Failed to delete trip'), findsNothing);
+    });
+
+    testWidgets('a refusal brings the row back, with the reason', (t) async {
+      await pump(t);
+      trainlog.accepts = false;
+      await fullSwipe(t);
+
+      await t.pump(const Duration(seconds: 5));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(trainlog.deleted, [1]);
+      expect(find.text(row1), findsOneWidget);
+      expect(find.text('Failed to delete trip'), findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('leaving the app deletes at once', (t) async {
+      await pump(t);
+      await fullSwipe(t);
+      expect(trainlog.deleted, isEmpty);
+
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      addTearDown(
+        () => t.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await t.pump();
+      expect(trainlog.deleted, [1]);
+      await t.pump(const Duration(seconds: 6));
+      expect(trainlog.deleted, [1]);
+    });
+
+    testWidgets('closing the page deletes at once', (t) async {
+      await pump(t);
+      await fullSwipe(t);
+      expect(trainlog.deleted, isEmpty);
+
+      await t.pumpWidget(const SizedBox());
+      expect(trainlog.deleted, [1]);
+      await t.pump(const Duration(seconds: 6));
+      expect(trainlog.deleted, [1]);
+    });
+
+    testWidgets('a second full swipe sends the first deletion', (t) async {
+      await pump(t);
+      await fullSwipe(t);
+      await fullSwipe(t, 'Origin 2 → Destination 2');
+      expect(trainlog.deleted, [1]);
+      expect(find.text('Undo'), findsOneWidget);
+
+      // Undo is for the last one.
+      await t.tap(find.text('Undo'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('Origin 2 → Destination 2'), findsOneWidget);
+      expect(find.text(row1), findsNothing);
+      await t.pump(const Duration(seconds: 10));
+      expect(trainlog.deleted, [1]);
+    });
+
+    testWidgets('Delete on a short swipe still asks first', (t) async {
+      await pump(t);
+      await t.drag(find.text(row1), const Offset(-200, 0));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      expect(find.text('Delete this trip?'), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text(row1), findsOneWidget);
+      expect(trainlog.deleted, isEmpty);
     });
   });
 

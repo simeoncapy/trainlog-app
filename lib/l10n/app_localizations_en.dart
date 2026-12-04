@@ -1590,6 +1590,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Delete this Geolog? This cannot be undone.';
 
   @override
+  String get undoButton => 'Undo';
+
+  @override
+  String get tripDeletedMessage => 'Trip deleted';
+
+  @override
+  String get prerecorderGeologDeleted => 'Geolog deleted';
+
+  @override
   String get prerecorderDayToday => 'Today';
 
   @override

@@ -59,7 +59,8 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
   late final GeologNoteController _controller = context
       .read<GeologNoteController>();
 
-  /// The stations around the Geolog, nearest first, searched once.
+  /// The stations around the Geolog, nearest first, searched once; a failed
+  /// search is not kept, so opening the search again retries it.
   Future<List<StationCandidate>>? _stations;
 
   void _closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
@@ -79,6 +80,7 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
       return stations..sort((a, b) => a.$4.compareTo(b.$4));
     } catch (e) {
       debugPrint('GeologNoteCupertinoView: station search failed: $e');
+      _stations = null;
       return const [];
     }
   }
@@ -140,7 +142,6 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
       context: context,
       title: loc.geologNoteDeleteButton,
       message: loc.geologNoteDeleteConfirm,
-      skipWhenRootCanPop: false,
     );
     if (!confirmed || !mounted) return;
     Navigator.of(context).pop(_controller.delete());

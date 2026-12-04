@@ -51,6 +51,26 @@ typedef StationChoice = (String? name, String? address, VehicleType type);
 /// when they cancel.
 typedef StationPicker = Future<StationChoice?> Function(List<StationCandidate> stations);
 
+/// A record removed by [PreRecordProvider.deleteRecord], with where it was:
+/// what [PreRecordProvider.restoreRecord] puts back.
+class DeletedPreRecord {
+  const DeletedPreRecord._({
+    required this.record,
+    required this.index,
+    required this.ascending,
+    required this.selectionIndex,
+  });
+
+  final PreRecordModel record;
+
+  /// Its place in the list, in the order ([ascending]) of that moment.
+  final int index;
+  final bool ascending;
+
+  /// 0 = departure, 1 = arrival, -1 = it was not selected.
+  final int selectionIndex;
+}
+
 /// State and business logic of the Smart Prerecorder: the record list, the
 /// departure/arrival selection, sorting, validation and the recording flow.
 /// Persistence goes through [PreRecordService]; dialogs stay in the UI and
@@ -79,6 +99,8 @@ class PreRecordProvider with ChangeNotifier {
 
   Future<void> loadRecords() async {
     _records = await _service.loadAll();
+    final ids = {for (final r in _records) r.id};
+    _selectedIds.removeWhere((id) => !ids.contains(id));
     _sortRecords();
     notifyListeners();
   }
@@ -89,8 +111,15 @@ class PreRecordProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Selects or unselects record [id]. A record still being recorded
+  /// (not [PreRecordModel.loaded]) cannot be selected: it may yet be
+  /// discarded, and has no position to build a trip from.
   void toggleSelection(int id) {
-    if (!_selectedIds.remove(id)) _selectedIds.add(id);
+    if (!_selectedIds.remove(id)) {
+      final index = _records.indexWhere((r) => r.id == id);
+      if (index == -1 || !_records[index].loaded) return;
+      _selectedIds.add(id);
+    }
     notifyListeners();
   }
 
@@ -101,7 +130,8 @@ class PreRecordProvider with ChangeNotifier {
 
   Future<void> deleteRecords({required bool selectionOnly}) async {
     if (selectionOnly) {
-      _records.removeWhere((r) => _selectedIds.contains(r.id));
+      final selected = _selectedIds.toSet();
+      _records.removeWhere((r) => selected.contains(r.id));
     } else {
       _records.clear();
     }
@@ -111,11 +141,53 @@ class PreRecordProvider with ChangeNotifier {
   }
 
   /// Deletes the single record [id] (and drops it from the selection).
-  Future<void> deleteRecord(int id) async {
-    _records.removeWhere((r) => r.id == id);
+  /// Returns what [restoreRecord] needs to undo it, or null when there is
+  /// no such record.
+  Future<DeletedPreRecord?> deleteRecord(int id) async {
+    final index = _records.indexWhere((r) => r.id == id);
+    if (index == -1) return null;
+    final deleted = DeletedPreRecord._(
+      record: _records.removeAt(index),
+      index: index,
+      ascending: _ascending,
+      selectionIndex: _selectedIds.indexOf(id),
+    );
     _selectedIds.remove(id);
     notifyListeners();
     await _service.saveAll(_records);
+    return deleted;
+  }
+
+  /// Undoes a [deleteRecord]: the record, its note included, goes back
+  /// where it was in the list, and in the selection if it was selected.
+  Future<void> restoreRecord(DeletedPreRecord deleted) async {
+    final record = deleted.record;
+    if (_records.any((r) => r.id == record.id)) return;
+    if (deleted.ascending == _ascending) {
+      _records.insert(deleted.index.clamp(0, _records.length), record);
+    } else {
+      // The order changed meanwhile: its place is the sort's to find.
+      _records.add(record);
+      _sortRecords();
+    }
+    if (deleted.selectionIndex >= 0) {
+      _selectedIds.insert(
+        deleted.selectionIndex.clamp(0, _selectedIds.length),
+        record.id,
+      );
+    }
+    notifyListeners();
+    await _service.saveAll(_records);
+  }
+
+  /// Removes the records matching [test], and their ids from the
+  /// selection: a selected id always has its record (see [recordById]).
+  void _removeRecordsWhere(bool Function(PreRecordModel record) test) {
+    _records.removeWhere((r) {
+      if (!test(r)) return false;
+      _selectedIds.remove(r.id);
+      return true;
+    });
   }
 
   void _sortRecords() {
@@ -363,7 +435,7 @@ class PreRecordProvider with ChangeNotifier {
       return RecordOutcome.success;
     } catch (e) {
       debugPrint('🛑 recordNewLog failed: $e');
-      _records.removeWhere((r) => !r.loaded);
+      _removeRecordsWhere((r) => !r.loaded);
       notifyListeners();
       await _service.saveAll(_records);
       return RecordOutcome.failed;
@@ -378,7 +450,7 @@ class PreRecordProvider with ChangeNotifier {
   }
 
   Future<void> _discardRecord(int id) async {
-    _records.removeWhere((r) => r.id == id);
+    _removeRecordsWhere((r) => r.id == id);
     notifyListeners();
     await _service.saveAll(_records);
   }

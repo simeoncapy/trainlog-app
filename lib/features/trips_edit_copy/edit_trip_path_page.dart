@@ -205,8 +205,6 @@ class _EditTripPathPageState extends State<EditTripPathPage> {
       destructive: true,
       // A centred alert, not an action sheet, like the Android dialog.
       useActionSheetOnIOS: false,
-      // This page is pushed on the root navigator, which can always pop.
-      skipWhenRootCanPop: false,
     );
     if (leave && mounted) Navigator.of(context).pop();
   }
@@ -252,7 +250,6 @@ class _EditTripPathPageState extends State<EditTripPathPage> {
           isDefault: true,
         ),
       ],
-      skipWhenRootCanPop: false,
     );
   }
 

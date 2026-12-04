@@ -15,6 +15,7 @@ import 'package:trainlog_app/ui/adaptive/adaptive_page_route.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_expansion_title.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/core/providers/pre_record_provider.dart';
+import 'package:trainlog_app/core/services/pre_record_service.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/geo_permission_service.dart';
@@ -33,12 +34,21 @@ import 'package:trainlog_app/widgets/error_banner.dart';
 /// iOS view.
 class SmartPrerecorderPage extends StatelessWidget {
   final SetPrimaryActions onPrimaryActionsReady;
-  const SmartPrerecorderPage({super.key, required this.onPrimaryActionsReady});
+
+  /// Where the Geologs are kept; the cache file when null (tests keep them
+  /// in memory).
+  final PreRecordService? service;
+
+  const SmartPrerecorderPage({
+    super.key,
+    required this.onPrimaryActionsReady,
+    this.service,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => PreRecordProvider()..loadRecords(),
+      create: (_) => PreRecordProvider(service: service)..loadRecords(),
       child: _SmartPrerecorderView(
         onPrimaryActionsReady: onPrimaryActionsReady,
       ),
@@ -345,8 +355,6 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
           ? loc.prerecorderDeleteSelectionConfirm
           : loc.prerecorderDeleteAllConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      // On iOS the page is pushed on the root navigator, which can pop.
-      skipWhenRootCanPop: false,
     );
 
     if (!confirmed) return;
@@ -361,8 +369,6 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
       title: loc.deleteAll,
       message: loc.prerecorderDeleteAllConfirm,
       confirmLabel: loc.deleteButton,
-      // On iOS the page is pushed on the root navigator, which can pop.
-      skipWhenRootCanPop: false,
     );
     if (!confirmed) return;
     await prerecords.deleteRecords(selectionOnly: false);
@@ -380,10 +386,17 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
         title: loc.deleteButton,
         message: loc.prerecorderDeleteOneConfirm,
         confirmLabel: loc.deleteButton,
-        skipWhenRootCanPop: false,
       );
       if (!confirmed) return;
     }
-    await prerecords.deleteRecord(record.id);
+    final deleted = await prerecords.deleteRecord(record.id);
+    // Not asked first (a full swipe): a few seconds to bring it back.
+    if (confirm || deleted == null || !mounted) return;
+    AdaptiveInformationMessage.showUndo(
+      context,
+      loc.prerecorderGeologDeleted,
+      icon: AdaptiveIcons.delete,
+      onUndo: () => prerecords.restoreRecord(deleted),
+    );
   }
 }
