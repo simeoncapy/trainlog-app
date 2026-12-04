@@ -30,6 +30,58 @@ class TicketStepCupertino extends StatefulWidget {
 }
 
 class _TicketStepCupertinoState extends State<TicketStepCupertino> {
+  @override
+  void initState() {
+    super.initState();
+    final trainlog = context.read<TrainlogProvider>();
+    context.read<AddTripWizardController>().prepareTicketDefaults(
+      defaultCurrency: context.read<SettingsProvider>().currency,
+      fetchAccountSettings: trainlog.fetchAccountSettings,
+      visibilitySettingKey: SettingsController.accountSettingsKeyVisibility,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    return AddTripStepPage(
+      title: loc.addTripTicketExtrasTitle,
+      children: [
+        TicketFieldsCupertino(
+          ticketTitle: '${loc.addTripTicketTitle} (${loc.addTripOptional})',
+        ),
+      ],
+    );
+  }
+}
+
+/// The ticket groups of a trip form, iOS, shared by the add wizard, the
+/// edit page and the Geolog note: price (with the currency as a compact
+/// button) and purchase date in one inset group, then energy and, when
+/// [showVisibility], visibility as text-only segmented controls. They write
+/// straight into the [TripFormModel] above; the caller seeds its defaults.
+class TicketFieldsCupertino extends StatefulWidget {
+  const TicketFieldsCupertino({
+    super.key,
+    required this.ticketTitle,
+    this.showVisibility = true,
+    this.defaultCurrency,
+  });
+
+  /// Title of the price group.
+  final String ticketTitle;
+
+  final bool showVisibility;
+
+  /// The currency shown when the form has none yet; seeding it is not an
+  /// edit. The wizard seeds its own defaults and leaves this null.
+  final String? defaultCurrency;
+
+  @override
+  State<TicketFieldsCupertino> createState() => _TicketFieldsCupertinoState();
+}
+
+class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
   late final TextEditingController _price;
 
   @override
@@ -38,11 +90,10 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
     final model = context.read<TripFormModel>();
     final trainlog = context.read<TrainlogProvider>();
     _price = TextEditingController(text: model.price?.toString() ?? '');
-    context.read<AddTripWizardController>().prepareTicketDefaults(
-      defaultCurrency: context.read<SettingsProvider>().currency,
-      fetchAccountSettings: trainlog.fetchAccountSettings,
-      visibilitySettingKey: SettingsController.accountSettingsKeyVisibility,
-    );
+    final currency = widget.defaultCurrency;
+    if (currency != null) {
+      model.initCurrencyCode(model.currencyCode ?? currency);
+    }
     if (trainlog.availableCurrencies.isEmpty) {
       trainlog.reloadAvailableCurrencies();
     }
@@ -100,12 +151,10 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
     final theme = Theme.of(context);
     final purchase = model.purchaseDate;
 
-    return AddTripStepPage(
-      title: loc.addTripTicketExtrasTitle,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AddTripSectionTitle(
-          '${loc.addTripTicketTitle} (${loc.addTripOptional})',
-        ),
+        AddTripSectionTitle(widget.ticketTitle),
         GlassFormGroup(
           children: [
             GlassFormRow(
@@ -181,26 +230,28 @@ class _TicketStepCupertinoState extends State<TicketStepCupertino> {
           selectedValue: model.energyType,
           onChanged: model.setEnergyType,
         ),
-        AddTripSectionTitle(loc.visibility),
-        AdaptiveSegmentedButton.build<TripVisibility>(
-          context: context,
-          segments: [
-            AdaptiveSegmentedButtonSegment(
-              value: TripVisibility.public,
-              label: Text(loc.visibilityPublic),
-            ),
-            AdaptiveSegmentedButtonSegment(
-              value: TripVisibility.friends,
-              label: Text(loc.visibilityFriends),
-            ),
-            AdaptiveSegmentedButtonSegment(
-              value: TripVisibility.private,
-              label: Text(loc.visibilityPrivate),
-            ),
-          ],
-          selectedValue: model.visibility,
-          onChanged: model.setVisibility,
-        ),
+        if (widget.showVisibility) ...[
+          AddTripSectionTitle(loc.visibility),
+          AdaptiveSegmentedButton.build<TripVisibility>(
+            context: context,
+            segments: [
+              AdaptiveSegmentedButtonSegment(
+                value: TripVisibility.public,
+                label: Text(loc.visibilityPublic),
+              ),
+              AdaptiveSegmentedButtonSegment(
+                value: TripVisibility.friends,
+                label: Text(loc.visibilityFriends),
+              ),
+              AdaptiveSegmentedButtonSegment(
+                value: TripVisibility.private,
+                label: Text(loc.visibilityPrivate),
+              ),
+            ],
+            selectedValue: model.visibility,
+            onChanged: model.setVisibility,
+          ),
+        ],
       ],
     );
   }

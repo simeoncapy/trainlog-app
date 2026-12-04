@@ -2075,4 +2075,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripsCountFiltered => 'filtrés';
+
+  @override
+  String get discardChangesTitle => 'Abandonner les modifications ?';
+
+  @override
+  String get discardChangesMessage =>
+      'Les modifications faites ne seront pas enregistrées.';
+
+  @override
+  String get discardChangesConfirm => 'Abandonner les modifications';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuer la modification';
+
+  @override
+  String get editTripChangeVehicle => 'Changer';
+
+  @override
+  String get editTripSoonBadge => 'Bientôt';
 }

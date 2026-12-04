@@ -2033,4 +2033,23 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get tripsCountFiltered => 'naka-filter';
+
+  @override
+  String get discardChangesTitle => 'Itapon ang mga pagbabago?';
+
+  @override
+  String get discardChangesMessage =>
+      'Hindi mase-save ang mga ginawang pagbabago.';
+
+  @override
+  String get discardChangesConfirm => 'Itapon ang mga pagbabago';
+
+  @override
+  String get discardChangesKeepEditing => 'Ituloy ang pag-edit';
+
+  @override
+  String get editTripChangeVehicle => 'Palitan';
+
+  @override
+  String get editTripSoonBadge => 'Malapit na';
 }

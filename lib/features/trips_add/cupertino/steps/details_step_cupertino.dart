@@ -16,12 +16,34 @@ class DetailsStepCupertino extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final model = context.read<TripFormModel>();
     final wizard = context.read<AddTripWizardController>();
 
     return AddTripStepPage(
       title: loc.addTripDetailsTitle,
       subtitle: loc.addTripDetailsSubtitle,
+      children: [TripDetailsFieldsCupertino(onEdited: wizard.stepEdited)],
+    );
+  }
+}
+
+/// The details groups of a trip form, iOS, shared by the add wizard and the
+/// edit page: line, material, registration and seat, then the note. They
+/// write straight into the [TripFormModel] above; [onEdited] runs after
+/// each change (text fields do not notify the model's listeners).
+class TripDetailsFieldsCupertino extends StatelessWidget {
+  const TripDetailsFieldsCupertino({super.key, this.onEdited});
+
+  final VoidCallback? onEdited;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final model = context.read<TripFormModel>();
+
+    void edited() => onEdited?.call();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlassFormGroup(
           // Under the text, past the icons.
@@ -33,7 +55,7 @@ class DetailsStepCupertino extends StatelessWidget {
               initialValue: model.line,
               onChanged: (v) {
                 model.line = v;
-                wizard.stepEdited();
+                edited();
               },
             ),
             AddTripTextRow(
@@ -42,7 +64,7 @@ class DetailsStepCupertino extends StatelessWidget {
               initialValue: model.material,
               onChanged: (v) {
                 model.material = v;
-                wizard.stepEdited();
+                edited();
               },
             ),
             AddTripTextRow(
@@ -51,7 +73,7 @@ class DetailsStepCupertino extends StatelessWidget {
               initialValue: model.registration,
               onChanged: (v) {
                 model.registration = v;
-                wizard.stepEdited();
+                edited();
               },
             ),
             AddTripTextRow(
@@ -60,7 +82,7 @@ class DetailsStepCupertino extends StatelessWidget {
               initialValue: model.seat,
               onChanged: (v) {
                 model.seat = v;
-                wizard.stepEdited();
+                edited();
               },
             ),
           ],
@@ -74,7 +96,7 @@ class DetailsStepCupertino extends StatelessWidget {
               minLines: 4,
               onChanged: (v) {
                 model.notes = v;
-                wizard.stepEdited();
+                edited();
               },
             ),
           ],
@@ -91,6 +113,7 @@ class AddTripTextRow extends StatelessWidget {
   const AddTripTextRow({
     super.key,
     this.icon,
+    this.leading,
     required this.placeholder,
     required this.initialValue,
     required this.onChanged,
@@ -99,6 +122,9 @@ class AddTripTextRow extends StatelessWidget {
   });
 
   final IconData? icon;
+
+  /// Drawn in place of [icon] (e.g. a route marker), in the same 20 pt slot.
+  final Widget? leading;
   final String placeholder;
   final String? initialValue;
   final ValueChanged<String> onChanged;
@@ -112,6 +138,7 @@ class AddTripTextRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _InitialTextField(
     icon: icon,
+    leading: leading,
     initialValue: initialValue,
     placeholder: placeholder,
     minLines: minLines,
@@ -125,6 +152,7 @@ class AddTripTextRow extends StatelessWidget {
 class _InitialTextField extends StatefulWidget {
   const _InitialTextField({
     this.icon,
+    this.leading,
     required this.initialValue,
     required this.placeholder,
     required this.onChanged,
@@ -133,6 +161,7 @@ class _InitialTextField extends StatefulWidget {
   });
 
   final IconData? icon;
+  final Widget? leading;
   final String? initialValue;
   final String placeholder;
   final ValueChanged<String> onChanged;
@@ -185,7 +214,12 @@ class _InitialTextFieldState extends State<_InitialTextField> {
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.center,
         children: [
-          if (widget.icon != null)
+          if (widget.leading != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: SizedBox(width: 20, child: Center(child: widget.leading)),
+            )
+          else if (widget.icon != null)
             Padding(
               padding: EdgeInsets.only(left: 16, top: multiline ? 14 : 0),
               child: Icon(

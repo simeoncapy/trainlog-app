@@ -817,5 +817,11 @@
   },
   "tripsCountPastLabel": "{count, plural, other {nakaraang biyahe}}",
   "tripsCountFutureLabel": "{count, plural, other {paparating na biyahe}}",
-  "tripsCountFiltered": "naka-filter"
+  "tripsCountFiltered": "naka-filter",
+  "discardChangesTitle": "Itapon ang mga pagbabago?",
+  "discardChangesMessage": "Hindi mase-save ang mga ginawang pagbabago.",
+  "discardChangesConfirm": "Itapon ang mga pagbabago",
+  "discardChangesKeepEditing": "Ituloy ang pag-edit",
+  "editTripChangeVehicle": "Palitan",
+  "editTripSoonBadge": "Malapit na"
 }

@@ -1278,5 +1278,29 @@
   "tripsCountFiltered": "filtered",
   "@tripsCountFiltered": {
     "description": "iOS trips page subtitle, after the trip count when a search or filter is active"
+  },
+  "discardChangesTitle": "Discard the changes?",
+  "@discardChangesTitle": {
+    "description": "Title of the confirmation shown when a form with unsaved changes is closed (trip edit / duplicate, Geolog note)"
+  },
+  "discardChangesMessage": "The changes you made will not be saved.",
+  "@discardChangesMessage": {
+    "description": "Message of the confirmation shown when a form with unsaved changes is closed"
+  },
+  "discardChangesConfirm": "Discard changes",
+  "@discardChangesConfirm": {
+    "description": "Destructive button of the discard-changes confirmation"
+  },
+  "discardChangesKeepEditing": "Keep editing",
+  "@discardChangesKeepEditing": {
+    "description": "Button keeping the form open in the discard-changes confirmation"
+  },
+  "editTripChangeVehicle": "Change",
+  "@editTripChangeVehicle": {
+    "description": "iOS edit page: trailing label of the vehicle row, which opens the vehicle type picker"
+  },
+  "editTripSoonBadge": "Soon",
+  "@editTripSoonBadge": {
+    "description": "iOS edit page: short badge on an action not available yet"
   }
 }

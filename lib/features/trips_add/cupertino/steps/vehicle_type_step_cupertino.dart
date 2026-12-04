@@ -44,7 +44,7 @@ class VehicleTypeStepCupertino extends StatelessWidget {
           childAspectRatio: 1.15,
           children: [
             for (final type in VehicleTypeGrid.vehicleTypes)
-              _VehicleTile(
+              VehicleTypeTileCupertino(
                 key: ValueKey('vehicle-tile-${type.name}'),
                 type: type,
                 colour: palette[type] ?? AppColors.amber,
@@ -61,19 +61,27 @@ class VehicleTypeStepCupertino extends StatelessWidget {
   }
 }
 
-class _VehicleTile extends StatelessWidget {
-  const _VehicleTile({
+/// A vehicle type tile of the iOS grids (add wizard, edit page): its icon on
+/// a rounded square in its map colour and its name; amber-soft with an
+/// amber outline when [selected]. A tile not [enabled] is faded and ignores
+/// taps; [caption] (e.g. "Current") is written under the name.
+class VehicleTypeTileCupertino extends StatelessWidget {
+  const VehicleTypeTileCupertino({
     super.key,
     required this.type,
     required this.colour,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
+    this.caption,
   });
 
   final VehicleType type;
   final Color colour;
   final bool selected;
   final VoidCallback onTap;
+  final bool enabled;
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -91,58 +99,76 @@ class _VehicleTile extends StatelessWidget {
 
     return Semantics(
       button: true,
+      enabled: enabled,
       selected: selected,
-      label: type.label(context),
+      label: caption == null
+          ? type.label(context)
+          : '${type.label(context)}, $caption',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: ShapeDecoration(
-            color: background,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-              side: selected
-                  ? const BorderSide(color: AppColors.amber, width: 2)
-                  : BorderSide.none,
+        onTap: enabled ? onTap : null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            decoration: ShapeDecoration(
+              color: background,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                side: selected
+                    ? const BorderSide(color: AppColors.amber, width: 2)
+                    : BorderSide.none,
+              ),
             ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: colour,
-                  shape: const RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
-                ),
-                child: SizedBox.square(
-                  dimension: 40,
-                  child: IconTheme(
-                    data: const IconThemeData(
-                      color: CupertinoColors.white,
-                      size: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: colour,
+                    shape: const RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
                     ),
-                    child: Center(child: type.icon()),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: IconTheme(
+                      data: const IconThemeData(
+                        color: CupertinoColors.white,
+                        size: 22,
+                      ),
+                      child: Center(child: type.icon()),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                type.label(context),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0,
-                  color: CupertinoColors.label.resolveFrom(context),
+                const SizedBox(height: 8),
+                Text(
+                  type.label(context),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
+                    color: CupertinoColors.label.resolveFrom(context),
+                  ),
                 ),
-              ),
-            ],
+                if (caption != null)
+                  Text(
+                    caption!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      letterSpacing: 0,
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

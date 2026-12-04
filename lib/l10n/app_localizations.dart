@@ -3417,6 +3417,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'filtered'**
   String get tripsCountFiltered;
+
+  /// Title of the confirmation shown when a form with unsaved changes is closed (trip edit / duplicate, Geolog note)
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get discardChangesTitle;
+
+  /// Message of the confirmation shown when a form with unsaved changes is closed
+  ///
+  /// In en, this message translates to:
+  /// **'The changes you made will not be saved.'**
+  String get discardChangesMessage;
+
+  /// Destructive button of the discard-changes confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChangesConfirm;
+
+  /// Button keeping the form open in the discard-changes confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeepEditing;
+
+  /// iOS edit page: trailing label of the vehicle row, which opens the vehicle type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get editTripChangeVehicle;
+
+  /// iOS edit page: short badge on an action not available yet
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get editTripSoonBadge;
 }
 
 class _AppLocalizationsDelegate
