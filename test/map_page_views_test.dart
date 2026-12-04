@@ -50,8 +50,65 @@ final _kyoto = LocationSearchResult(
   source: LocationSearchSource.photon,
 );
 
+/// A [PolylineProvider] whose loading state is set by the test.
+class _FakePolylines extends PolylineProvider {
+  bool _loading = false;
+
+  @override
+  bool get isLoading => _loading;
+
+  set loading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
+}
+
 void main() {
   tearDown(() => AppPlatform.debugDesignOverride = null);
+
+  testWidgets('cupertino: the paths reloading closes the place search', (
+    t,
+  ) async {
+    AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
+    late SettingsProvider settings;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      settings = SettingsProvider();
+      await settings.ready;
+    });
+    final polylines = _FakePolylines();
+    await t.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider<PolylineProvider>.value(value: polylines),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: MapPage(onPrimaryActionsReady: (_) {})),
+        ),
+      ),
+    );
+    await t.pump();
+
+    await t.tap(find.bySemanticsLabel('Search a place'));
+    await t.pump();
+    expect(find.byType(CupertinoMapSearch), findsOneWidget);
+
+    polylines.loading = true;
+    await t.pump();
+    expect(find.byType(MapCupertinoView), findsNothing);
+
+    // Loaded again: the map is back without the search.
+    polylines.loading = false;
+    await t.pump();
+    expect(find.byType(MapCupertinoView), findsOneWidget);
+    expect(find.byType(CupertinoMapSearch), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
+  });
   late MapPageActions actions;
 
   Future<MapPageController> pump(WidgetTester t, DesignLanguage design) async {
@@ -202,4 +259,3 @@ void main() {
     });
   }
 }
-
