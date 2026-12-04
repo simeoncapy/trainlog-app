@@ -13,7 +13,7 @@ import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
-import 'package:trainlog_app/features/spr/geolog_station_search_page.dart';
+import 'package:trainlog_app/features/spr/material/geolog_station_search_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';

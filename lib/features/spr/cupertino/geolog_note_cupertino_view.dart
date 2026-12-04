@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
@@ -10,7 +8,7 @@ import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/spr/geolog_note_controller.dart';
-import 'package:trainlog_app/features/spr/geolog_station_search_page.dart';
+import 'package:trainlog_app/features/spr/geolog_station_search_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/details_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/ticket_step_cupertino.dart';
@@ -59,30 +57,32 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
   late final GeologNoteController _controller = context
       .read<GeologNoteController>();
 
-  /// The stations around the Geolog, nearest first, searched once; a failed
-  /// search is not kept, so opening the search again retries it.
-  Future<List<StationCandidate>>? _stations;
+  /// The stations around the Geolog, looked up once for the page; a failed
+  /// lookup is not kept, so opening the search again retries it.
+  GeologStationSearchController? _stationSearch;
 
   void _closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
-  Future<List<StationCandidate>> _loadStations(double lat, double long) async {
+  GeologStationSearchController _newStationSearch(double lat, double long) {
     final trainlog = context.read<TrainlogProvider>();
-    final radius = math.max(
-      context.read<SettingsProvider>().sprRadius,
-      GeologStationSearchPage.minimumRadiusMeters,
+    final settings = context.read<SettingsProvider>();
+    return GeologStationSearchController(
+      lat: lat,
+      long: long,
+      lookup: (lat, long, {required distanceLimitMeters}) =>
+          trainlog.findStationsFromCoordinate(
+            lat,
+            long,
+            distanceLimitMeters: distanceLimitMeters,
+          ),
+      radiusSetting: () => settings.sprRadius,
     );
-    try {
-      final stations = await trainlog.findStationsFromCoordinate(
-        lat,
-        long,
-        distanceLimitMeters: radius,
-      );
-      return stations..sort((a, b) => a.$4.compareTo(b.$4));
-    } catch (e) {
-      debugPrint('GeologNoteCupertinoView: station search failed: $e');
-      _stations = null;
-      return const [];
-    }
+  }
+
+  @override
+  void dispose() {
+    _stationSearch?.dispose();
+    super.dispose();
   }
 
   Future<void> _searchStation() async {
@@ -96,21 +96,15 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
     final palette = MapColorPaletteHelper.getPalette(
       context.read<SettingsProvider>().mapColorPalette,
     );
-    final stations = _stations ??= _loadStations(lat, long);
+    final stations = _stationSearch ??= _newStationSearch(lat, long);
+    // Asked for now, once: the search then filters what was found.
+    final loaded = stations.load();
     final picked = await showGlassSearchPage<StationCandidate>(
       context,
       placeholder: loc.geologNoteStationSearchHint,
       search: (query) async {
-        final all = await stations;
-        final q = query.trim().toLowerCase();
-        if (q.isEmpty) return all;
-        return all
-            .where(
-              (s) =>
-                  (s.$1 ?? '').toLowerCase().contains(q) ||
-                  (s.$2 ?? '').toLowerCase().contains(q),
-            )
-            .toList();
+        await loaded;
+        return stations.matching(query);
       },
       title: (s) => s.$1 ?? loc.prerecorderUnknownStation,
       subtitle: (s) => loc.prerecorderAway(formatNumber(context, s.$4)),

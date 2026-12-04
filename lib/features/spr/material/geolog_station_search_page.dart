@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -8,12 +6,14 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/features/spr/geolog_station_search_controller.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/primary_action_button.dart';
 
 /// Picks the station of a Geolog among the stations around its position,
-/// with a field filtering them by name. Pops with the chosen
+/// with a field filtering them by name (Material; the stations and the
+/// filter are in [GeologStationSearchController]). Pops with the chosen
 /// [StationChoice] — `(null, null, VehicleType.unknown)` for an unknown
 /// station — or null when closed.
 class GeologStationSearchPage extends StatefulWidget {
@@ -26,10 +26,6 @@ class GeologStationSearchPage extends StatefulWidget {
   final double lat;
   final double long;
 
-  /// The search reaches at least this far, whatever the Geolog radius
-  /// setting, so a station the recording missed can still be found.
-  static const int minimumRadiusMeters = 1000;
-
   @override
   State<GeologStationSearchPage> createState() =>
       _GeologStationSearchPageState();
@@ -37,58 +33,35 @@ class GeologStationSearchPage extends StatefulWidget {
 
 class _GeologStationSearchPageState extends State<GeologStationSearchPage> {
   final TextEditingController _query = TextEditingController();
-  List<StationCandidate>? _stations;
-  bool _failed = false;
+  late final GeologStationSearchController _search;
 
   @override
   void initState() {
     super.initState();
-    _query.addListener(() => setState(() {}));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    final trainlog = context.read<TrainlogProvider>();
+    final settings = context.read<SettingsProvider>();
+    _search = GeologStationSearchController(
+      lat: widget.lat,
+      long: widget.long,
+      lookup: (lat, long, {required distanceLimitMeters}) =>
+          trainlog.findStationsFromCoordinate(
+            lat,
+            long,
+            distanceLimitMeters: distanceLimitMeters,
+          ),
+      radiusSetting: () => settings.sprRadius,
+    )..addListener(_onSearchChanged);
+    _query.addListener(() => _search.query = _query.text);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _search.load());
   }
+
+  void _onSearchChanged() => setState(() {});
 
   @override
   void dispose() {
     _query.dispose();
+    _search.dispose();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    final trainlog = context.read<TrainlogProvider>();
-    final radius = math.max(
-      context.read<SettingsProvider>().sprRadius,
-      GeologStationSearchPage.minimumRadiusMeters,
-    );
-    try {
-      final stations = await trainlog.findStationsFromCoordinate(
-        widget.lat,
-        widget.long,
-        distanceLimitMeters: radius,
-      );
-      stations.sort((a, b) => a.$4.compareTo(b.$4));
-      if (!mounted) return;
-      setState(() => _stations = stations);
-    } catch (e) {
-      debugPrint('GeologStationSearchPage: station search failed: $e');
-      if (!mounted) return;
-      setState(() {
-        _stations = const [];
-        _failed = true;
-      });
-    }
-  }
-
-  List<StationCandidate> get _filtered {
-    final stations = _stations ?? const [];
-    final query = _query.text.trim().toLowerCase();
-    if (query.isEmpty) return stations;
-    return stations
-        .where(
-          (s) =>
-              (s.$1 ?? '').toLowerCase().contains(query) ||
-              (s.$2 ?? '').toLowerCase().contains(query),
-        )
-        .toList();
   }
 
   @override
@@ -112,7 +85,7 @@ class _GeologStationSearchPageState extends State<GeologStationSearchPage> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: loc.geologNoteStationSearchHint,
-                  suffixIcon: _query.text.isEmpty
+                  suffixIcon: _search.query.isEmpty
                       ? null
                       : IconButton(
                           icon: const Icon(Icons.close),
@@ -161,17 +134,17 @@ class _GeologStationSearchPageState extends State<GeologStationSearchPage> {
   }
 
   Widget _list(AppLocalizations loc, ThemeData theme) {
-    if (_stations == null) {
+    if (_search.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final stations = _filtered;
+    final stations = _search.results;
     if (stations.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            _failed
+            _search.failed
                 ? loc.prerecorderErrorFetchingStation
                 : loc.geologNoteNoStationFound,
             textAlign: TextAlign.center,

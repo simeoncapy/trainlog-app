@@ -5,7 +5,7 @@ import 'package:trainlog_app/core/providers/pre_record_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/features/spr/geolog_note_controller.dart';
 import 'package:trainlog_app/features/spr/geolog_note_page.dart';
-import 'package:trainlog_app/features/spr/geolog_station_search_page.dart';
+import 'package:trainlog_app/features/spr/material/geolog_station_search_page.dart';
 import 'package:trainlog_app/features/spr/widgets/geolog_note_station_section.dart';
 import 'package:trainlog_app/features/spr/widgets/geolog_note_when_section.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_trip_section.dart';
