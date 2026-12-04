@@ -17,7 +17,11 @@ class DashboardPage extends StatelessWidget {
           message: loc.pageNotImplementedYet,
           severity: ErrorSeverity.warning,
         ),
-        Expanded(child: TrainlogWebPage(trainlogPage: "dashboard")),
+        Expanded(
+          child: TrainlogWebPage(
+            trainlogPage: "dashboard",
+          ),
+        ),
       ],
     );
   }
