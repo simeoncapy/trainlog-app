@@ -179,8 +179,7 @@ class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
                         fontWeight: FontWeight.w700,
                         color: CupertinoColors.label.resolveFrom(context),
                       ),
-                      onChanged: (v) =>
-                          model.price = double.tryParse(v.replaceAll(',', '.')),
+                      onChanged: model.setPriceText,
                     ),
                   ),
                   const SizedBox(width: 8),

@@ -3,6 +3,7 @@ import 'package:currency_picker/currency_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/features/settings/settings_controller.dart';
 import 'package:trainlog_app/widgets/trip_form/energy_choice_card_selector.dart';
@@ -14,16 +15,15 @@ import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/trip_form/currency_button.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
-import 'package:trainlog_app/widgets/trip_visibility_selector.dart';
 
 /// Step 6 of the "Add Trip" wizard: ticket, energy and visibility.
 ///
 /// A "Ticket & extras" headline followed by three sections: the ticket card
 /// (price with a currency picker button as its trailing, and the purchase
 /// date), then the energy and visibility selectors rendered as rows of
-/// choice cards matching the vehicle type step. Business logic is the same
-/// as the former TripFormDetails: currency defaults to the user's setting
-/// and the initial visibility comes from the account settings.
+/// choice cards matching the vehicle type step. The defaults (the currency
+/// of the user's settings, the visibility of the account settings) are set
+/// by [AddTripWizardController.prepareTicketDefaults].
 class AddTripTicketStep extends StatefulWidget {
   const AddTripTicketStep({super.key});
 
@@ -34,7 +34,6 @@ class AddTripTicketStep extends StatefulWidget {
 class _AddTripTicketStepState extends State<AddTripTicketStep> {
   late String _currencyCode;
   DateTime? _selectedPurchaseDate;
-  int? accountVisibility; // 0/1/2
 
   @override
   void initState() {
@@ -43,42 +42,19 @@ class _AddTripTicketStepState extends State<AddTripTicketStep> {
     final model = context.read<TripFormModel>();
     final settings = context.read<SettingsProvider>();
     final trainlog = context.read<TrainlogProvider>();
+    final wizard = context.read<AddTripWizardController>();
 
     _currencyCode = model.currencyCode ?? settings.currency;
-    // Defaulting the currency is not the user editing the form.
-    model.initCurrencyCode(_currencyCode);
     // The purchase date is optional — no default until the user picks one.
     _selectedPurchaseDate = model.purchaseDate;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _loadCurrencies();
-      final accountSettings = await trainlog.fetchAccountSettings();
-
-      if (model.tripVisibility == null) {
-        // If visibility is already set in the model (e.g. when editing an
-        // existing trip), use it. Otherwise, initialise it based on account
-        // settings.
-        accountVisibility =
-            accountSettings[SettingsController.accountSettingsKeyVisibility] != null
-                ? int.tryParse(
-                    accountSettings[SettingsController.accountSettingsKeyVisibility]!)
-                : null;
-
-        switch (accountVisibility) {
-          case 0:
-            model.setVisibility(TripVisibility.private, init: true);
-            break;
-          case 1:
-            model.setVisibility(TripVisibility.friends, init: true);
-            break;
-          case 2:
-            model.setVisibility(TripVisibility.public, init: true);
-            break;
-          default:
-            model.setVisibility(TripVisibility.private, init: true);
-        }
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadCurrencies());
+    // The currency now, the visibility once the account settings answer.
+    wizard.prepareTicketDefaults(
+      defaultCurrency: settings.currency,
+      fetchAccountSettings: trainlog.fetchAccountSettings,
+      visibilitySettingKey: SettingsController.accountSettingsKeyVisibility,
+    );
   }
 
   Future<void> _loadCurrencies() async {
@@ -164,11 +140,8 @@ class _AddTripTicketStepState extends State<AddTripTicketStep> {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                   ),
-                  onChanged: (value) {
-                    setState(() {
-                      model.price = double.tryParse(value.replaceAll(',', '.'));
-                    });
-                  },
+                  onChanged: (value) =>
+                      setState(() => model.setPriceText(value)),
                 ),
                 trailing: CurrencyButton(
                   code: _currencyCode,
