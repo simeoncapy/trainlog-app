@@ -12,6 +12,7 @@ import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_switch.dart';
 import 'package:trainlog_app/ui/cupertino/glass_date_popover.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -117,9 +118,9 @@ class _PreciseSection extends StatelessWidget {
           AddTripFootnote(loc.addTripDepartureAfterArrival, color: red),
         if (summary != null) ...[
           const SizedBox(height: 20),
-          GlassFormGroup(
+          AppGroupedSection(
             children: [
-              GlassFormRow(
+              AppListTile.form(
                 title: loc.duration,
                 trailing: Text(
                   key: const ValueKey('when-duration-summary'),
@@ -230,9 +231,9 @@ class _EndTimes extends StatelessWidget {
           departure ? loc.addTripDeparture : loc.addTripArrival,
           leading: RouteEndpointMarker(colour: colour, filled: !departure),
         ),
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
-            GlassFormRow(
+            AppListTile.form(
               title: loc.addTripScheduled,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -263,7 +264,7 @@ class _EndTimes extends StatelessWidget {
                 ],
               ),
             ),
-            GlassFormRow(
+            AppListTile.form(
               title: loc.addTripDelayed,
               trailing: AdaptiveSwitch(
                 key: ValueKey('when-delayed-$_suffix'),
@@ -272,7 +273,7 @@ class _EndTimes extends StatelessWidget {
               ),
             ),
             if (delayed) ...[
-              GlassFormRow(
+              AppListTile.form(
                 title: loc.addTripDelayMinutes,
                 trailing: _DelayField(
                   key: ValueKey('when-delay-$_suffix'),
@@ -280,7 +281,7 @@ class _EndTimes extends StatelessWidget {
                   style: mono,
                 ),
               ),
-              GlassFormRow(
+              AppListTile.form(
                 title: loc.addTripRealTime,
                 onTap: () => _pickActual(context, c),
                 trailing: GlassDateButton(
@@ -421,7 +422,7 @@ class _DurationRow extends StatelessWidget {
       c.setDuration(type, picked.inHours, picked.inMinutes % 60);
     }
 
-    return GlassFormRow(
+    return AppListTile.form(
       title: '${loc.duration} (${loc.addTripOptional})',
       onTap: pick,
       trailing: GlassDateButton(
@@ -465,9 +466,9 @@ class _DateOnlySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 20),
-        GlassFormGroup(
+        AppGroupedSection(
           children: [
-            GlassFormRow(
+            AppListTile.form(
               title: loc.addTripDateTypeDate,
               onTap: pick,
               trailing: GlassDateButton(
@@ -523,7 +524,7 @@ class _UnknownSection extends StatelessWidget {
           onChanged: c.setPast,
         ),
         const SizedBox(height: 20),
-        const GlassFormGroup(children: [_DurationRow(type: DateType.unknown)]),
+        const AppGroupedSection(children: [_DurationRow(type: DateType.unknown)]),
       ],
     );
   }

@@ -8,6 +8,7 @@ import 'package:trainlog_app/features/trips/search_filter_sheet/cupertino/when_s
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_search_field.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_vehicle_type_filter_chips.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 
 /// Trips search & filter, iOS 26 view: glass ✕ / title / ↺ bar, search
@@ -97,18 +98,18 @@ class TripsFilterCupertinoView extends StatelessWidget {
                   onToDateChanged: filter.setToDate,
                 ),
                 const SizedBox(height: 18),
-                GlassFormGroup(
+                AppGroupedSection(
                   children: [
-                    GlassFormRow(
+                    AppListTile.form(
                       title: l10n.tripsSearchFilterCountries,
-                      trailing: GlassDisclosure(
+                      trailing: AppDisclosure(
                         value: summary(selectedCountryEntries),
                       ),
                       onTap: onOpenCountries,
                     ),
-                    GlassFormRow(
+                    AppListTile.form(
                       title: l10n.tripsSearchFilterOperators,
-                      trailing: GlassDisclosure(
+                      trailing: AppDisclosure(
                         value: summary(selectedOperatorEntries),
                       ),
                       onTap: onOpenOperators,

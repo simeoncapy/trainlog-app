@@ -9,7 +9,7 @@ import 'package:trainlog_app/features/trips_add/check_route_step_controller.dart
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_switch.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_info_popover.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
@@ -110,9 +110,9 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
         keepChildrenAlive: true,
         children: [
           if (CheckRouteStepController.hasRouterChoice(vehicle)) ...[
-            GlassFormGroup(
+            AppGroupedSection(
               children: [
-                GlassFormRow(
+                AppListTile.form(
                   title: loc.addTripPathUseNewRouter,
                   leading: Icon(
                     Icons.alt_route,
@@ -192,8 +192,8 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
               color: CupertinoColors.systemRed.resolveFrom(context),
             ),
           AddTripSectionTitle(loc.graphTypeItinerary),
-          GlassFormGroup(
-            separatorIndent: 48, // under the text, past the icons
+          AppGroupedSection(
+            dividerIndent: 48, // under the text, past the icons
             children: [
               _StopRow(
                 name: model.departureStationName ?? '',
@@ -245,10 +245,10 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
 
     Icon icon(IconData data) => Icon(data, size: 20, color: secondary);
 
-    return GlassFormGroup(
-      separatorIndent: 48, // under the text, past the icons
+    return AppGroupedSection(
+      dividerIndent: 48, // under the text, past the icons
       children: [
-        GlassFormRow(
+        AppListTile.form(
           title: loc.addTripSummaryVehicle,
           leading: IconTheme(
             data: IconThemeData(color: colour, size: 20),
@@ -257,7 +257,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
           trailing: Text(vehicle.label(context), style: notSet),
         ),
         if (model.selectedOperators.isNotEmpty)
-          GlassFormRow(
+          AppListTile.form(
             title: loc.operator,
             leading: icon(CupertinoIcons.building_2_fill),
             trailing: ConstrainedBox(
@@ -271,7 +271,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
               ),
             ),
           ),
-        GlassFormRow(
+        AppListTile.form(
           title: loc.distance,
           leading: icon(Icons.straighten),
           trailing: routerMetric(
@@ -281,7 +281,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
                       '${_nbsp}km',
           ),
         ),
-        GlassFormRow(
+        AppListTile.form(
           title: loc.addTripSummaryTheoreticalDuration,
           leading: icon(CupertinoIcons.clock),
           trailing: Text(
@@ -291,7 +291,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
             style: theoretical != null ? mono : notSet,
           ),
         ),
-        GlassFormRow(
+        AppListTile.form(
           title: loc.addTripSummaryEstimatedDuration,
           leading: icon(Icons.route_outlined),
           trailing: routerMetric(
@@ -301,7 +301,7 @@ class _CheckRouteBodyState extends State<_CheckRouteBody> {
           ),
         ),
         if (model.price != null)
-          GlassFormRow(
+          AppListTile.form(
             title: loc.addTripPrice,
             leading: icon(CupertinoIcons.tag),
             trailing: Text(
@@ -390,7 +390,7 @@ class _StopRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassFormRow(
+    return AppListTile.form(
       title: name,
       leading: SizedBox(width: 20, child: Center(child: marker)),
       trailing: time == null

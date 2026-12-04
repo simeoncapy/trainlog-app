@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/features/settings/widgets/cupertino/settings_cupertino.dart';
 import 'package:trainlog_app/features/settings/widgets/material/settings_material.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 
@@ -38,8 +39,11 @@ class SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => PlatformView(
     material: (_) =>
         MaterialSettingsGroup(hidesDivider: hidesDivider, children: children),
-    cupertino: (_) =>
-        CupertinoSettingsGroup(hidesDivider: hidesDivider, children: children),
+    cupertino: (_) => AppGroupedSection(
+      dividerIndent: cupertinoSettingsDividerIndent,
+      hidesDivider: hidesDivider,
+      children: children,
+    ),
   );
 }
 
@@ -169,7 +173,10 @@ class SettingsValueButton extends StatelessWidget {
   Widget build(BuildContext context) => PlatformView(
     material: (_) =>
         MaterialSettingsValueButton(value: value, onPressed: onPressed),
-    cupertino: (_) => CupertinoSettingsDisclosure(value: value),
+    cupertino: (_) => AppDisclosure(
+      value: value,
+      maxWidthFactor: cupertinoSettingsValueWidthFactor,
+    ),
   );
 }
 
@@ -180,7 +187,7 @@ class SettingsChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PlatformView(
     material: (_) => const MaterialSettingsChevron(),
-    cupertino: (_) => const CupertinoSettingsDisclosure(),
+    cupertino: (_) => const AppDisclosure(),
   );
 }
 

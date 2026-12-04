@@ -16,7 +16,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_page_route.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/ui/adaptive/bottom_sheet_picker.dart';
-import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
@@ -163,13 +163,13 @@ class _RegionCountryRow extends StatelessWidget {
       if (o.code == provider.selectedCountry) selected = o;
     }
 
-    return GlassFormGroup(
+    return AppGroupedSection(
       children: [
-        GlassFormRow(
+        AppListTile.form(
           title: selected == null
               ? loc.railCoverageSelectRegion
               : '${countryCodeToEmoji(selected.code)}  ${selected.name}',
-          trailing: GlassDisclosure(
+          trailing: AppDisclosure(
             value: selected == null
                 ? null
                 : loc.railCoverageRegionCount(selected.count),

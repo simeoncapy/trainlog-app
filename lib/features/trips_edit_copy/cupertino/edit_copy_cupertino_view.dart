@@ -20,6 +20,7 @@ import 'package:trainlog_app/features/trips_edit_copy/widgets/section_anchors.da
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_page_route.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
@@ -401,22 +402,22 @@ class _Form extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GlassFormGroup(
+          AppGroupedSection(
             children: [
-              GlassFormRow(
+              AppListTile.form(
                 key: const ValueKey('edit-trip-vehicle'),
                 leading: VehicleTypeBadge(type: type, colour: colour),
                 title: type.label(context),
                 trailing: canChangeVehicleType
-                    ? GlassDisclosure(value: loc.editTripChangeVehicle)
+                    ? AppDisclosure(value: loc.editTripChangeVehicle)
                     : null,
                 onTap: canChangeVehicleType ? onChangeVehicleType : null,
               ),
             ],
           ),
           section(EditTripSection.route, [
-            GlassFormGroup(
-              separatorIndent: AddTripTextRow.textIndent,
+            AppGroupedSection(
+              dividerIndent: AddTripTextRow.textIndent,
               children: [
                 AddTripTextRow(
                   key: const ValueKey('edit-trip-departure'),
@@ -452,8 +453,8 @@ class _Form extends StatelessWidget {
             ),
           ),
           section(EditTripSection.path, [
-            GlassFormGroup(
-              separatorIndent: 52,
+            AppGroupedSection(
+              dividerIndent: 52,
               children: [
                 _ComingSoonRow(
                   icon: CupertinoIcons.scribble,
@@ -534,7 +535,7 @@ class _WhenSummary extends StatelessWidget {
 
     return KeyedSubtree(
       key: const ValueKey('edit-trip-when'),
-      child: GlassFormGroup(separatorIndent: 52, children: rows),
+      child: AppGroupedSection(dividerIndent: 52, children: rows),
     );
   }
 }
@@ -623,7 +624,7 @@ class _ComingSoonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassFormRow(
+    return AppListTile.form(
       leading: SizedBox(
         width: 24,
         child: Icon(

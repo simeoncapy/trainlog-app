@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/group_picker_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_search_field.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 
@@ -26,7 +27,7 @@ class CupertinoGroupPicker extends StatelessWidget {
     final cell = Theme.of(context).colorScheme.surface;
     final separator = CupertinoColors.separator.resolveFrom(context);
     final tint = CupertinoTheme.of(context).primaryColor;
-    const radius = Radius.circular(GlassFormGroup.radius);
+    const radius = Radius.circular(AppGroupedSection.radius);
 
     return Column(
       children: [
@@ -107,7 +108,7 @@ class CupertinoGroupPicker extends StatelessWidget {
                           ),
                           child: Container(height: 0.5, color: separator),
                         ),
-                      GlassFormRow(
+                      AppListTile.form(
                         title: entry.label,
                         leading: entry.leading == null
                             ? null

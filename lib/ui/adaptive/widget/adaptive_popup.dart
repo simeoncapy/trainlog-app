@@ -1,6 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/ui/adaptive/widget/adaptive_widget_base.dart';
 
 /// A single item in an [AdaptivePopup] menu.
@@ -61,38 +60,28 @@ class AdaptivePopup<T> extends AdaptiveWidget {
     );
   }
 
-  /// iOS 26 pull-down menu: the package's Liquid Glass menu morphing out of
-  /// [child], the current value checked, an item's [AdaptivePopupItem.leading]
-  /// on the trailing side as in Apple's menus.
+  /// iOS 26 pull-down menu: the app's Liquid Glass menu ([AppGlassMenu])
+  /// morphing out of [child], the current value checked, an item's
+  /// [AdaptivePopupItem.leading] on the trailing side as in Apple's menus.
   @override
   Widget buildCupertino(BuildContext context) {
     if (!enabled) return child;
-    final label = CupertinoColors.label.resolveFrom(context);
-    final checkable = initialValue != null;
-    return lg.GlassMenu(
+    return AppGlassMenu(
       trigger: child,
-      menuWidth: 250,
-      menuAlignment: lg.GlassMenuAlignment.topRight,
-      autoAdjustToScreen: true,
-      menuPadding: const EdgeInsets.all(12),
-      items: [
-        for (final item in items)
-          lg.GlassMenuItem(
-            title: item.label,
-            titleStyle: TextStyle(fontSize: 17, color: label),
-            icon: checkable
-                ? SizedBox(
-                    width: 20,
-                    child: item.value == initialValue
-                        ? const Icon(CupertinoIcons.checkmark, size: 17)
-                        : null,
-                  )
-                : null,
-            iconSize: 17,
-            semanticsChecked: checkable ? item.value == initialValue : null,
-            trailing: item.leading,
-            onTap: () => onSelected(item.value),
-          ),
+      // Nothing to check without a current value: no check mark slot.
+      checkSlot: initialValue != null,
+      sections: [
+        AppMenuSection(
+          entries: [
+            for (final item in items)
+              AppMenuEntry(
+                label: item.label,
+                checked: item.value == initialValue,
+                trailing: item.leading,
+                onTap: () => onSelected(item.value),
+              ),
+          ],
+        ),
       ],
     );
   }
