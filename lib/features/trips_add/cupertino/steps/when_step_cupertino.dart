@@ -178,9 +178,8 @@ class _EndTimes extends StatelessWidget {
       initial: _at(day, time),
       use24h: _use24h(context),
     );
-    if (picked != null) {
-      c.setScheduledTime(departure, (hour: picked.hour, minute: picked.minute));
-    }
+    // Closing the popover accepts the time it shows, moved or not.
+    c.setScheduledTime(departure, (hour: picked.hour, minute: picked.minute));
   }
 
   Future<void> _pickActual(BuildContext context, WhenStepController c) async {
@@ -200,7 +199,7 @@ class _EndTimes extends StatelessWidget {
       initial: initial,
       use24h: _use24h(context),
     );
-    if (picked != null) c.setActualTime(departure, picked);
+    c.setActualTime(departure, picked);
   }
 
   @override
@@ -419,9 +418,7 @@ class _DurationRow extends StatelessWidget {
         title: loc.duration,
         initial: duration ?? const Duration(hours: 1),
       );
-      if (picked != null) {
-        c.setDuration(type, picked.inHours, picked.inMinutes % 60);
-      }
+      c.setDuration(type, picked.inHours, picked.inMinutes % 60);
     }
 
     return GlassFormRow(

@@ -79,14 +79,15 @@ String _capitalize(String s) =>
 /// iOS: the wheels of the compact time picker, in a popover card like the
 /// date one: the value follows the wheels and is kept when the popover is
 /// closed by a tap outside, as on iOS (no Cancel / Done). Resolves to the
-/// value shown, or null when the wheels were not moved.
-Future<T?> _showWheelSheet<T>(
+/// value shown: [initial] when the wheels were not moved, so that closing
+/// the popover accepts the value it proposed.
+Future<T> _showWheelSheet<T>(
   BuildContext context, {
   required String title,
   required T initial,
   required Widget Function(ValueChanged<T> onChanged) wheels,
 }) async {
-  T? picked;
+  T picked = initial;
   await showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
@@ -134,8 +135,9 @@ Future<T?> _showWheelSheet<T>(
 }
 
 /// iOS: picks a time of day on wheels (24-hour clock when the device uses
-/// it). Only the hour and minute of the result count.
-Future<DateTime?> showGlassTimeWheel(
+/// it). Only the hour and minute of the result count. Resolves to [initial]
+/// when the popover is closed without moving the wheels.
+Future<DateTime> showGlassTimeWheel(
   BuildContext context, {
   required String title,
   required DateTime initial,
@@ -156,8 +158,9 @@ Future<DateTime?> showGlassTimeWheel(
 }
 
 /// iOS: picks a day and a time on wheels, e.g. an actual time that may be
-/// on another day than the scheduled one.
-Future<DateTime?> showGlassDateTimeWheel(
+/// on another day than the scheduled one. Resolves to [initial] when the
+/// popover is closed without moving the wheels.
+Future<DateTime> showGlassDateTimeWheel(
   BuildContext context, {
   required String title,
   required DateTime initial,
@@ -177,8 +180,9 @@ Future<DateTime?> showGlassDateTimeWheel(
   );
 }
 
-/// iOS: picks a duration in hours and minutes on wheels.
-Future<Duration?> showGlassDurationWheel(
+/// iOS: picks a duration in hours and minutes on wheels. Resolves to
+/// [initial] when the popover is closed without moving the wheels.
+Future<Duration> showGlassDurationWheel(
   BuildContext context, {
   required String title,
   required Duration initial,

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -196,6 +197,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('when-missing-arr')), findsOneWidget);
       expect(find.byKey(const ValueKey('when-missing-dep')), findsNothing);
+    });
+
+    testWidgets('when: closing the time wheels accepts the time proposed', (
+      tester,
+    ) async {
+      await _pump(tester, const _Host(WhenStepCupertino()), prepare: _stations);
+      expect(_model.validateDate(), isFalse);
+
+      // The arrival wheels open on the departure time; closing them by a
+      // tap outside, without moving them, takes it.
+      await tester.tap(find.byKey(const ValueKey('when-time-arr')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoDatePicker), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoDatePicker), findsNothing);
+
+      expect(_model.arrivalDate, isNotNull);
+      expect(_model.arrivalDate, _model.departureDate);
+      expect(_model.validateDate(), isTrue);
+    });
+
+    testWidgets('when: closing the duration wheels accepts the duration', (
+      tester,
+    ) async {
+      await _pump(tester, const _Host(WhenStepCupertino()), prepare: _stations);
+      await tester.tap(find.text('Date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('when-duration')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoTimerPicker), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(_model.durationHourByType(DateType.date), 1);
+      expect(_model.durationMinuteByType(DateType.date), 0);
     });
 
     testWidgets('when: date mode shows the day and the duration', (

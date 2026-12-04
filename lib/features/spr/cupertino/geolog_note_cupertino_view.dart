@@ -418,7 +418,8 @@ class _GeologWhenState extends State<_GeologWhen> {
       initial: current,
       use24h: _use24h,
     );
-    if (picked == null) return;
+    // Closed without moving the wheels: the time stays as it was.
+    if (picked.hour == current.hour && picked.minute == current.minute) return;
     _controller.setDateTime(
       DateTime(
         current.year,
