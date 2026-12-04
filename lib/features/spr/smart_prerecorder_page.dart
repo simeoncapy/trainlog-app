@@ -345,8 +345,6 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
           ? loc.prerecorderDeleteSelectionConfirm
           : loc.prerecorderDeleteAllConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      // On iOS the page is pushed on the root navigator, which can pop.
-      skipWhenRootCanPop: false,
     );
 
     if (!confirmed) return;
@@ -361,8 +359,6 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
       title: loc.deleteAll,
       message: loc.prerecorderDeleteAllConfirm,
       confirmLabel: loc.deleteButton,
-      // On iOS the page is pushed on the root navigator, which can pop.
-      skipWhenRootCanPop: false,
     );
     if (!confirmed) return;
     await prerecords.deleteRecords(selectionOnly: false);
@@ -380,7 +376,6 @@ class _SmartPrerecorderViewState extends State<_SmartPrerecorderView> {
         title: loc.deleteButton,
         message: loc.prerecorderDeleteOneConfirm,
         confirmLabel: loc.deleteButton,
-        skipWhenRootCanPop: false,
       );
       if (!confirmed) return;
     }

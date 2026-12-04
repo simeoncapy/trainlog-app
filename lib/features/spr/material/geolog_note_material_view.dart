@@ -66,9 +66,6 @@ class _GeologNoteMaterialViewState extends State<GeologNoteMaterialView>
       title: loc.geologNoteDeleteButton,
       message: loc.geologNoteDeleteConfirm,
       confirmLabel: MaterialLocalizations.of(context).deleteButtonTooltip,
-      // This page sits on the root navigator, which can therefore always
-      // pop: without this the confirmation would silently be skipped.
-      skipWhenRootCanPop: false,
     );
     if (!confirmed || !mounted) return;
     Navigator.of(context).pop(_controller.delete());

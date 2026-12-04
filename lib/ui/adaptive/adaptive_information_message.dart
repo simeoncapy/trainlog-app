@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/app/app_globals.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/cupertino/app_glass_toast.dart';
@@ -18,7 +19,8 @@ class AdaptiveInformationMessage {
     String message,
     String? title,
   ) {
-    if (Navigator.of(context, rootNavigator: true).canPop()) return;
+    // Not over another dialog (see [AdaptiveDialog.isDialogOnTop]).
+    if (AdaptiveDialog.isDialogOnTop(context)) return;
 
     showDialog(
       context: context,
@@ -109,7 +111,8 @@ class AdaptiveInformationMessage {
   }
 
   static void _showCupertinoDialog(BuildContext context, String message, String? title) {
-    if (Navigator.of(context, rootNavigator: true).canPop()) return;
+    // Not over another dialog (see [AdaptiveDialog.isDialogOnTop]).
+    if (AdaptiveDialog.isDialogOnTop(context)) return;
 
     lg.GlassDialog.show<void>(
       context: context,

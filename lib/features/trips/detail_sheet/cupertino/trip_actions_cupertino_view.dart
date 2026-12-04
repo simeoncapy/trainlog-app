@@ -74,8 +74,5 @@ Future<bool> confirmTripDeleteCupertino(BuildContext context) {
     context: context,
     title: l10n.tripsDetailsDeleteDialogTitle,
     message: l10n.tripsDetailsDeleteDialogMessage,
-    // Opened from the trip sheet or the trips list's context menu, both on
-    // the root navigator.
-    skipWhenRootCanPop: false,
   );
 }

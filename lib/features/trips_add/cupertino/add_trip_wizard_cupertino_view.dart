@@ -122,7 +122,6 @@ class _AddTripWizardCupertinoViewState
       context: context,
       title: loc.addTripExitConfirmationDialogueTitle,
       message: loc.addTripExitConfirmationDialogueContent,
-      skipWhenRootCanPop: false,
       actions: [
         AdaptiveDialogAction.cancel(context),
         AdaptiveDialogAction(

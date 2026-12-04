@@ -140,7 +140,6 @@ class _GeologNoteCupertinoViewState extends State<GeologNoteCupertinoView>
       context: context,
       title: loc.geologNoteDeleteButton,
       message: loc.geologNoteDeleteConfirm,
-      skipWhenRootCanPop: false,
     );
     if (!confirmed || !mounted) return;
     Navigator.of(context).pop(_controller.delete());

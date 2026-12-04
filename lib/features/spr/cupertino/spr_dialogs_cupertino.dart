@@ -24,7 +24,6 @@ Future<VehicleType?> showRailDisambiguationCupertino(
     message: '',
     useActionSheetOnIOS: true,
     barrierDismissible: true,
-    skipWhenRootCanPop: false,
     actions: [
       AdaptiveDialogAction(
         label: VehicleType.train.label(context),
@@ -127,7 +126,6 @@ Future<GeologNoteSide?> showNoteConflictCupertino(
     title: title,
     message: loc.geologNoteConflictMessage,
     useActionSheetOnIOS: true,
-    skipWhenRootCanPop: false,
     actions: [
       AdaptiveDialogAction(
         label: '${loc.addTripDeparture}${_colon(context)}$departureValue',
