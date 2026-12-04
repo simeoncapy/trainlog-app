@@ -32,6 +32,7 @@ import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/utils/signed_int_formatter.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 const double _barPadding = 6;
 

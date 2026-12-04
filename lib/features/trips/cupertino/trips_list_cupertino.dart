@@ -26,6 +26,8 @@ import 'package:trainlog_app/utils/date_utils.dart' as date_utils;
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 const double _rowPadding = 16;
 const double _tileSize = 36;

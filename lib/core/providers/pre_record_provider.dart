@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+// A value type only, as `TripFormModel` takes it: no widget.
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:geolocator/geolocator.dart';
 import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart' as tzmap;

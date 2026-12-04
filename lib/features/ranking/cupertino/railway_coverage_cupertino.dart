@@ -20,6 +20,7 @@ import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
+import 'package:trainlog_app/features/ranking/railway_coverage_names.dart';
 
 /// Railway coverage on iOS, in the ranking page: the same title, sort menu
 /// and category capsules as the other leaderboards, then Countries | Regions

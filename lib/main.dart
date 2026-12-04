@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:trainlog_app/app/app_providers.dart';
 import 'package:trainlog_app/navigation/platform_shell.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/core/services/secure_cookie_storage.dart';
@@ -58,7 +59,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Starts loading the persisted settings immediately.
-  final settings = SettingsProvider();
+  final settings = SettingsProvider(
+    supportedLanguageCodes: AppLocalizations.supportedLocales.map(
+      (locale) => locale.languageCode,
+    ),
+  );
 
   // Settings must be fully loaded before reading the persisted username,
   // instance URL and install flags below. Cache paths are needed by the

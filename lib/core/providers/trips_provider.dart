@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';

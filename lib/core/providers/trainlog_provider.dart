@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/location_search_result.dart';
 import 'package:trainlog_app/core/data/models/news_model.dart';
 import 'package:trainlog_app/core/data/models/pre_record_model.dart';
@@ -466,12 +466,14 @@ class TrainlogProvider extends ChangeNotifier {
     return _listOperatorsLogoUrl.containsKey(operatorName);
   }
 
-  List<Image> getOperatorImages(
-    String operatorName, {
-    required double maxWidth,
-    required double maxHeight,
-    String separator = "&&"
-  }) {
+  /// The logo URL of the operator [operatorName], if it has one. The views
+  /// draw it (`OperatorLogos`, lib/ui/models).
+  String? operatorLogoUrl(String operatorName) =>
+      _listOperatorsLogoUrl[operatorName];
+
+  /// Fetches the operator logos if they are not known yet. Called by the
+  /// views each time they draw a logo.
+  void ensureOperatorLogosLoaded() {
     final lastFailure = _operatorLogosLastFailure;
     // Fetch once, not again each time the list comes back empty: every
     // fetch notifies, which rebuilds the callers, which would fetch again.
@@ -481,71 +483,6 @@ class TrainlogProvider extends ChangeNotifier {
             DateTime.now().difference(lastFailure) > _operatorLogosRetryDelay)) {
       reloadOperatorList();
     }
-
-    // Split multiple operators by &&
-    final operators = operatorName.split(separator).map((s) => s.trim()).toList();
-
-    // Return one image per operator
-    return operators.map((op) {
-      final url = _listOperatorsLogoUrl[op];
-
-      if (url == null || url.trim().isEmpty) {
-        return Image.asset(
-          'assets/images/logo_fallback.png',
-          width: maxWidth,
-          height: maxHeight,
-          fit: BoxFit.contain,
-        );
-      }
-
-      return Image.network(
-        url,
-        width: maxWidth,
-        height: maxHeight,
-        fit: BoxFit.contain,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          final expected = progress.expectedTotalBytes;
-          final loaded = progress.cumulativeBytesLoaded;
-          final value = expected != null ? loaded / expected : null;
-
-          // return ShimmerBox(
-          //   width: maxWidth, 
-          //   height: maxHeight
-          // );
-
-          return SizedBox(
-            width: maxWidth,
-            height: maxHeight,
-            child: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                value: value,
-              ),
-            ),
-          );
-        },
-        errorBuilder: (context, error, stack) => Image.asset(
-          'assets/images/logo_fallback.png',
-          width: maxWidth,
-          height: maxHeight,
-          fit: BoxFit.contain,
-        ),
-      );
-    }).toList();
-  }
-
-  Image getOperatorImage(
-    String operatorName, {
-    required double maxWidth,
-    required double maxHeight,
-  }) {
-    final images = getOperatorImages(
-      operatorName,
-      maxWidth: maxWidth,
-      maxHeight: maxHeight,
-    );
-    return images.first; // use first image only
   }
 
   Future<Map<String, dynamic>> fetchStatsForVehicleType(VehicleType type, int? year) async {

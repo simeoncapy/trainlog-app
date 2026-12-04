@@ -15,6 +15,7 @@ import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/error_banner.dart';
 import 'package:trainlog_app/widgets/shimmer_box.dart';
 import 'package:trainlog_app/widgets/trainlog_router_page.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Final step of the "Add Trip" wizard: route check and trip summary.
 ///

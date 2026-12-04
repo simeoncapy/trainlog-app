@@ -5,6 +5,7 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The 36 pt rounded tile of a Geolog's vehicle, in its palette colour; grey
 /// with a question-mark pin for an unknown station ([unknown]).

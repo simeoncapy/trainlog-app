@@ -5,6 +5,8 @@ import 'package:trainlog_app/features/trips/detail_sheet/trip_details_common.dar
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/widget/adaptive_app_bar_square_button.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/ui/models/trip_visibility_view.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Header row of the trip details sheet: a coloured vehicle-type tile, the line
 /// name (or a localized fallback) with the departure date underneath, a

@@ -10,6 +10,7 @@ import 'package:trainlog_app/features/spr/geolog_station_search_controller.dart'
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/widgets/primary_action_button.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Picks the station of a Geolog among the stations around its position,
 /// with a field filtering them by name (Material; the stations and the

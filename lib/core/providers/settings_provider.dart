@@ -1,15 +1,18 @@
+import 'dart:io' show Platform;
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:country_codes_plus/country_codes_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+// A value type only (light / dark / system): no widget.
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:geodesy/geodesy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trainlog_app/core/data/models/polyline_filter_state.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
-import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/geo_permission_service.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
-import 'package:trainlog_app/utils/platform_utils.dart';
 
 enum PathDisplayOrder {
   creationDate,
@@ -115,9 +118,15 @@ class SettingsProvider with ChangeNotifier {
   /// Await this before reading settings during app startup.
   Future<void> get ready => _ready;
 
-  SettingsProvider() {
+  /// [supportedLanguageCodes] are the languages the app is translated in
+  /// (the app passes `AppLocalizations.supportedLocales`): without a saved
+  /// language, the phone's one is used when it is among them.
+  SettingsProvider({Iterable<String> supportedLanguageCodes = const ['en']})
+    : _supportedLanguageCodes = supportedLanguageCodes.toSet() {
     _ready = _loadAll();
   }
+
+  final Set<String> _supportedLanguageCodes;
 
   /// Loads every persisted value into memory. Reading from an empty
   /// SharedPreferences store yields the documented defaults, so this also
@@ -211,12 +220,9 @@ class SettingsProvider with ChangeNotifier {
     } else {
       // No saved preference: use the phone's language if the app supports it,
       // otherwise fall back to English.
-      final supportedLanguageCodes = AppLocalizations.supportedLocales
-          .map((locale) => locale.languageCode)
-          .toSet();
       final deviceLanguageCode =
-          WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-      if (supportedLanguageCodes.contains(deviceLanguageCode)) {
+          PlatformDispatcher.instance.locale.languageCode;
+      if (_supportedLanguageCodes.contains(deviceLanguageCode)) {
         _locale = Locale(deviceLanguageCode);
       } else {
         _locale = const Locale('en', 'GB');
@@ -229,7 +235,7 @@ class SettingsProvider with ChangeNotifier {
     _locale = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('language_code', locale.languageCode);
-    if(AppPlatform.isMobile) await CountryCodes.init(_locale);
+    if (Platform.isIOS || Platform.isAndroid) await CountryCodes.init(_locale);
     notifyListeners();
   }
 

@@ -13,6 +13,9 @@ import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
 import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/trip_visibility_view.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 class TripTableView extends StatefulWidget {
   final TripsRepository repo;

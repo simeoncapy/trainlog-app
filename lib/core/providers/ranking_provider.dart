@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/data/models/ranking_model.dart';
 import 'package:trainlog_app/core/data/models/ranking.dart';

@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
-import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/ranking_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/features/ranking/ranking_type.dart';
@@ -9,6 +8,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/glass_menu_parts.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The sort menu of the ranking pages: by value or alphabetically, then the
 /// order.
@@ -143,7 +143,7 @@ class RankingCategoryCapsules extends StatelessWidget {
                       label: v.label(context),
                       checked: v == selected,
                       leading: Icon(
-                        VehicleType.iconOf(v.vehicle!).icon,
+                        v.vehicle!.icon().icon,
                         size: 18,
                         color: v.accentColor(palette),
                       ),

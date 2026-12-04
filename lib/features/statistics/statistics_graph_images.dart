@@ -4,6 +4,8 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/statistics_provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Rows ranked with a number (1..10) before switching to text labels.
 const _numberedRankCount = 10;
@@ -11,7 +13,7 @@ const _numberedRankCount = 10;
 /// Icon for a vehicle selection; `null` (all modes) shows a stack.
 Icon statisticsVehicleIcon(VehicleType? vehicle) => vehicle == null
     ? const Icon(Symbols.stacks, fill: 1)
-    : VehicleType.iconOf(vehicle);
+    : vehicle.icon();
 
 /// The images under the bars of the statistics graph, built from the
 /// provider's data.

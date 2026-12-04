@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_segmented_button.dart';
 import 'package:trainlog_app/core/data/models/trip_visibility.dart';
+import 'package:trainlog_app/ui/models/trip_visibility_view.dart';
 
 export 'package:trainlog_app/core/data/models/trip_visibility.dart';
 

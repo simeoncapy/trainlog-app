@@ -9,6 +9,7 @@ import 'package:trainlog_app/features/statistics/widgets/stats_table_chart.dart'
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/features/statistics/statistics_labels.dart';
 
 /// The table view on iOS: an inset grouped list, one row per entry with its
 /// total trailing and past / future under the name. With all modes, a row

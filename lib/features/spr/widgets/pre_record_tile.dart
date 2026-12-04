@@ -9,6 +9,7 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/widgets/shimmer_box.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// A single Smart Prerecorder record card: leading type icon (or spinner
 /// while resolving), station name, timestamp, address/coordinates, and the

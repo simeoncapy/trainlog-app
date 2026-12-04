@@ -6,6 +6,9 @@ import 'package:trainlog_app/features/trips/detail_sheet/trip_details_common.dar
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
+import 'package:trainlog_app/ui/models/country_view.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// The metadata block: the optional operator(s) section, then the details
 /// (vehicle type, mandatory, plus the optional material, seat and

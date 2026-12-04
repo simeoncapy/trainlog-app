@@ -16,6 +16,8 @@ import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/widgets/divider_with_widget.dart';
 import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/features/trips/trips_list_controller.dart';
+import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 /// Trips list, Material (Android): cards under month dividers, read page by
 /// page from [TripsListController].
