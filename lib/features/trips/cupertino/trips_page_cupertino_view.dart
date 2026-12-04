@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/trips/cupertino/trips_list_cupertino.dart';
 import 'package:trainlog_app/features/trips/trips_page.dart';
@@ -59,9 +60,10 @@ class TripsPageCupertinoView extends StatelessWidget {
       actions: actions,
       // Above the floating tab bar and the home indicator.
       tableFooterHeight: (bottomInset) => bottomInset + 50,
-      header: _TripCountSubtitle(
+      header: TripCountSubtitleCupertino(
         count: controller.summaryCount,
-        future: controller.showsFutureTrips,
+        // A filter with its own period shows past and future trips alike.
+        scope: controller.scopeOverridden ? null : controller.timeMoment,
         filtered: controller.activeFilter != null,
       ),
       showSummary: false,
@@ -78,15 +80,19 @@ class TripsPageCupertinoView extends StatelessWidget {
 
 /// The trip count under the large title, as a navigation bar subtitle:
 /// "1,234 past trips", "· filtered" while a search or filter is active.
-class _TripCountSubtitle extends StatelessWidget {
-  const _TripCountSubtitle({
+/// Just "1,234 trips" when the filter's period replaces Past / Future.
+class TripCountSubtitleCupertino extends StatelessWidget {
+  const TripCountSubtitleCupertino({
+    super.key,
     required this.count,
-    required this.future,
+    required this.scope,
     required this.filtered,
   });
 
   final int count;
-  final bool future;
+
+  /// Past or Future, null when the count is not limited to either.
+  final TimeMoment? scope;
   final bool filtered;
 
   @override
@@ -99,9 +105,11 @@ class _TripCountSubtitle extends StatelessWidget {
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
     ).format(count);
-    final label = future
-        ? loc.tripsCountFutureLabel(count)
-        : loc.tripsCountPastLabel(count);
+    final label = switch (scope) {
+      TimeMoment.future => loc.tripsCountFutureLabel(count),
+      TimeMoment.past => loc.tripsCountPastLabel(count),
+      null => loc.tripsCountLabel(count),
+    };
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),

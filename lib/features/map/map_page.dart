@@ -65,6 +65,7 @@ class _MapPageState extends State<MapPage>
   final MapController _mapController = MapController();
   final ValueNotifier<double> _rotation = ValueNotifier(0.0);
   late final MapPageController _controller;
+  late final PolylineProvider _polylines;
   late final StreamSubscription<MapCameraRequest> _cameraSub;
 
   @override
@@ -83,6 +84,9 @@ class _MapPageState extends State<MapPage>
     _cameraSub = _controller.cameraRequests.listen(_moveCamera);
     _controller.start();
 
+    _polylines = context.read<PolylineProvider>();
+    _polylines.addListener(_onPolylinesChanged);
+
     // kick loading once providers exist
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PolylineProvider>().ensureLoaded();
@@ -92,6 +96,7 @@ class _MapPageState extends State<MapPage>
 
   @override
   void dispose() {
+    _polylines.removeListener(_onPolylinesChanged);
     _cameraSub.cancel();
     _controller.dispose();
     _rotation.dispose();
@@ -106,6 +111,13 @@ class _MapPageState extends State<MapPage>
     } else if (state == AppLifecycleState.paused) {
       _controller.pause();
     }
+  }
+
+  /// The paths reload: the views go away for the loading animation, and the
+  /// place search with them. Close it in the controller too, or it would
+  /// come back open, empty, with the previous results.
+  void _onPolylinesChanged() {
+    if (_polylines.isLoading) _controller.closeSearch();
   }
 
   /// Searches around what the map shows, in the app's language.

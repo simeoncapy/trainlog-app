@@ -59,6 +59,29 @@ void main() {
     expect(page.summaryCount, 10);
   });
 
+  test('a filter with a period overrides Past / Future', () {
+    expect(page.scopeOverridden, isFalse);
+
+    page.applyFilter(const TripsFilterResult(keyword: 'Lyon'));
+    expect(page.scopeOverridden, isFalse);
+
+    page.applyFilter(
+      const TripsFilterResult(quickDateFilter: TripsQuickDateFilter.thisYear),
+    );
+    expect(page.scopeOverridden, isTrue);
+
+    page.applyFilter(
+      TripsFilterResult(
+        quickDateFilter: null,
+        customStartDate: DateTime(2026, 5, 1),
+      ),
+    );
+    expect(page.scopeOverridden, isTrue);
+
+    page.clearFilter();
+    expect(page.scopeOverridden, isFalse);
+  });
+
   test('an all-defaults filter is no filter', () {
     page.applyFilter(const TripsFilterResult());
     expect(page.activeFilter, isNull);

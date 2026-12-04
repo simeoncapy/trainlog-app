@@ -2001,6 +2001,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '件の旅程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => '旅程を読み込めませんでした。';
+
+  @override
+  String get tripsLoadRetry => '再試行';
+
+  @override
   String get tripsCountFiltered => '絞り込み中';
 
   @override

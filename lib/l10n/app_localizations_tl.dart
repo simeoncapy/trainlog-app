@@ -2044,6 +2044,22 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => 'Hindi ma-load ang mga biyahe.';
+
+  @override
+  String get tripsLoadRetry => 'Subukang muli';
+
+  @override
   String get tripsCountFiltered => 'naka-filter';
 
   @override

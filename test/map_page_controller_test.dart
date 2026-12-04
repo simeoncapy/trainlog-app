@@ -188,6 +188,77 @@ void main() {
     });
 
     test(
+      'no "no result" while the search for what is typed is awaited',
+      () async {
+        final pending = <String, Completer<List<LocationSearchResult>>>{};
+        final c = MapPageController(
+          location: FakeLocation(),
+          search: (q) => (pending[q] = Completer()).future,
+          searchDebounce: const Duration(milliseconds: 20),
+        );
+        c.openSearch();
+
+        // Typing pause: nothing is known yet.
+        c.queryChanged('zzz');
+        expect(c.isSearching, isTrue);
+        expect(c.hasNoResult, isFalse);
+
+        // The search runs.
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(pending.keys, ['zzz']);
+        expect(c.hasNoResult, isFalse);
+
+        // It answered with nothing.
+        pending['zzz']!.complete([]);
+        await pumpEventQueue();
+        expect(c.isSearching, isFalse);
+        expect(c.hasNoResult, isTrue);
+
+        // One more letter: "no result" is about the previous query.
+        c.queryChanged('zzzz');
+        expect(c.hasNoResult, isFalse);
+        expect(c.isSearching, isTrue);
+      },
+    );
+
+    test(
+      'the results of an older query are not shown under a newer one',
+      () async {
+        final pending = <String, Completer<List<LocationSearchResult>>>{};
+        final c = MapPageController(
+          location: FakeLocation(),
+          search: (q) => (pending[q] = Completer()).future,
+          searchDebounce: const Duration(milliseconds: 20),
+        );
+        c.openSearch();
+        final kyoto = c.submitQuery('Kyoto');
+        pending['Kyoto']!.complete([place('Kyoto')]);
+        await kyoto;
+        expect(c.results.single.name, 'Kyoto');
+
+        c.queryChanged('Osaka');
+        expect(c.results, isEmpty);
+        expect(c.hasNoResult, isFalse);
+
+        // The answer of a search overtaken by typing is dropped.
+        final osaka = c.submitQuery('Osaka');
+        c.queryChanged('Osaka station');
+        pending['Osaka']!.complete([place('Osaka')]);
+        await osaka;
+        expect(c.results, isEmpty);
+        expect(c.isSearching, isTrue);
+
+        // Emptied: nothing to search, nothing to show.
+        c.queryChanged('  ');
+        expect(c.results, isEmpty);
+        expect(c.isSearching, isFalse);
+        expect(c.hasNoResult, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(pending.keys, ['Kyoto', 'Osaka']);
+      },
+    );
+
+    test(
       'an answer that comes after a newer search or a close is dropped',
       () async {
         final pending = <String, Completer<List<LocationSearchResult>>>{};
@@ -207,7 +278,9 @@ void main() {
         c.closeSearch();
         pending['late']!.complete([place('Late')]);
         await late;
-        expect(c.results.single.name, 'Second');
+        expect(c.results, isEmpty);
+        expect(c.isSearching, isFalse);
+        expect(c.hasNoResult, isFalse);
       },
     );
 

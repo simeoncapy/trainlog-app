@@ -102,6 +102,9 @@ class _TripsListCupertinoState extends State<TripsListCupertino> {
         if (_list.isLoading) {
           return const Center(child: AdaptiveProgressIndicator());
         }
+        if (_list.loadFailed) {
+          return Center(child: _LoadFailed(onRetry: _list.load));
+        }
         if (_list.isEmpty) {
           return Center(
             child: Text(
@@ -147,11 +150,44 @@ class _TripsListCupertinoState extends State<TripsListCupertino> {
                     child: Center(child: CupertinoActivityIndicator()),
                   ),
                 ),
+              if (_list.loadMoreFailed)
+                SliverToBoxAdapter(
+                  child: _LoadFailed(onRetry: _list.retryLoadMore),
+                ),
               SliverToBoxAdapter(child: SizedBox(height: bottom + 8)),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// The trips (or the next ones) could not be read: says so, with a button
+/// to try again.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.tripsLoadFailed,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
+          ),
+          CupertinoButton(onPressed: onRetry, child: Text(l10n.tripsLoadRetry)),
+        ],
+      ),
     );
   }
 }

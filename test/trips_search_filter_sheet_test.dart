@@ -44,8 +44,9 @@ void main() {
 
   Future<List<TripsFilterResult>> pump(
     WidgetTester t,
-    DesignLanguage design,
-  ) async {
+    DesignLanguage design, {
+    TripsFilterResult? initialFilter,
+  }) async {
     AppPlatform.debugDesignOverride = design;
     final changes = <TripsFilterResult>[];
     late SettingsProvider settings;
@@ -71,6 +72,7 @@ void main() {
               countryOptions: const {'FR': 'France'},
               typeOptions: const [VehicleType.train, VehicleType.bus],
               showFutureTrips: false,
+              initialFilter: initialFilter,
               onChanged: changes.add,
             ),
           ),
@@ -85,6 +87,20 @@ void main() {
     await pump(t, DesignLanguage.material);
     expect(find.byType(TripsFilterMaterialView), findsOneWidget);
     expect(find.text('Show 7 trips'), findsOneWidget);
+  });
+
+  testWidgets('cupertino: every country selected is not "All"', (t) async {
+    // France is the only country: selecting it selects them all, and still
+    // restricts the trips to those with a country.
+    await pump(
+      t,
+      DesignLanguage.cupertino,
+      initialFilter: const TripsFilterResult(countries: {'FR'}),
+    );
+    // The countries read as the selection they are (no country names in
+    // this test app: the code); only the operators, none selected, as "All".
+    expect(find.text('FR'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
   });
 
   testWidgets('cupertino: no button, the count under the title', (t) async {

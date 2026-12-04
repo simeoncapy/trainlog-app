@@ -31,6 +31,11 @@ class TripsPageController extends ChangeNotifier {
 
   bool get showsFutureTrips => _timeMoment == TimeMoment.future;
 
+  /// The active filter has its own period, which replaces Past / Future
+  /// (see `TripsRepository`): the trips shown and counted are those of that
+  /// period, past and future alike.
+  bool get scopeOverridden => _activeFilter?.hasDateConstraint ?? false;
+
   /// The repository the counts are read from; set by the page when the
   /// trips provider has one.
   set repository(TripsRepository? repo) => _repo = repo;

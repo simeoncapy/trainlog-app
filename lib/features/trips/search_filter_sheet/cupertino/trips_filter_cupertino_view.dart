@@ -44,11 +44,11 @@ class TripsFilterCupertinoView extends StatelessWidget {
     final filter = context.watch<TripsFilterController>();
     final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
 
-    String summary(List<GroupEntry> selected, int total) {
-      // None selected = no restriction; all selected reads the same.
-      if (selected.isEmpty || selected.length == total) {
-        return l10n.tripsSearchFilterAny;
-      }
+    String summary(List<GroupEntry> selected) {
+      // None selected = no restriction ("All"). Every one selected is a
+      // restriction (it leaves out the trips with no operator or country)
+      // and an active filter: it reads as the selection it is.
+      if (selected.isEmpty) return l10n.tripsSearchFilterAny;
       final shown = selected.take(2).map((e) => e.label).join(', ');
       return selected.length > 2 ? '$shown +${selected.length - 2}' : shown;
     }
@@ -102,20 +102,14 @@ class TripsFilterCupertinoView extends StatelessWidget {
                     GlassFormRow(
                       title: l10n.tripsSearchFilterCountries,
                       trailing: GlassDisclosure(
-                        value: summary(
-                          selectedCountryEntries,
-                          countries.length,
-                        ),
+                        value: summary(selectedCountryEntries),
                       ),
                       onTap: onOpenCountries,
                     ),
                     GlassFormRow(
                       title: l10n.tripsSearchFilterOperators,
                       trailing: GlassDisclosure(
-                        value: summary(
-                          selectedOperatorEntries,
-                          operators.length,
-                        ),
+                        value: summary(selectedOperatorEntries),
                       ),
                       onTap: onOpenOperators,
                     ),
