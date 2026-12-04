@@ -26,12 +26,14 @@ lib/
   ui/
     design.dart                   DesignLanguage, AppDesign, PlatformView,
                                   PlatformAppBar, byDesign
-    tokens/                       AppColors, AppTheme (Material + Cupertino), palettes
+    tokens/                       AppColors, AppTextSizes (iOS text sizes),
+                                  AppTheme (Material + Cupertino), palettes
     adaptive/                     one API, two renderings: AdaptiveDialog,
                                   showAdaptiveContentSheet, AdaptiveSwitch,
                                   AdaptiveSegmentedButton, AdaptivePopup…
     cupertino/                    iOS-only components: liquid_glass.dart,
-                                  glass_filter_parts.dart
+                                  glass_filter_parts.dart, app_grouped_list.dart,
+                                  glass_menu_parts.dart…
   navigation/                     MaterialShell / CupertinoShell, picked by PlatformShell
   widgets/                        shared widgets not yet sorted into ui/
   app/                            AppRoot, provider wiring, globals
@@ -50,7 +52,7 @@ Every screen follows this layout (see "Migration status"). Keep it that way: a n
 5. **Screens do not test the platform.** No `AppPlatform.isApple`, `AppPlatform.design` or `AppDesign.of` in `features/`, `widgets/` or `navigation/`. The entry file picks the view with `PlatformView`; for what is not a widget (opening a dialog or a sheet) use `byDesign(context, material: …, cupertino: …)`, and for a Scaffold app bar `PlatformAppBar`. A small row or control that differs per design is a facade picking a `Material…` or `Cupertino…` widget with `PlatformView` (see the settings rows, the map controls). A design token used by shared sections comes from an inherited style the iOS view provides (see `TripDetailsStyle`), not from a platform test.
 6. **Dialogs, alerts, action sheets and sheets go through `lib/ui/adaptive/`.** On iOS they are the package's Liquid Glass alert, action sheet and menu (`GlassDialog`, `showGlassActionSheet`, `GlassMenu`), which take the app's font from the Cupertino theme; screens never call `showCupertinoDialog`, `CupertinoAlertDialog` or the package's dialogs themselves.
 7. **Use `liquid_glass_widgets` before building an iOS control.** Before writing a glass or iOS component (button, menu, swipe actions, context menu, list tile, sheet, picker, toast, search bar…), look for it in the package (`lib/widgets/` of `liquid_glass_widgets` in the pub cache, or its example app) and wrap it in `lib/ui/cupertino/`. Write one only when the package has none, or when its rendering is wrong for the app (say why in a comment, e.g. the amber-tinted glass).
-8. **No raw `fontSize` or `Color(0x…)` in a new view**: take them from `lib/ui/tokens/` or the theme.
+8. **No raw `fontSize` or `Color(0x…)` in a new view**: take them from `lib/ui/tokens/` or the theme. The iOS views take their text sizes from `AppTextSizes` (Apple's text styles: `body` 17, `subheadline` 15, `footnote` 13…) and their own colours from the `ios…` entries of `AppColors`.
 9. **Short messages go through `AdaptiveInformationMessage`** (`showInfo`, `showInfoWithIcon` for the package's toast with an icon, or `showUndo` for a message with an "Undo" action): a SnackBar on Android, the Liquid Glass `AppGlassToast` on iOS. Screens never build a `SnackBar` themselves (only a `material/` folder or the Material shell may).
 
 `test/architecture_test.dart` enforces rules 1 to 5 and 9 on every `flutter test`, and every file under `lib/` follows them. A rule added later may list the files that break it when it is introduced (`known`); that list only shrinks. Never add a file to a `known` list.
@@ -63,6 +65,16 @@ Every screen follows this layout (see "Migration status"). Keep it that way: a n
 - **iOS filter sheets** (map filter, trips search & filter) have no "Show N trips" button: the ✕ closes, the trip count is a live line under the title (`GlassSheetHeader.subtitle`), and closing the trips filter (✕ or swipe down) applies it. Android keeps its button.
 - **iOS tab bar**: four tabs only (Map, Trips, Ranking, Statistics); the Trainlog menu ("Home") is the round glass button at the trailing end of the bar, on every page. "New trip" (Map and Trips) is a round clear glass button with an amber icon (`_CupertinoMainActionButton`), floating just above that menu button; on the map the recenter / follow capsule sits above it, on the same line. The pages' top controls stay as they were (map: search and filter capsule, compass; Trips: search, view, clear filter). Android keeps its centre menu button and its FAB.
 - **iOS primary button**, where one is needed (`GlassPrimaryButton`, and `GlassIconButton(prominent: true)` for a round one), is the package's solid surface in amber (`GlassSurfaceStyle.solid`, `GlassButtonStyle.prominent`), not tinted glass (tinted glass looks yellow or red), with no drop shadow, and keeps its icon.
+- **iOS components, one of each** (`lib/ui/cupertino`), on the package where it has the part:
+  - *Grouped list*: `AppGroupedSection` and `AppListTile` (the package's `GlassListTile`) for every inset grouped list. The tile has three looks, because the lists of items, the forms and the settings do not have the same measures: `AppListTile(…)` (16 pt semibold title, subtitle, swipe and context menu), `AppListTile.form` (17 pt title, 48 pt rows) and `AppListTile.settings` (icon square, subtitle, 52 pt rows; `CupertinoSettingsRow` only adds the square). `AppDisclosure` is the grey value and chevron. Do not write another group or row.
+  - *Menus*: every Liquid Glass menu is `AppGlassMenu`, its items built by `buildAppMenuItems` from `AppMenuSection` / `AppMenuEntry`. A value with up/down chevrons opening a menu is `GlassPopUpButton` (`GlassFormMenuRow` in a form, the settings menu tile, `AdaptivePopup` on iOS).
+  - *Buttons*: `AdaptiveButton`, `AdaptiveFilledIconButton` and `AdaptiveDestructiveButton` draw the package's `GlassButton` on its solid surface on iOS, as `GlassPrimaryButton`.
+  - *Filter capsule*: `FilterCapsule` is the package's solid `GlassChip`; its outlined, expanded and trailing-chevron variants are hand-drawn (the chip has none).
+  - *Custom dialog*: `AdaptiveDialog.showCustom` lays its child on the package's glass card in a `CupertinoDialogRoute` (`GlassDialog` always adds its own buttons).
+  - *Date and time*: the calendar and the time / date-and-time wheels are the package's `GlassDatePicker` in the app's popover (no Cancel / Done; closing gives the value shown). The duration wheel is hand-made (no duration mode in the package).
+  - *Search*: `showGlassSearchPage` (`lib/ui/cupertino/glass_search_page.dart`) for a search over a page, on `GlassBlurPanel`, the blurred surface shared with the map's results (hand-made: the package's glass hardly blurs, the page stays readable through it).
+  - *Large title*: `AppLargeTitle` (hand-made: the package's large title takes no font family).
+  - Kept as they are, each with a comment saying why it is not the package's: `AdaptiveAppBar`, `AppGlassToast`'s text-only pill, `GlassDateButton`, `FilterPageDots`, `AppActionTile`, the menu's `CupertinoSheetRoute`.
 - **iOS trip details sheet**: the actions are a row of four tiles pinned under the content, as on Android (icon above label, Apple Maps' place action row): Edit filled amber, Duplicate and Share tinted amber, Delete tinted red. Glass ✕ and glass visibility chip of the same height; duration without pill; distance and speed as captioned stats, not cards, scrolled sideways when they overflow (`TripDetailsStyle`).
 - **Titles' capitalisation lives in the ARB**, per language (title case in English, sentence case in French); code never title-cases. iOS shows section titles as written (no all-caps, Space Grotesk bold, amber); Android may upper-case them (trip details: `TripDetailsStyle.capsTitles`).
 - **Full-swipe delete** (iOS trips list, Geologs): no confirmation, but an "Undo" message for 5 seconds (`AdaptiveInformationMessage.showUndo`). A Geolog is removed at once and put back on Undo (`PreRecordProvider.restoreRecord`); a trip is only hidden, and deleted on the server once the message is gone, or at once when the list goes away or the app is paused (`PendingTripDeletesController`). The other deletions (Delete button, context menu, delete all, trip details) keep their confirmation and have no Undo.
@@ -111,7 +123,7 @@ Done for the whole app (branch `ios-material-adaptation-refactor`): every `known
 - Screens with a controller and two views: map page (`MapPageController`: position, follow, place search — full-screen overlay on Android, glass search bar above the keyboard with a blurred results panel on iOS; the flutter_map camera stays in the entry, which applies the controller's camera requests; shared `MapCanvas`), trips page (`TripsPageController`), trips search & filter (`TripsFilterController`, When section, country / operator picker), trip details actions (`TripActionsController`), ranking page (`RankingPageController` for the search, around `RankingProvider`; railway coverage has a Material and an iOS view around `RailwayCoverageProvider`; the area drill-down page has `RailAreaRankingController` and the user's countries page `UserCountriesController`, each with two views).
 - Screens with an entry picking two views around an existing provider: Smart Prerecorder (`PreRecordProvider`, `SprPageActions`), trip details sheet (shared `TripDetailsSections`, iOS `TripDetailsStyle`), map filter (`PolylineProvider`).
 - Facades over Material / iOS renderings: settings rows (`SettingsController`), map controls, trip form app bar and section bar.
-- Adaptive components moved to `lib/ui/adaptive`: `AppStepsTabBar`, the bottom sheet picker, `AdaptiveSearchField`, `AdaptiveProgressIndicator`, `AdaptiveSheetHandle`; to `lib/ui/cupertino`: `GlassPopUpButton`, the glass date popover.
+- Adaptive components moved to `lib/ui/adaptive`: `AppStepsTabBar`, the bottom sheet picker, `AdaptiveSearchField`, `AdaptiveProgressIndicator`, `AdaptiveSheetHandle`; to `lib/ui/cupertino`: `GlassPopUpButton`, the glass date popover, the glass search page.
 
 Not done, worth doing as screens are redesigned: the trip editor still keeps its state in the widget rather than in a controller.
 
