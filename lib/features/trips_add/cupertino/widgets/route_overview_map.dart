@@ -85,15 +85,15 @@ class RouteOverviewMap extends StatelessWidget {
               if (departure != null)
                 Marker(
                   point: departure!,
-                  width: 20,
-                  height: 20,
+                  width: _Pin.size,
+                  height: _Pin.size,
                   child: _Pin(colour: colour, filled: false),
                 ),
               if (arrival != null)
                 Marker(
                   point: arrival!,
-                  width: 20,
-                  height: 20,
+                  width: _Pin.size,
+                  height: _Pin.size,
                   child: _Pin(colour: colour, filled: true),
                 ),
             ],
@@ -114,20 +114,28 @@ class RouteOverviewMap extends StatelessWidget {
   }
 }
 
-/// An end's marker on the map: the route step's marker on a white disc, so
-/// it reads on any tile.
+/// An end's marker on the map: the route step's marker on a white rounded
+/// square, so it reads on any tile.
 class _Pin extends StatelessWidget {
   const _Pin({required this.colour, required this.filled});
 
   final Color colour;
   final bool filled;
 
+  static const double size = 20;
+  static const double _markerSize = 14;
+
+  /// Nested corners: the white square's radius is the marker's radius plus
+  /// the white margin around it, so both curves share one centre.
+  static const double _radius =
+      RouteEndpointMarker.radiusFactor * _markerSize + (size - _markerSize) / 2;
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: CupertinoColors.white,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(_radius),
         boxShadow: [
           BoxShadow(
             color: CupertinoColors.black.withValues(alpha: 0.25),
@@ -136,7 +144,11 @@ class _Pin extends StatelessWidget {
         ],
       ),
       child: Center(
-        child: RouteEndpointMarker(colour: colour, filled: filled, size: 14),
+        child: RouteEndpointMarker(
+          colour: colour,
+          filled: filled,
+          size: _markerSize,
+        ),
       ),
     );
   }
