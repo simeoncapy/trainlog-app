@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages
+import 'package:latlong2/latlong.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/core/providers/trainlog_provider.dart' show StationInfo;
 import 'package:trainlog_app/features/trips_add/check_route_step_controller.dart';
 import 'package:trainlog_app/features/trips_add/operator_step_controller.dart';
 import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
@@ -135,6 +138,145 @@ void main() {
       final c = RouteEndpointController(model: model, isDeparture: true);
       expect(c.current.name, 'Paris Gare de Lyon');
     });
+
+    test('the marker moved by hand keeps the station found by name', () {
+      final model = TripFormModel();
+      _parisToLyon(model);
+      final c = RouteEndpointController(model: model, isDeparture: true);
+      c.setManual(true);
+      c.moveMarker(10, 20);
+      expect(model.departureLat, 10);
+      expect(c.current.lat, 10);
+      c.setManual(false);
+      expect(model.departureStationName, 'Paris Gare de Lyon');
+      expect(model.departureLat, 48.8443);
+    });
+
+    test('follows the trip when it is changed from elsewhere', () {
+      final model = TripFormModel();
+      _parisToLyon(model);
+      final c = RouteEndpointController(model: model, isDeparture: true);
+      var notified = 0;
+      c.addListener(() => notified++);
+
+      // Another vehicle type cleared the stations.
+      model.setDeparture(
+        name: null,
+        lat: null,
+        long: null,
+        address: null,
+        geoMode: false,
+      );
+      expect(c.current.name, '');
+      expect(c.current.lat, isNull);
+      expect(notified, 1);
+
+      // Its own writes are not read back.
+      c.setManual(true);
+      c.setManualName('Halt');
+      c.setManualCoordinates(lat: '', long: '2');
+      expect(c.current.name, 'Halt');
+      expect(c.current.lat, isNull);
+      expect(c.current.long, 2);
+      expect(notified, 4);
+
+      c.dispose();
+      model.setDepartureDisplayName('Elsewhere');
+      expect(c.current.name, 'Halt');
+    });
+  });
+
+  group('RouteStepController', () {
+    const pause = Duration(milliseconds: 30);
+    const timeout = Timeout(Duration(seconds: 5));
+    const StationInfo lyon = (
+      'Lyon Part-Dieu',
+      'Lyon Part-Dieu (FR)',
+      LatLng(45.76, 4.86),
+      'Lyon',
+      false,
+    );
+
+    late TripFormModel model;
+    late List<String> queries;
+
+    setUp(() {
+      model = TripFormModel();
+      _parisToLyon(model);
+      queries = [];
+    });
+
+    RouteStepController make({bool fails = false}) => RouteStepController(
+      model: model,
+      searchPause: pause,
+      fetchStations: (query, vehicle) async {
+        queries.add(query);
+        if (fails) throw StateError('offline');
+        return [lyon];
+      },
+    );
+
+    test('swap exchanges the two ends', () {
+      final c = make();
+      c.swap();
+      expect(c.departure.current.name, 'Lyon Part-Dieu');
+      expect(c.arrival.current.name, 'Paris Gare de Lyon');
+      expect(c.end(isDeparture: true), same(c.departure));
+      expect(model.departureStationName, 'Lyon Part-Dieu');
+    });
+
+    test('searches once the typing pauses; the spinner turns only while '
+        'the request runs', () async {
+      final c = make();
+      final states = <bool>[];
+      c.addListener(() => states.add(c.isSearchingStations));
+
+      final first = c.searchStations('Ly', VehicleType.train);
+      final second = c.searchStations('Lyo', VehicleType.train);
+      expect(c.isSearchingStations, isFalse);
+      expect(await first, isEmpty);
+      expect(queries, isEmpty);
+      expect(await second, [lyon]);
+      expect(queries, ['Lyo']);
+      expect(c.stationResults, [lyon]);
+      expect(states, [true, false]);
+    }, timeout: timeout);
+
+    test('a blank query finds nothing at once and drops the search under '
+        'way', () async {
+      final c = make();
+      final first = c.searchStations('Lyon', VehicleType.train);
+      expect(await c.searchStations('  ', VehicleType.train), isEmpty);
+      expect(await first, isEmpty);
+      await Future<void>.delayed(pause * 2);
+      expect(queries, isEmpty);
+      expect(c.stationResults, isEmpty);
+      expect(c.isSearchingStations, isFalse);
+    }, timeout: timeout);
+
+    test('a search that fails finds nothing and stops the spinner', () async {
+      final c = make(fails: true);
+      expect(await c.searchStations('Lyon', VehicleType.train), isEmpty);
+      expect(c.isSearchingStations, isFalse);
+    }, timeout: timeout);
+
+    test('clearing forgets the results and the search under way', () async {
+      final c = make();
+      await c.searchStations('Lyon', VehicleType.train);
+      expect(c.stationResults, isNotEmpty);
+      final pending = c.searchStations('Paris', VehicleType.train);
+      c.clearStationSearch();
+      expect(await pending, isEmpty);
+      expect(c.stationResults, isEmpty);
+      expect(c.isSearchingStations, isFalse);
+    }, timeout: timeout);
+
+    test('nothing is told once disposed', () async {
+      final c = make();
+      final pending = c.searchStations('Lyon', VehicleType.train);
+      c.dispose();
+      expect(await pending, isEmpty);
+    }, timeout: timeout);
   });
 
   group('WhenStepController', () {
@@ -193,6 +335,30 @@ void main() {
       c.setScheduledDate(true, DateTime(2026, 4, 1));
       c.setScheduledDate(true, DateTime(2026, 4, 2));
       expect(c.arrivalDate, DateTime(2026, 4, 2));
+    });
+
+    test('Android: the arrival day starts empty, takes the first departure '
+        'day picked, then stays', () {
+      final c = WhenStepController(
+        model: model,
+        now: () => DateTime(2026, 3, 10, 8, 5),
+        offersArrivalDay: false,
+      );
+      expect(c.departureDate, DateTime(2026, 3, 10));
+      expect(c.arrivalDate, isNull);
+      c.setScheduledDate(true, DateTime(2026, 4, 1));
+      expect(c.arrivalDate, DateTime(2026, 4, 1));
+      expect(model.hasArrivalDateTime, (arrDate: true, arrTime: false));
+      c.setScheduledDate(true, DateTime(2026, 4, 2));
+      expect(c.arrivalDate, DateTime(2026, 4, 1));
+    });
+
+    test('the delay is counted from the scheduled minute', () {
+      final c = make();
+      expect(c.delayOrigin(false), isNull);
+      expect(c.delayOrigin(true), DateTime(2026, 3, 10, 8, 5));
+      c.setDelayMinutes(true, 20);
+      expect(c.actualTime(true), DateTime(2026, 3, 10, 8, 25));
     });
 
     test('a departure shown again after leaving the step still counts', () {

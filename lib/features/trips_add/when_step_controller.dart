@@ -20,8 +20,11 @@ enum WhenMissing { date, time, dateAndTime }
 /// its own timezone, the delays (minutes and actual time kept in step), the
 /// day of a date-only trip, past or future, and the optional duration.
 class WhenStepController extends ChangeNotifier {
-  WhenStepController({required this.model, DateTime Function()? now})
-    : _now = now ?? DateTime.now {
+  WhenStepController({
+    required this.model,
+    DateTime Function()? now,
+    this.offersArrivalDay = true,
+  }) : _now = now ?? DateTime.now {
     mode = model.dateType;
     isPast = model.isPast;
     dateOnly = model.departureDayDateOnly;
@@ -32,6 +35,13 @@ class WhenStepController extends ChangeNotifier {
 
   final TripFormModel model;
   final DateTime Function() _now;
+
+  /// How the arrival day gets its first value, the one difference between
+  /// the two designs. True (iOS): the departure's day is shown as the
+  /// arrival's from the start, and follows the departure until an arrival
+  /// day is picked. False (Android): the arrival day starts empty, takes
+  /// the first departure day picked, and then stays.
+  final bool offersArrivalDay;
 
   /// Order of the mode selector.
   static const modes = [DateType.precise, DateType.date, DateType.unknown];
@@ -115,7 +125,7 @@ class WhenStepController extends ChangeNotifier {
       _arrivalDatePicked = true;
     }
     // The arrival is usually the same day: offered until one is picked.
-    arrivalDate ??= departureDate;
+    if (offersArrivalDay) arrivalDate ??= departureDate;
   }
 
   void _initDelays() {
@@ -181,7 +191,7 @@ class WhenStepController extends ChangeNotifier {
       _writeDeparture();
       // An arrival day not picked yet follows the departure's; a picked
       // one is kept, with or without its time (as on Android).
-      if (arrivalDate == null || !_arrivalDatePicked) {
+      if (arrivalDate == null || (offersArrivalDay && !_arrivalDatePicked)) {
         arrivalDate = value;
         _writeArrival();
       }
@@ -256,13 +266,16 @@ class WhenStepController extends ChangeNotifier {
     return true;
   }
 
+  /// The scheduled time to the minute, which the delay is counted from.
+  DateTime? delayOrigin(bool departure) {
+    final origin = scheduled(departure);
+    return origin == null ? null : _minute(origin);
+  }
+
   /// Scheduled time plus the delay; the scheduled time itself before any
   /// delay is entered.
-  DateTime? actualTime(bool departure) {
-    final origin = scheduled(departure);
-    if (origin == null) return null;
-    return _minute(origin).add(Duration(minutes: delay(departure) ?? 0));
-  }
+  DateTime? actualTime(bool departure) =>
+      delayOrigin(departure)?.add(Duration(minutes: delay(departure) ?? 0));
 
   /// Days between the scheduled and the actual day (a delay past midnight).
   int dayShift(bool departure) {

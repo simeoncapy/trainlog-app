@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
-import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
-import 'package:trainlog_app/core/services/operator_suggestion_service.dart';
+import 'package:trainlog_app/features/trips_add/operator_step_controller.dart';
 import 'package:trainlog_app/widgets/trip_form/operator_search_overlay.dart';
 import 'package:trainlog_app/widgets/trip_form/operator_tiles.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
@@ -16,7 +15,7 @@ import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 /// Shows a search field opening the app's full-screen search overlay, the
 /// "Selected operators" block (with a trailing cross to remove each entry)
 /// and, below it, route-relevant suggestions from the local trips database
-/// ([OperatorSuggestionService]). Selecting a suggestion moves it up into
+/// ([OperatorStepController]). Selecting a suggestion moves it up into
 /// the selected block. Custom operators are created from inside the overlay
 /// via a dashed button that appears once the user has typed something; they
 /// get the app's monogram as placeholder logo.
@@ -28,91 +27,40 @@ class AddTripOperatorStep extends StatefulWidget {
 }
 
 class _AddTripOperatorStepState extends State<AddTripOperatorStep> {
-  static const _suggestionService = OperatorSuggestionService();
+  late final OperatorStepController _operators;
 
   late final OperatorSearchOverlay _searchOverlay = OperatorSearchOverlay(
-    onSelected: _addOperator,
+    onSelected: _operators.add,
     onClosed: () {
       if (mounted) setState(() {});
     },
   );
 
-  List<OperatorSuggestion> _suggestions = [];
-  String? _suggestionInputsKey;
-  bool _operatorsLoaded = false;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
+    final trainlog = context.read<TrainlogProvider>();
+    final trips = context.read<TripsProvider>();
+    trainlog.reloadOperatorList();
+    _operators = OperatorStepController(
+      model: context.read<TripFormModel>(),
+      repository: () => trips.repository,
+      closestOperators: (q, limit) =>
+          trainlog.getClosestOperators(q, limit: limit),
+    )..addListener(_onSuggestions);
+  }
 
-    if (!_operatorsLoaded) {
-      _operatorsLoaded = true;
-      context.read<TrainlogProvider>().reloadOperatorList();
-    }
-    _reloadSuggestionsIfNeeded();
+  void _onSuggestions() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _searchOverlay.dispose();
+    _operators
+      ..removeListener(_onSuggestions)
+      ..dispose();
     super.dispose();
-  }
-
-  // ─────────────────────────────────────────────────────────────
-  // Suggestions
-  // ─────────────────────────────────────────────────────────────
-
-  /// Re-queries the suggestion service when the inputs it depends on
-  /// (vehicle type and trip ends) have changed.
-  void _reloadSuggestionsIfNeeded() {
-    final model = context.read<TripFormModel>();
-    final repository = context.read<TripsProvider>().repository;
-    if (repository == null) return;
-
-    final key = [
-      model.vehicleType?.name,
-      model.departureLat, model.departureLong, model.departureStationName,
-      model.arrivalLat, model.arrivalLong, model.arrivalStationName,
-    ].join('|');
-    if (key == _suggestionInputsKey) return;
-    _suggestionInputsKey = key;
-
-    _suggestionService
-        .suggest(
-      repository: repository,
-      vehicleType: model.vehicleType ?? VehicleType.train,
-      departureLat: model.departureLat,
-      departureLong: model.departureLong,
-      departureName: model.departureStationName,
-      arrivalLat: model.arrivalLat,
-      arrivalLong: model.arrivalLong,
-      arrivalName: model.arrivalStationName,
-    )
-        .then((results) {
-      if (!mounted) return;
-      setState(() => _suggestions = results);
-    });
-  }
-
-  // ─────────────────────────────────────────────────────────────
-  // Selection
-  // ─────────────────────────────────────────────────────────────
-
-  void _addOperator(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
-
-    final model = context.read<TripFormModel>();
-    if (model.selectedOperators.contains(trimmed)) return;
-
-    model.setOperators([...model.selectedOperators, trimmed]);
-    model.clearOperatorError();
-  }
-
-  void _removeOperator(String name) {
-    final model = context.read<TripFormModel>();
-    model.setOperators(
-        model.selectedOperators.where((op) => op != name).toList());
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -121,15 +69,12 @@ class _AddTripOperatorStepState extends State<AddTripOperatorStep> {
 
   @override
   Widget build(BuildContext context) {
-    final model = context.watch<TripFormModel>();
+    context.watch<TripFormModel>();
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
 
-    _reloadSuggestionsIfNeeded();
-
-    final selected = model.selectedOperators;
-    final suggestions =
-        _suggestions.where((s) => !selected.contains(s.name)).toList();
+    final selected = _operators.selected;
+    final suggestions = _operators.suggestions;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
@@ -173,7 +118,7 @@ class _AddTripOperatorStepState extends State<AddTripOperatorStep> {
                       icon: const Icon(Icons.close, size: 20),
                       tooltip:
                           MaterialLocalizations.of(context).deleteButtonTooltip,
-                      onPressed: () => _removeOperator(op),
+                      onPressed: () => _operators.remove(op),
                     ),
                   ),
               ],
@@ -199,7 +144,7 @@ class _AddTripOperatorStepState extends State<AddTripOperatorStep> {
                         color: theme.colorScheme.outline,
                       ),
                     ),
-                    onTap: () => _addOperator(suggestion.name),
+                    onTap: () => _operators.add(suggestion.name),
                   ),
               ],
             ),

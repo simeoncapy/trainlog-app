@@ -614,6 +614,43 @@ void main() {
       expect(_model.departureLat, 46.5);
     });
 
+    testWidgets('stations cleared from elsewhere empty the fields', (
+      tester,
+    ) async {
+      await _pump(tester, const AddTripRouteStep(), prepare: _stations);
+      // What picking another kind of vehicle does.
+      _model.setDeparture(
+        name: null,
+        lat: null,
+        long: null,
+        address: null,
+        geoMode: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Paris Gare de Lyon'), findsNothing);
+      expect(find.text(_loc.searchStationHint('train')), findsOneWidget);
+      expect(find.text('Lyon Part-Dieu'), findsOneWidget);
+    });
+
+    testWidgets('emptying the search clears what it found', (tester) async {
+      await _pump(tester, const AddTripRouteStep());
+      await tester.tap(find.text(_loc.searchStationHint('train')).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Pari');
+      // No spinner while the search waits for the typing to pause.
+      await tester.pump(const Duration(milliseconds: 399));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pump(const Duration(milliseconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('My stop'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).last, '');
+      await tester.pump(const Duration(milliseconds: 401));
+      expect(find.text('My stop'), findsNothing);
+      expect(_trainlog.stationQueries, ['Pari']);
+    });
+
     testWidgets('a refused Continue outlines the end without a station', (
       tester,
     ) async {

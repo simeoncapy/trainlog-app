@@ -18,7 +18,6 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
-import 'package:trainlog_app/utils/debounced_search.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 
@@ -53,46 +52,41 @@ class _PlaceOnMap extends _Pick {
 
 class _RouteStepCupertinoState extends State<RouteStepCupertino> {
   late final TripFormModel _model;
-  late final RouteEndpointController _departure;
-  late final RouteEndpointController _arrival;
-  final _stationSearch = DebouncedSearch<_Pick>();
+  late final RouteStepController _route;
+
+  RouteEndpointController get _departure => _route.departure;
+  RouteEndpointController get _arrival => _route.arrival;
 
   @override
   void initState() {
     super.initState();
     _model = context.read<TripFormModel>();
-    _departure = RouteEndpointController(model: _model, isDeparture: true);
-    _arrival = RouteEndpointController(model: _model, isDeparture: false);
+    _route = RouteStepController(
+      model: _model,
+      fetchStations: context.read<TrainlogProvider>().fetchStations,
+    );
   }
 
   @override
   void dispose() {
-    _stationSearch.dispose();
-    _departure.dispose();
-    _arrival.dispose();
+    _route.dispose();
     super.dispose();
   }
 
   void _swap() {
     HapticFeedback.selectionClick();
-    _model.switchDepartureArrival();
-    _departure.reload();
-    _arrival.reload();
+    _route.swap();
   }
 
-  /// Station search with the same pause as on Android, so typing does not
-  /// send one request per letter. A search that fails, or that a newer one
-  /// replaces, finds nothing rather than leaving the spinner turning.
-  Future<List<_Pick>> _searchStations(String query, VehicleType vehicle) {
-    if (query.trim().isEmpty) {
-      _stationSearch.cancel();
-      return Future.value(const []);
-    }
-    final trainlog = context.read<TrainlogProvider>();
-    return _stationSearch.run(() async {
-      final stations = await trainlog.fetchStations(query, vehicle);
-      return [for (final s in stations) _StationPick(s)];
-    });
+  /// Station search, paused while the user types as on Android (the
+  /// controller's). A search that fails, or that a newer one replaces,
+  /// finds nothing rather than leaving the spinner turning.
+  Future<List<_Pick>> _searchStations(
+    String query,
+    VehicleType vehicle,
+  ) async {
+    final stations = await _route.searchStations(query, vehicle);
+    return [for (final s in stations) _StationPick(s)];
   }
 
   Future<void> _edit(
