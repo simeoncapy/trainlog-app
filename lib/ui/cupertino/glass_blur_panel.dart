@@ -6,6 +6,12 @@ import 'package:flutter/cupertino.dart';
 /// trip form's pickers): what is behind it is blurred and washed with the
 /// system background, so the results read as plain text on a soft page.
 ///
+/// Hand-made: the package's `GlassContainer` refracts what is behind it and
+/// hardly blurs it, so the page stays readable through the glass and the
+/// results lose their contrast (tried over a striped page, light and dark);
+/// its `GlassFullScreenCover` is a modal page with its own bar and
+/// transition, not a surface to lay results on.
+///
 /// [radius] rounds the panel (a card above the keyboard); null covers its
 /// box edge to edge (the full-screen results), with a denser wash since
 /// nothing frames it.
