@@ -5,7 +5,7 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/map/map_marker.dart';
 import 'package:trainlog_app/features/map/map_page_controller.dart';
-import 'package:trainlog_app/ui/adaptive/adaptive_trip_card.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/show_trip_details_sheet.dart';
 import 'package:trainlog_app/ui/adaptive/map_theme.dart';
 import 'package:trainlog_app/widgets/rendered_polyline_layer.dart';
 import 'package:trainlog_app/widgets/trip_direction_chevron_layer.dart';

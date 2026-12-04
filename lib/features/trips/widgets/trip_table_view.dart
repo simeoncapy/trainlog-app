@@ -5,7 +5,7 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/features/trips/trips_table_controller.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
-import 'package:trainlog_app/ui/adaptive/adaptive_trip_card.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/show_trip_details_sheet.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';

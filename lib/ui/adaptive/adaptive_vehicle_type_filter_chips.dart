@@ -6,7 +6,7 @@ import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
-import 'package:trainlog_app/widgets/vehicle_type_filter_chips.dart';
+import 'package:trainlog_app/ui/material/vehicle_type_filter_chips.dart';
 import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 
 class AdaptiveVehicleTypeFilterChips extends StatelessWidget {

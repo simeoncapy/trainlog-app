@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_sheet.dart';
-import 'package:trainlog_app/utils/platform_utils.dart'; // for AppPlatform.isApple
+import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/trip_details_bottom_sheet.dart';
 
-/// Call this everywhere.
+/// Opens the details of [trip] in a sheet: a Material bottom sheet on
+/// Android, a Liquid Glass detent sheet on iOS. Call this everywhere.
 Future<void> showAdaptiveTripBottomSheet(
   BuildContext context, {
   required Trips trip,
-}) {
-  if (AppPlatform.isApple) {
-    return _showTripCardCupertino(context, trip: trip);
-  }
-  return _showTripSheetMaterial(context, trip: trip);
-}
+}) => byDesign(
+  context,
+  material: () => _showTripSheetMaterial(context, trip: trip),
+  cupertino: () => _showTripCardCupertino(context, trip: trip),
+);
 
-/// Material version (your current one).
+/// Material version.
 Future<void> _showTripSheetMaterial(
   BuildContext context, {
   required Trips trip,
