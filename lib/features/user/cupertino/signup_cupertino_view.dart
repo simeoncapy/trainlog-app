@@ -42,114 +42,123 @@ class SignupCupertinoView extends StatelessWidget {
     final error = signup.error?.label(loc, signup.serverMessage);
     final navigator = Navigator.of(context);
 
-    return CupertinoPageScaffold(
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Row(
-                children: [
-                  GlassIconButton(
-                    icon: CupertinoIcons.chevron_back,
-                    shadow: false,
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: signup.signingUp
-                        ? null
-                        : () => navigator.maybePop(),
-                  ),
-                ],
+    // No back swipe while the account is being created: the page would
+    // close under the request.
+    return PopScope(
+      canPop: !signup.signingUp,
+      child: CupertinoPageScaffold(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Row(
+                  children: [
+                    GlassIconButton(
+                      icon: CupertinoIcons.chevron_back,
+                      shadow: false,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: signup.signingUp
+                          ? null
+                          : () => navigator.maybePop(),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: AbsorbPointer(
-                absorbing: signup.signingUp,
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                maxWidth: 240,
-                                maxHeight: 72,
-                              ),
-                              child: Image.asset(
-                                'assets/logo/wide_cutted.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            loc.createAccountTitle,
-                            textAlign: TextAlign.center,
-                            style: CupertinoTheme.of(
-                              context,
-                            ).textTheme.navLargeTitleTextStyle,
-                          ),
-                          const SizedBox(height: 24),
-                          AuthForm(
-                            type: AuthFormType.createAccount,
-                            busy: signup.signingUp,
-                            onSubmitted: (result) async {
-                              final ok = await signup.signup(
-                                email: result.email!,
-                                username: result.username,
-                                password: result.password,
-                              );
-                              if (ok) navigator.pop();
-                            },
-                          ),
-                          if (signup.verifying)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 10),
-                              child: Text(
-                                loc.createAccountVerifying,
-                                textAlign: TextAlign.center,
-                                style: text.bodySmall?.copyWith(
-                                  color: secondary,
-                                  letterSpacing: 0,
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: signup.signingUp,
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 240,
+                                  maxHeight: 72,
+                                ),
+                                child: Image.asset(
+                                  'assets/logo/wide_cutted.png',
+                                  fit: BoxFit.contain,
                                 ),
                               ),
                             ),
-                          if (error != null)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                              child: Text(
-                                error,
-                                textAlign: TextAlign.center,
-                                style: text.bodySmall?.copyWith(
-                                  color: CupertinoColors.systemRed.resolveFrom(
-                                    context,
+                            const SizedBox(height: 24),
+                            Text(
+                              loc.createAccountTitle,
+                              textAlign: TextAlign.center,
+                              style: CupertinoTheme.of(
+                                context,
+                              ).textTheme.navLargeTitleTextStyle,
+                            ),
+                            const SizedBox(height: 24),
+                            AuthForm(
+                              type: AuthFormType.createAccount,
+                              busy: signup.signingUp,
+                              onSubmitted: (result) async {
+                                final ok = await signup.signup(
+                                  email: result.email!,
+                                  username: result.username,
+                                  password: result.password,
+                                );
+                                if (ok && context.mounted) navigator.pop();
+                              },
+                            ),
+                            if (signup.verifying)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: Text(
+                                  loc.createAccountVerifying,
+                                  textAlign: TextAlign.center,
+                                  style: text.bodySmall?.copyWith(
+                                    color: secondary,
+                                    letterSpacing: 0,
                                   ),
-                                  letterSpacing: 0,
                                 ),
                               ),
-                            ),
-                          const SizedBox(height: 8),
-                          _PrivacyNote(onOpen: () => _openPrivacy(context)),
-                        ],
+                            if (error != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  0,
+                                ),
+                                child: Text(
+                                  error,
+                                  textAlign: TextAlign.center,
+                                  style: text.bodySmall?.copyWith(
+                                    color: CupertinoColors.systemRed
+                                        .resolveFrom(context),
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                            _PrivacyNote(onOpen: () => _openPrivacy(context)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Footer(),
-            ),
-          ],
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Footer(),
+              ),
+            ],
+          ),
         ),
       ),
     );

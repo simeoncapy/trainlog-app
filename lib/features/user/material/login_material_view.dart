@@ -23,8 +23,9 @@ class _LoginMaterialViewState extends State<LoginMaterialView> {
     final loc = AppLocalizations.of(context)!;
     final success = await login.login(result.username, result.password);
     if (!mounted || success || !login.failed) return;
+    final detail = login.errorDetail;
     AdaptiveInformationMessage.showInfo(
-      "${loc.connectionError} ${login.errorDetail ?? ""}",
+      detail == null ? loc.connectionError : '${loc.connectionError} $detail',
       replace: true,
     );
   }
