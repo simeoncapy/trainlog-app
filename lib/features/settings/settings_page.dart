@@ -380,10 +380,7 @@ class _SettingsPageState extends State<SettingsPage> {
           title: l10n.settingsMapPathDisplayOrder,
           options: orderOptions,
           selected: settings.pathDisplayOrder,
-          onChanged: (v) {
-            settings.setPathDisplayOrder(v);
-            settings.setShouldReloadPolylines(true);
-          },
+          onChanged: (v) => _vm.setPathDisplayOrder(settings, v),
         ),
         SettingsPickerTile<MapColorPalette>(
           icon: AdaptiveIcons.palette,
@@ -392,10 +389,7 @@ class _SettingsPageState extends State<SettingsPage> {
           noDivider: true,
           options: paletteOptions,
           selected: settings.mapColorPalette,
-          onChanged: (v) {
-            settings.setMapColorPalette(v);
-            settings.setShouldReloadPolylines(true);
-          },
+          onChanged: (v) => _vm.setMapColorPalette(settings, v),
         ),
         SettingsPaletteLegend(palette: settings.mapColorPalette),
         SettingsTile(
@@ -404,15 +398,8 @@ class _SettingsPageState extends State<SettingsPage> {
           title: l10n.settingsDisplayUserMarker,
           trailing: AdaptiveSwitch(
             value: settings.mapDisplayUserLocationMarker,
-            onChanged: (value) async {
-              // Enabling the marker needs location access: prompt via the
-              // service first and only flip the switch on if it's granted.
-              if (value && !await _geo.hasPermission()) {
-                final granted = await _geo.requestPermission(settings);
-                if (!granted) return;
-              }
-              settings.setMapDisplayUserLocationMarker(value);
-            },
+            onChanged: (value) =>
+                _vm.setDisplayUserLocationMarker(settings, value, geo: _geo),
           ),
         ),
         SettingsTile(

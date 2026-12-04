@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:yaml/yaml.dart';
 
 import 'package:trainlog_app/core/data/models/changelog.dart';
+import 'package:trainlog_app/core/providers/settings_provider.dart';
 
 /// The parsed content of a changelog asset file.
 class ChangelogDocument {
@@ -48,6 +49,57 @@ class ChangelogService {
     }
 
     return ChangelogDocument(entries: parse(data), isFallback: isFallback);
+  }
+
+  /// Decides, once per launch, which entries of [doc] the changelog modal
+  /// must show, and records the newest version in [settings] so they never
+  /// show again. Empty when there is nothing to show.
+  ///
+  /// - Fresh install (onboarding not completed yet): never show historical
+  ///   changes, just remember the current version.
+  /// - Existing user without a stored version (updated from an app version
+  ///   that predates this feature): show only the latest entry.
+  /// - Regular update: show every entry newer than the stored version.
+  /// - Newer entries without any change item are recorded silently.
+  ///
+  /// Only the changes relevant to [os] are kept: items tagged "ios" on
+  /// Apple devices, "android" on the others, and "all" (the default)
+  /// everywhere.
+  static Future<List<ChangelogEntry>> takeUnseenEntries({
+    required ChangelogDocument doc,
+    required SettingsProvider settings,
+    required ChangelogOs os,
+  }) async {
+    final latest = doc.latest;
+    if (latest == null) return const [];
+
+    if (!settings.onboardingCompleted) {
+      await settings.setLastSeenChangelog(
+        version: latest.version,
+        date: latest.date,
+      );
+      return const [];
+    }
+
+    final storedVersion = settings.lastSeenChangelogVersion;
+    final List<ChangelogEntry> newEntries;
+    if (storedVersion.isEmpty) {
+      newEntries = [latest];
+    } else {
+      newEntries =
+          doc.entries.where((e) => e.isNewerThan(storedVersion)).toList();
+      if (newEntries.isEmpty) return const []; // Already up to date.
+    }
+
+    await settings.setLastSeenChangelog(
+      version: latest.version,
+      date: latest.date,
+    );
+
+    return newEntries
+        .map((e) => e.forOs(os))
+        .where((e) => e.hasChanges)
+        .toList();
   }
 
   /// Parses the YAML source. The root is a map with a single
