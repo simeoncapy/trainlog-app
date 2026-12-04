@@ -481,6 +481,7 @@
   "inboxPageTitle": "お知らせ",
   "inboxModified": "(変更)",
   "inboxLoadFailed": "お知らせを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "instanceChangeFailed": "このインスタンスに切り替えられませんでした。アドレスと接続を確認してください。",
   "inboxModifiedIndication": "({date}に変更)",
 
 

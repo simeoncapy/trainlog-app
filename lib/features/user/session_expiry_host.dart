@@ -42,10 +42,9 @@ class _SessionExpiryHostState extends State<SessionExpiryHost>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _prompts = context
-        .read<TrainlogProvider>()
-        .loginPrompts
-        .listen((_) => _openSheet(fromBanner: false));
+    _prompts = context.read<TrainlogProvider>().loginPrompts.listen(
+      (_) => _openSheet(fromBanner: false),
+    );
   }
 
   @override
@@ -88,11 +87,14 @@ class _SessionExpiryHostState extends State<SessionExpiryHost>
 
   @override
   Widget build(BuildContext context) {
-    final expired = context.select<TrainlogProvider, bool>((a) => a.sessionExpired);
+    final expired = context.select<TrainlogProvider, bool>(
+      (a) => a.sessionExpired,
+    );
 
     return Column(
       children: [
-        if (expired) _SessionExpiredBanner(onLogIn: () => _openSheet(fromBanner: true)),
+        if (expired)
+          _SessionExpiredBanner(onLogIn: () => _openSheet(fromBanner: true)),
         Expanded(
           child: MediaQuery.removePadding(
             context: context,
@@ -121,7 +123,11 @@ class SessionExpiredPlaceholder extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 48,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(loc.sessionExpiredWebPage, textAlign: TextAlign.center),
             const SizedBox(height: 12),
@@ -204,7 +210,9 @@ class _LogInAgainSheetState extends State<_LogInAgainSheet> {
       _error = null;
     });
 
-    final failure = await context.read<TrainlogProvider>().reLogin(result.password);
+    final failure = await context.read<TrainlogProvider>().reLogin(
+      result.password,
+    );
     if (!mounted) return;
 
     if (failure == null) {
@@ -228,7 +236,9 @@ class _LogInAgainSheetState extends State<_LogInAgainSheet> {
 
     return Padding(
       // Move above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -239,10 +249,15 @@ class _LogInAgainSheetState extends State<_LogInAgainSheet> {
             children: [
               Text(
                 loc.sessionExpiredTitle,
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              Text(loc.sessionExpiredMessage, style: theme.textTheme.bodyMedium),
+              Text(
+                loc.sessionExpiredMessage,
+                style: theme.textTheme.bodyMedium,
+              ),
               const SizedBox(height: 4),
               Text(
                 instanceUrl,
@@ -269,12 +284,16 @@ class _LogInAgainSheetState extends State<_LogInAgainSheet> {
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
                 ),
               ],
               const SizedBox(height: 8),
               TextButton(
-                onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.of(context).pop(false),
                 child: Text(loc.sessionExpiredContinueOffline),
               ),
             ],

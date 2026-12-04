@@ -1665,6 +1665,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t load the news. Check your connection and try again.';
 
   @override
+  String get instanceChangeFailed =>
+      'Couldn\'t switch to this instance. Check the address and your connection.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(modified on $date)';
   }

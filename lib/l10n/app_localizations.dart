@@ -2806,6 +2806,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the news. Check your connection and try again.'**
   String get inboxLoadFailed;
 
+  /// No description provided for @instanceChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t switch to this instance. Check the address and your connection.'**
+  String get instanceChangeFailed;
+
   /// The date of modification of a message
   ///
   /// In en, this message translates to:

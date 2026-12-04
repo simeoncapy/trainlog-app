@@ -1649,6 +1649,10 @@ class AppLocalizationsTl extends AppLocalizations {
       'Hindi ma-load ang mga balita. Suriin ang iyong koneksyon at subukang muli.';
 
   @override
+  String get instanceChangeFailed =>
+      'Hindi makalipat sa instance na ito. Suriin ang address at ang iyong koneksyon.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(naibago sa $date)';
   }

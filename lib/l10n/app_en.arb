@@ -898,6 +898,7 @@
   "inboxPageTitle": "News & Updates",
   "inboxModified": "(modified)",
   "inboxLoadFailed": "Couldn't load the news. Check your connection and try again.",
+  "instanceChangeFailed": "Couldn't switch to this instance. Check the address and your connection.",
   "inboxModifiedIndication": "(modified on {date})",
   "@inboxModifiedIndication": {
     "description": "The date of modification of a message",

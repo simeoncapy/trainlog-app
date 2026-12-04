@@ -618,6 +618,7 @@
   "inboxPageTitle": "Mga balita at update",
   "inboxModified": "(naibago)",
   "inboxLoadFailed": "Hindi ma-load ang mga balita. Suriin ang iyong koneksyon at subukang muli.",
+  "instanceChangeFailed": "Hindi makalipat sa instance na ito. Suriin ang address at ang iyong koneksyon.",
   "inboxModifiedIndication": "(naibago sa {date})",
   "@inboxModifiedIndication": {
     "description": "The date of modification of a message",

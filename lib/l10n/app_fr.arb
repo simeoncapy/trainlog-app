@@ -481,6 +481,7 @@
   "inboxPageTitle": "Messages",
   "inboxModified": "(modifié)",
   "inboxLoadFailed": "Impossible de charger les messages. Vérifiez votre connexion et réessayez.",
+  "instanceChangeFailed": "Impossible de passer à cette instance. Vérifiez l'adresse et votre connexion.",
   "inboxModifiedIndication": "(modifié le {date})",
 
   "trainglogStatusPageTitle": "État de Trainlog",

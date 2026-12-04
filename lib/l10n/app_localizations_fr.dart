@@ -1685,6 +1685,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger les messages. Vérifiez votre connexion et réessayez.';
 
   @override
+  String get instanceChangeFailed =>
+      'Impossible de passer à cette instance. Vérifiez l\'adresse et votre connexion.';
+
+  @override
   String inboxModifiedIndication(String date) {
     return '(modifié le $date)';
   }
