@@ -21,6 +21,25 @@ import 'package:trainlog_app/widgets/trip_form/visibility_choice_card_selector.d
 
 import 'fake_trainlog_server.dart';
 
+/// The station search fails the first time, then finds a station.
+class _FlakyStations extends TrainlogProvider {
+  _FlakyStations({super.client});
+
+  int calls = 0;
+
+  @override
+  Future<List<(String?, String?, VehicleType, double)>>
+  findStationsFromCoordinate(
+    double lat,
+    double long, {
+    int distanceLimitMeters = 500,
+    bool returnUniqueEvenIfOutOfRange = true,
+  }) async {
+    if (++calls == 1) throw Exception('offline');
+    return [('Lyon Jean Macé', 'Place Jean Macé', VehicleType.train, 120.0)];
+  }
+}
+
 PreRecordModel _record({GeologNote? note}) => PreRecordModel(
   id: 7,
   stationName: 'Lyon Part-Dieu',
@@ -36,6 +55,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget home, {
   DesignLanguage design = DesignLanguage.material,
+  TrainlogProvider Function(TrainlogHttpClient client)? buildTrainlog,
 }) async {
   AppPlatform.debugDesignOverride = design;
   tester.view.physicalSize = const Size(1170, 2532);
@@ -49,7 +69,8 @@ Future<void> _pump(
     await settings.ready;
     final client = TrainlogHttpClient()
       ..dio.httpClientAdapter = FakeAdapter(fakeServer(signedIn: () => true));
-    trainlog = TrainlogProvider(client: client);
+    trainlog =
+        buildTrainlog?.call(client) ?? TrainlogProvider(client: client);
   });
 
   await tester.pumpWidget(
@@ -261,6 +282,37 @@ void main() {
       expect(closed, isTrue);
       expect(result?.note?.seat, '12');
       expect(result?.note?.delayMinutes, 4);
+    });
+
+    testWidgets('a failed station search is tried again, not kept', (
+      tester,
+    ) async {
+      late _FlakyStations trainlog;
+      await _pump(
+        tester,
+        _opener(_record(), (_) {}),
+        design: DesignLanguage.cupertino,
+        buildTrainlog: (client) => trainlog = _FlakyStations(client: client),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // Offline: nothing found, and the search says so.
+      await tester.tap(find.byKey(const ValueKey('geolog-note-station')));
+      await tester.pumpAndSettle();
+      expect(trainlog.calls, 1);
+      expect(find.text('Lyon Jean Macé'), findsNothing);
+      expect(find.text('No station found around this position'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Opened again: the stations are asked for again, and listed without
+      // the "none found" line above them.
+      await tester.tap(find.byKey(const ValueKey('geolog-note-station')));
+      await tester.pumpAndSettle();
+      expect(trainlog.calls, 2);
+      expect(find.text('Lyon Jean Macé'), findsOneWidget);
+      expect(find.text('No station found around this position'), findsNothing);
     });
 
     testWidgets('✕ closes at once while nothing was changed', (tester) async {
