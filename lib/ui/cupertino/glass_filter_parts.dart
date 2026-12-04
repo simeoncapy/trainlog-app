@@ -218,6 +218,13 @@ class GlassFilterSectionHeader extends StatelessWidget {
 /// vehicle keeps its map colour. [outlined] draws a thin solid outline when
 /// unselected (used for future years). [expand] centres the content and lets
 /// the capsule fill its cell (aligned grids).
+///
+/// The plain capsule is the package's [lg.GlassChip] on its solid surface.
+/// The package's chip has no outline, no trailing icon and cannot centre or
+/// scale its content in a fixed cell, so an [outlined], [expand]ed or
+/// [trailing] capsule is drawn here, to the same measures. The contrast
+/// colour over [selectedColor] is worked out here in both cases (the chip
+/// takes the colours it is given).
 class FilterCapsule extends StatelessWidget {
   const FilterCapsule({
     super.key,
@@ -297,6 +304,27 @@ class FilterCapsule extends StatelessWidget {
               ],
             ],
           );
+
+    if (!outlined && !expand && trailing == null) {
+      return SizedBox(
+        height: height,
+        child: lg.GlassChip(
+          label: label,
+          semanticLabel: semanticLabel,
+          onTap: onTap,
+          selected: selected,
+          selectedColor: fill,
+          color: bg,
+          surfaceStyle: lg.GlassSurfaceStyle.solid,
+          icon: leading == null ? null : Icon(leading),
+          iconSize: 15,
+          iconColor: iconColor,
+          spacing: 5,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          labelStyle: text.style,
+        ),
+      );
+    }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
