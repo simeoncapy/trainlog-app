@@ -57,7 +57,6 @@ class SignupCupertinoView extends StatelessWidget {
                   children: [
                     GlassIconButton(
                       icon: CupertinoIcons.chevron_back,
-                      shadow: false,
                       tooltip: MaterialLocalizations.of(
                         context,
                       ).backButtonTooltip,
@@ -243,7 +242,6 @@ class _PrivacyPage extends StatelessWidget {
                 children: [
                   GlassIconButton(
                     icon: CupertinoIcons.chevron_back,
-                    shadow: false,
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).backButtonTooltip,

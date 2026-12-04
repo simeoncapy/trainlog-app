@@ -126,7 +126,6 @@ class GlassIconButton extends StatelessWidget {
     this.prominent = false,
     this.color,
     this.child,
-    this.shadow = true,
   }) : assert(icon != null || child != null,
             'GlassIconButton needs an icon or a child');
 
@@ -144,10 +143,6 @@ class GlassIconButton extends StatelessWidget {
   /// Replaces the icon when provided (e.g. the Trainlog logo).
   final Widget? child;
 
-  /// Drop shadow under the glass. Turn off inside bars that clip their
-  /// children (e.g. [CupertinoNavigationBar]), where it would be cut square.
-  final bool shadow;
-
   @override
   Widget build(BuildContext context) {
     final fg =
@@ -156,36 +151,19 @@ class GlassIconButton extends StatelessWidget {
             ? AppColors.navy
             : CupertinoColors.label.resolveFrom(context));
 
-    // Prominent: a solid amber disc, like [GlassPrimaryButton]. The
-    // package's amber-tinted glass rendered yellow in light mode and red in
-    // dark mode, not amber.
+    // Prominent: the package's solid amber disc, like [GlassPrimaryButton]
+    // (its amber-tinted glass rendered yellow in light mode and red in dark).
     Widget button = prominent
-        ? Semantics(
-            button: true,
-            enabled: onPressed != null,
-            label: tooltip,
-            child: GlassPressable(
-              onPressed: onPressed,
-              child: Container(
-                width: size,
-                height: size,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.amber,
-                  shape: BoxShape.circle,
-                  boxShadow: shadow
-                      ? [
-                          BoxShadow(
-                            color: AppColors.amber.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: child ?? Icon(icon, size: iconSize, color: fg),
-              ),
-            ),
+        ? lg.GlassIconButton(
+            icon: child ?? Icon(icon, size: iconSize, color: fg),
+            onPressed: onPressed,
+            size: size,
+            iconSize: iconSize,
+            iconColor: fg,
+            semanticLabel: tooltip,
+            surfaceStyle: lg.GlassSurfaceStyle.solid,
+            style: lg.GlassButtonStyle.prominent,
+            color: AppColors.amber,
           )
         : lg.GlassIconButton(
             icon: child ?? Icon(icon, size: iconSize, color: fg),

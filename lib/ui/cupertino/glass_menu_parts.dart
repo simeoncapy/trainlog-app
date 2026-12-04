@@ -236,7 +236,6 @@ class _GlassMenuIconButtonState extends State<GlassMenuIconButton> {
       controller: _menu,
       triggerBuilder: (context, toggle) => GlassIconButton(
         icon: widget.icon,
-        shadow: false,
         tooltip: widget.semanticLabel,
         onPressed: toggle,
       ),

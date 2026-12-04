@@ -150,7 +150,6 @@ class _InboxCupertinoViewState extends State<InboxCupertinoView> {
               children: [
                 GlassIconButton(
                   icon: CupertinoIcons.chevron_back,
-                  shadow: false,
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),

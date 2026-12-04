@@ -36,7 +36,6 @@ class CupertinoGroupPicker extends StatelessWidget {
             children: [
               GlassIconButton(
                 icon: CupertinoIcons.chevron_back,
-                shadow: false,
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: p.onDone,
               ),
@@ -57,7 +56,6 @@ class CupertinoGroupPicker extends StatelessWidget {
               // turns pale yellow in light mode and dark red in dark mode).
               GlassIconButton(
                 icon: CupertinoIcons.checkmark,
-                shadow: false,
                 tooltip: l10n.tripsSearchFilterDone,
                 onPressed: p.onDone,
               ),

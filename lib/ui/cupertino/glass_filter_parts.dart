@@ -38,7 +38,6 @@ class GlassSheetHeader extends StatelessWidget {
         children: [
           GlassIconButton(
             icon: CupertinoIcons.xmark,
-            shadow: false,
             tooltip: closeTooltip,
             onPressed: onClose,
           ),
@@ -78,7 +77,6 @@ class GlassSheetHeader extends StatelessWidget {
           ),
           GlassIconButton(
             icon: CupertinoIcons.arrow_counterclockwise,
-            shadow: false,
             tooltip: resetTooltip,
             onPressed: onReset,
           ),
@@ -113,60 +111,50 @@ class GlassPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A solid amber capsule: the tinted glass of the package rendered too
-    // yellow in light mode and red-orange in dark, with poor contrast.
+    // The package's solid surface (no glass shader): the tinted glass of
+    // the package rendered too yellow in light mode and red-orange in dark,
+    // with poor contrast, so the main action is a flat amber capsule.
     final tint = this.tint;
     final plain = !filled && tint == null;
     final fg = plain ? AppColors.amber : tint ?? AppColors.navy;
     final enabled = onPressed != null;
-    return Semantics(
-      button: true,
+    return lg.GlassButton.custom(
+      onTap: onPressed ?? () {},
       enabled: enabled,
-      child: GlassPressable(
-        onPressed: onPressed,
-        pressedScale: 1.03,
-        child: Container(
-            height: height,
-            width: double.infinity,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: ShapeDecoration(
-              color: plain
-                  ? null
-                  : tint == null
-                  ? AppColors.amber
-                  : tint.withValues(alpha: 0.16),
-              shape: const StadiumBorder(),
-              shadows: tint != null || plain
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: AppColors.amber.withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 19, color: fg),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                    ),
-                  ),
+      label: label,
+      height: height,
+      width: double.infinity,
+      shape: const lg.LiquidRoundedSuperellipse(borderRadius: height / 2),
+      surfaceStyle: lg.GlassSurfaceStyle.solid,
+      style: plain
+          ? lg.GlassButtonStyle.transparent
+          : lg.GlassButtonStyle.prominent,
+      color: plain
+          ? null
+          : tint == null
+          ? AppColors.amber
+          : tint.withValues(alpha: 0.16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 19, color: fg),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
+        ),
       ),
     );
   }

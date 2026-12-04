@@ -105,7 +105,6 @@ class _InstanceSheetCupertinoState extends State<InstanceSheetCupertino> {
                 children: [
                   GlassIconButton(
                     icon: CupertinoIcons.xmark,
-                    shadow: false,
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,

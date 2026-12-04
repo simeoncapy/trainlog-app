@@ -63,7 +63,6 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                   GlassIconButton(
                     icon: CupertinoIcons.chevron_back,
                     size: 40,
-                    shadow: false,
                     onPressed: onBack,
                     tooltip:
                         MaterialLocalizations.of(context).backButtonTooltip,
@@ -110,7 +109,6 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                 child: GlassIconButton(
                   icon: CupertinoIcons.chevron_back,
                   size: 40,
-                  shadow: false,
                   onPressed: onBack,
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 ),

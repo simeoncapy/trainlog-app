@@ -185,7 +185,6 @@ class _ApplePicker<T> extends StatelessWidget {
             children: [
               GlassIconButton(
                 icon: CupertinoIcons.xmark,
-                shadow: false,
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => Navigator.of(context).pop(),
               ),
