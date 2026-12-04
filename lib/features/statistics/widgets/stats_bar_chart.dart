@@ -183,16 +183,22 @@ class _StatsBarChartState extends State<StatsBarChart> {
         final pastStr = formatNumber(context, past, noDecimal: past == past.truncateToDouble());
         final futureStr = formatNumber(context, future, noDecimal: future == future.truncateToDouble());
         final hasFuture = future > 0;
+        // The unit follows the past part ("5,420 km + 30"), unless there is
+        // nothing but future ("0 + 830 km"). It agrees with the figure it
+        // follows.
+        final unitAfterFuture = hasFuture && past == 0;
+        final unitLabel = _scale.unitFor(unitAfterFuture ? future : past);
 
         return _BarRow(
           image: widget.images[i],
           label: _titles[i],
           parts: parts,
           hasFuture: hasFuture,
+          unitAfterFuture: unitAfterFuture,
           pastStr: pastStr,
           futureStr: futureStr,
-          unitLabel: _scale.unitFor(past + future),
-          unitWidget: unitWidgetFor(_scale.unitFor(past + future)),
+          unitLabel: unitLabel,
+          unitWidget: unitWidgetFor(unitLabel),
           monoStyle: monoStyle,
         );
       },
@@ -205,6 +211,9 @@ class _BarRow extends StatelessWidget {
   final String label;
   final List<({Color color, double fraction})> parts;
   final bool hasFuture;
+
+  /// The unit goes after the future part instead of the past one.
+  final bool unitAfterFuture;
   final String pastStr;
   final String futureStr;
   final String unitLabel;
@@ -216,6 +225,7 @@ class _BarRow extends StatelessWidget {
     required this.label,
     required this.parts,
     required this.hasFuture,
+    required this.unitAfterFuture,
     required this.pastStr,
     required this.futureStr,
     required this.unitLabel,
@@ -263,14 +273,19 @@ class _BarRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Value: "5,420 + 30 km" or "5,420 km": the unit last,
-                  // for both parts (also "0 + 830 km" for future only).
+                  // Value: "5,420 km" or, with future trips, "5,420 km + 30":
+                  // the unit after the past part. With future trips only,
+                  // "0 + 830 km": the unit after the part that counts.
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(pastStr, style: monoStyle),
+                      if (!unitAfterFuture) ...[
+                        const SizedBox(width: 4),
+                        unitWidget,
+                      ],
                       if (hasFuture) ...[
                         const SizedBox(width: 6),
                         Text(
@@ -281,8 +296,10 @@ class _BarRow extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(width: 4),
-                      unitWidget,
+                      if (unitAfterFuture) ...[
+                        const SizedBox(width: 4),
+                        unitWidget,
+                      ],
                     ],
                   ),
                 ],
