@@ -331,11 +331,9 @@ final rules = <ArchRule>[
     },
     known: {
       'lib/core/data/models/country_detail.dart',
-      'lib/core/data/models/trip_visibility.dart',
       'lib/core/data/models/trips.dart',
       'lib/core/providers/polyline_provider.dart',
       'lib/core/providers/settings_provider.dart',
-      'lib/core/providers/statistics_provider.dart',
       'lib/core/providers/trainlog_provider.dart',
       'lib/core/services/api/stations_api.dart',
       'lib/features/settings/settings_controller.dart',
