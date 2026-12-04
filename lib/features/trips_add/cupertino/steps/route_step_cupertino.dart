@@ -18,6 +18,7 @@ import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
+import 'package:trainlog_app/utils/debounced_search.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 
@@ -54,7 +55,7 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
   late final TripFormModel _model;
   late final RouteEndpointController _departure;
   late final RouteEndpointController _arrival;
-  Timer? _debounce;
+  final _stationSearch = DebouncedSearch<_Pick>();
 
   @override
   void initState() {
@@ -66,7 +67,7 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
+    _stationSearch.dispose();
     _departure.dispose();
     _arrival.dispose();
     super.dispose();
@@ -80,17 +81,18 @@ class _RouteStepCupertinoState extends State<RouteStepCupertino> {
   }
 
   /// Station search with the same pause as on Android, so typing does not
-  /// send one request per letter.
+  /// send one request per letter. A search that fails, or that a newer one
+  /// replaces, finds nothing rather than leaving the spinner turning.
   Future<List<_Pick>> _searchStations(String query, VehicleType vehicle) {
-    _debounce?.cancel();
-    if (query.trim().isEmpty) return Future.value(const []);
-    final done = Completer<List<_Pick>>();
+    if (query.trim().isEmpty) {
+      _stationSearch.cancel();
+      return Future.value(const []);
+    }
     final trainlog = context.read<TrainlogProvider>();
-    _debounce = Timer(const Duration(milliseconds: 400), () async {
+    return _stationSearch.run(() async {
       final stations = await trainlog.fetchStations(query, vehicle);
-      done.complete([for (final s in stations) _StationPick(s)]);
+      return [for (final s in stations) _StationPick(s)];
     });
-    return done.future;
   }
 
   Future<void> _edit(
