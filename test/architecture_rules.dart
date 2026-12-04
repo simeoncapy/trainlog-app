@@ -416,10 +416,6 @@ final rules = <ArchRule>[
         (!isMaterialSide(p) && materialDialogRe.hasMatch(t.source(p))),
     known: {
       'lib/features/trips/search_filter_sheet/trips_search_filter_sheet.dart',
-      'lib/features/trips_add/steps/add_trip_check_route_step.dart',
-      'lib/features/trips_add/steps/add_trip_when_step.dart',
-      'lib/features/trips_add/widgets/relative_date_time_picker_dialog.dart',
-      'lib/features/trips_edit_copy/edit_trip_path_page.dart',
     },
   ),
   ArchRule(

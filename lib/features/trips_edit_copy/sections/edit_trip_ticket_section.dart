@@ -113,9 +113,7 @@ class _EditTripTicketSectionState extends State<EditTripTicketSection> {
                   focusedBorder: InputBorder.none,
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    model.price = double.tryParse(value.replaceAll(',', '.'));
-                  });
+                  setState(() => model.setPriceText(value));
                 },
               ),
               trailing: CurrencyButton(

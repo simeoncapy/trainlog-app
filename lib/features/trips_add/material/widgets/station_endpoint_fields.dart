@@ -1,11 +1,11 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
-import 'package:trainlog_app/features/trips_add/widgets/full_screen_search_overlay.dart';
+import 'package:trainlog_app/features/trips_add/material/widgets/full_screen_search_overlay.dart';
+import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
 
 /// Departure/arrival station fields of the "Add Trip" route step.
 ///
@@ -21,69 +21,51 @@ import 'package:trainlog_app/features/trips_add/widgets/full_screen_search_overl
 /// toggle UI lives in the parent (an AppStepsTabBar in the block header),
 /// which calls [StationEndpointFieldsState.setMode] through a [GlobalKey];
 /// the mode-switching behaviour itself is identical to the old widget.
+///
+/// What the end holds in each mode is in [end], and the station search in
+/// [route]; this widget only keeps the text of its fields.
 class StationEndpointFields extends StatefulWidget {
   const StationEndpointFields({
     super.key,
 
-    required this.trainlog,
+    required this.route,
+    required this.end,
     required this.vehicleType,
     required this.addressDefaultText,
     required this.manualNameFieldHint,
-
-    // Initial values (for restore)
-    this.initialGeoMode = false,
-    this.initialStationName,
-    this.initialLat,
-    this.initialLng,
-    this.initialAddress,
-
-    this.onChanged,
   });
 
-  final TrainlogProvider trainlog;
-  final VehicleType vehicleType;
+  /// The step's controller: the station search.
+  final RouteStepController route;
 
-  final bool initialGeoMode;
-  final String? initialStationName;
-  final double? initialLat;
-  final double? initialLng;
-  final String? initialAddress;
+  /// The end these fields edit.
+  final RouteEndpointController end;
+
+  final VehicleType vehicleType;
 
   final String addressDefaultText;
   final String manualNameFieldHint;
-
-  final ValueChanged<Map<String, String>>? onChanged;
 
   @override
   State<StationEndpointFields> createState() => StationEndpointFieldsState();
 }
 
 class StationEndpointFieldsState extends State<StationEndpointFields> {
-  late final TextEditingController _nameCtl = TextEditingController();
   late final TextEditingController _latCtl = TextEditingController();
   late final TextEditingController _longCtl = TextEditingController();
   late final TextEditingController _manualNameCtl = TextEditingController();
 
-  late bool _geoMode = widget.initialGeoMode;
-  double? _savedLat;
-  double? _savedLng;
-  String? _savedBaseName;
+  RouteEndpointController get _end => widget.end;
 
   int _direction = -1;
-
-  String _currentAddress = "";
 
   OverlayEntry? _overlayEntry;
   final TextEditingController _searchCtl = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
 
-  List<StationInfo> _stationResults = [];
-  bool _isSearching = false;
-  int _searchRequestId = 0;
-
+  /// The end is being changed by these fields: what they show is already
+  /// what it holds.
   bool _updatingFromSelf = false;
-
-  Timer? _debounceTimer;
 
   /// Borderless collapsed decoration for inputs living inside a card line
   /// item, matching the details step tiles.
@@ -126,72 +108,70 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
   @override
   void initState() {
     super.initState();
-
-    _geoMode = widget.initialGeoMode;
-
-    if (_geoMode) {
-      _latCtl.text = (widget.initialLat ?? 0.0).toString();
-      _longCtl.text = (widget.initialLng ?? 0.0).toString();
-      _manualNameCtl.text = widget.initialStationName ?? "";
-    } else {
-      _nameCtl.text = widget.initialStationName ?? "";
-      _savedLat = widget.initialLat;
-      _savedLng = widget.initialLng;
-      _latCtl.text = "0.0";
-      _longCtl.text = "0.0";
-    }
-    _currentAddress = widget.initialAddress ?? '';
+    _syncManualFields();
+    _end.addListener(_onEndChanged);
+    widget.route.addListener(_onSearchChanged);
   }
 
   @override
   void didUpdateWidget(covariant StationEndpointFields oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    // Do NOT resync if this widget triggered the update
-    if (_updatingFromSelf) return;
-
-    // Detect a meaningful external change (switch or reset)
-    final shouldUpdate =
-        widget.initialGeoMode != oldWidget.initialGeoMode ||
-        widget.initialStationName != oldWidget.initialStationName ||
-        widget.initialLat != oldWidget.initialLat ||
-        widget.initialLng != oldWidget.initialLng ||
-        widget.initialAddress != oldWidget.initialAddress;
-
-    if (!shouldUpdate) return;
-
-    // --- sync geo mode ---
-    _geoMode = widget.initialGeoMode;
-
-    if (_geoMode) {
-      _manualNameCtl.text = widget.initialStationName ?? '';
-      _latCtl.text = widget.initialLat?.toString() ?? '0.0';
-      _longCtl.text = widget.initialLng?.toString() ?? '0.0';
-      _nameCtl.text = "";
-      _savedLat = null;
-      _savedLng = null;
-      _savedBaseName = null;
-    } else {
-      _nameCtl.text = widget.initialStationName ?? '';
-      _manualNameCtl.text = "";
-      _latCtl.text = "0.0";
-      _longCtl.text = "0.0";
-      _savedLat = widget.initialLat;
-      _savedLng = widget.initialLng;
-      _savedBaseName = null;
+    if (oldWidget.end != widget.end) {
+      oldWidget.end.removeListener(_onEndChanged);
+      widget.end.addListener(_onEndChanged);
+      _syncManualFields();
     }
+    if (oldWidget.route != widget.route) {
+      oldWidget.route.removeListener(_onSearchChanged);
+      widget.route.addListener(_onSearchChanged);
+    }
+  }
 
-    _currentAddress = widget.initialAddress ?? '';
+  /// The manual fields show the point placed by hand, or their blank
+  /// values (no name, 0.0, 0.0) while the end is found by name.
+  ///
+  /// A field already showing the value is left alone: the map reports the
+  /// position it was just given, which must not rewrite a number being
+  /// typed ("46." into "46.0").
+  void _syncManualFields() {
+    final point = _end.manual ? _end.current : null;
+    final name = point?.name ?? '';
+    if (_manualNameCtl.text != name) _manualNameCtl.text = name;
+    _syncCoordinate(_latCtl, point?.lat);
+    _syncCoordinate(_longCtl, point?.long);
+  }
 
+  void _syncCoordinate(TextEditingController field, double? value) {
+    final shown = value ?? 0.0;
+    if (double.tryParse(field.text) != shown) field.text = shown.toString();
+  }
+
+  /// The end changed: from these fields (nothing to copy back), or from
+  /// elsewhere (a swap, a reset, the marker moved on the map).
+  void _onEndChanged() {
+    if (!mounted) return;
+    if (!_updatingFromSelf) _syncManualFields();
     setState(() {});
+  }
+
+  void _onSearchChanged() => _overlayEntry?.markNeedsBuild();
+
+  /// Runs a change these fields make to the end.
+  void _edit(VoidCallback change) {
+    _updatingFromSelf = true;
+    try {
+      change();
+    } finally {
+      _updatingFromSelf = false;
+    }
   }
 
   @override
   void dispose() {
-    _debounceTimer?.cancel();
+    _end.removeListener(_onEndChanged);
+    widget.route.removeListener(_onSearchChanged);
     _overlayEntry?.remove();
     _overlayEntry = null;
-    _nameCtl.dispose();
     _latCtl.dispose();
     _longCtl.dispose();
     _manualNameCtl.dispose();
@@ -204,37 +184,18 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
   // Toggle mode (same behaviour as the deprecated widget's _toggleMode,
   // but invoked from the parent's tab bar instead of an inline button)
   // ------------------------------
-  bool get geoMode => _geoMode;
+  bool get geoMode => _end.manual;
 
   void setMode(bool manual) {
-    if (manual == _geoMode) return;
-    setState(() {
-      _geoMode = manual;
-      _direction = _geoMode ? -1 : 1;
-    });
-    _emitValues();
+    if (manual == _end.manual) return;
+    _direction = manual ? -1 : 1;
+    _edit(() => _end.setManual(manual));
   }
 
-  // ------------------------------
-  // Emit updated values to parent
-  // ------------------------------
-  void _emitValues() {
-    _updatingFromSelf = true;
-
-    widget.onChanged?.call({
-      'mode': _geoMode ? "geo" : "name",
-      'name': _geoMode ? _manualNameCtl.text : _nameCtl.text,
-      'baseName': _geoMode ? _manualNameCtl.text : (_savedBaseName ?? _nameCtl.text),
-      'lat': _geoMode ? _latCtl.text : _savedLat?.toString() ?? "",
-      'long': _geoMode ? _longCtl.text : _savedLng?.toString() ?? "",
-      'address': _geoMode ? '' : _currentAddress,
-    });
-
-    // Let the parent rebuild first
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updatingFromSelf = false;
-    });
-  }
+  /// The coordinates typed by hand.
+  void _coordinatesChanged() => _edit(
+    () => _end.setManualCoordinates(lat: _latCtl.text, long: _longCtl.text),
+  );
 
   // ------------------------------
   // Search overlay
@@ -247,16 +208,12 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
         return FullScreenSearchOverlay<StationInfo>(
           controller: _searchCtl,
           focusNode: _searchFocusNode,
-          items: _stationResults,
-          isLoading: _isSearching,
+          items: widget.route.stationResults,
+          isLoading: widget.route.isSearchingStations,
           hintText: loc.searchStationHint(widget.vehicleType.toString()),
 
-          onChanged: (query) {
-            _debounceTimer?.cancel();
-            _debounceTimer = Timer(const Duration(milliseconds: 400), () {
-              _performStationSearch(query);
-            });
-          },
+          onChanged: (query) =>
+              widget.route.searchStations(query, widget.vehicleType),
 
           itemBuilder: (context, station) {
             final (name, displayName, coords, address, isManual) = station;
@@ -317,7 +274,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
     Overlay.of(context).insert(_overlayEntry!);
 
     _searchCtl.clear();
-    _stationResults = [];
+    widget.route.clearStationSearch();
 
     Future.microtask(() => _searchFocusNode.requestFocus());
   }
@@ -326,40 +283,8 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
     _overlayEntry?.remove();
     _overlayEntry = null;
     _searchFocusNode.unfocus();
+    widget.route.clearStationSearch();
     setState(() {});
-  }
-
-  // ------------------------------
-  // Perform search
-  // ------------------------------
-  Future<void> _performStationSearch(String query) async {
-    if (query.isEmpty) {
-      setState(() {
-        _stationResults = [];
-        _isSearching = false;
-      });
-      _overlayEntry?.markNeedsBuild();
-      return;
-    }
-
-    final int requestId = ++_searchRequestId;
-
-    setState(() => _isSearching = true);
-    _overlayEntry?.markNeedsBuild();
-
-    final results =
-        await widget.trainlog.fetchStations(query, widget.vehicleType);
-
-    if (!mounted || _overlayEntry == null || requestId != _searchRequestId) {
-      return;
-    }
-
-    setState(() {
-      _stationResults = results;
-      _isSearching = false;
-    });
-
-    _overlayEntry?.markNeedsBuild();
   }
 
   // ------------------------------
@@ -368,17 +293,15 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
   void _selectStation(StationInfo station) {
     final (name, displayName, coords, address, isManual) = station;
 
-    _nameCtl.text = displayName;
-    _savedBaseName = name;
-    _savedLat = coords.latitude;
-    _savedLng = coords.longitude;
-
-    _currentAddress = isManual
-        ? AppLocalizations.of(context)!.manual
-        : address;
-
-    _emitValues();
-    setState(() {});
+    _edit(
+      () => _end.pickStation(
+        name: name,
+        displayName: displayName,
+        lat: coords.latitude,
+        long: coords.longitude,
+        address: isManual ? AppLocalizations.of(context)!.manual : address,
+      ),
+    );
   }
 
   // ------------------------------
@@ -446,7 +369,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d*$')),
             ],
-            onChanged: (_) => _emitValues(),
+            onChanged: (_) => _coordinatesChanged(),
           ),
         ],
       ),
@@ -465,7 +388,9 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
     );
 
     // ---------------- BY NAME MODE ------------------
-    final hasStation = _nameCtl.text.isNotEmpty;
+    final stationName = _end.manual ? '' : _end.current.name;
+    final address = _end.manual ? '' : _end.current.address;
+    final hasStation = stationName.isNotEmpty;
     final nameMode = Column(
       key: const ValueKey('name-mode'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,7 +403,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
           onTap: _openOverlay,
           child: Text(
             hasStation
-                ? _nameCtl.text
+                ? stationName
                 : loc.searchStationHint(widget.vehicleType.name),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -504,9 +429,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  _currentAddress.isEmpty
-                      ? widget.addressDefaultText
-                      : _currentAddress,
+                  address.isEmpty ? widget.addressDefaultText : address,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontStyle: FontStyle.italic,
@@ -532,10 +455,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
             controller: _manualNameCtl,
             style: valueStyle,
             decoration: _lineItemDecoration(hint: widget.manualNameFieldHint),
-            onChanged: (_) {
-              setState(() {});
-              _emitValues();
-            },
+            onChanged: (value) => _edit(() => _end.setManualName(value)),
           ),
         ),
         Divider(height: 1, color: theme.dividerColor),
@@ -579,7 +499,7 @@ class StationEndpointFieldsState extends State<StationEndpointFields> {
           ),
         );
       },
-      child: _geoMode ? geoMode : nameMode,
+      child: _end.manual ? geoMode : nameMode,
     );
   }
 }

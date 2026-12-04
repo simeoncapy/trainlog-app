@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/core/data/models/location_search_result.dart';
 import 'package:trainlog_app/features/map/location_category_icons.dart';
 import 'package:trainlog_app/features/map/map_page_controller.dart';
-import 'package:trainlog_app/features/trips_add/widgets/full_screen_search_overlay.dart';
+import 'package:trainlog_app/features/trips_add/material/widgets/full_screen_search_overlay.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/utils/text_utils.dart';

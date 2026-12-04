@@ -2,9 +2,6 @@ import 'package:duration/locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:timezone/timezone.dart' as tz;
-import 'package:trainlog_app/utils/timezone_utils.dart';
-import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart' as tzmap;
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
@@ -14,7 +11,8 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/signed_int_formatter.dart';
-import 'package:trainlog_app/features/trips_add/widgets/relative_date_time_picker_dialog.dart';
+import 'package:trainlog_app/features/trips_add/material/widgets/relative_date_time_picker_dialog.dart';
+import 'package:trainlog_app/features/trips_add/when_step_controller.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 import 'package:trainlog_app/widgets/error_banner.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
@@ -30,48 +28,50 @@ import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 ///    minute input synchronized both ways with an actual-time picker;
 ///  * Date — a single calendar date plus an optional duration;
 ///  * Unknown — a Past/Future selector plus an optional duration.
-class AddTripWhenStep extends StatefulWidget {
+///
+/// The state and the rules are in [WhenStepController]; this view only
+/// keeps the text of the two delay fields.
+class AddTripWhenStep extends StatelessWidget {
   const AddTripWhenStep({super.key});
 
   @override
-  State<AddTripWhenStep> createState() => _AddTripWhenStepState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => WhenStepController(
+        model: context.read<TripFormModel>(),
+        // Android leaves the arrival day empty until a day is picked.
+        offersArrivalDay: false,
+      ),
+      child: const _WhenStepBody(),
+    );
+  }
 }
 
-class _AddTripWhenStepState extends State<AddTripWhenStep> {
-  /// Tab order of the mode selector.
-  static const _modes = [DateType.precise, DateType.date, DateType.unknown];
+class _WhenStepBody extends StatefulWidget {
+  const _WhenStepBody();
 
-  DateType _scheduleMode = DateType.precise;
-  DateTime? _departureDate;
-  DateTime? _departureDateOnly;
-  TimeOfDay? _departureTime;
-  DateTime? _arrivalDate;
-  TimeOfDay? _arrivalTime;
-  bool _isPast = true;
-  bool _isDepartureFilledFromNow = false;
+  @override
+  State<_WhenStepBody> createState() => _WhenStepBodyState();
+}
 
-  // Delay state, one pair per endpoint. The signed minute value is the
-  // single source of truth: the actual time shown next to it is always
-  // scheduled time + minutes, so both inputs stay synchronized.
-  bool _departureDelayed = false;
-  int? _departureDelayMinutes;
+class _WhenStepBodyState extends State<_WhenStepBody> {
+  late final WhenStepController _when;
+
+  // The signed minute value (in the controller) is the single source of
+  // truth: the actual time shown next to it is always scheduled time +
+  // minutes, so both inputs stay synchronized.
   final TextEditingController _departureDelayCtl = TextEditingController();
-
-  bool _arrivalDelayed = false;
-  int? _arrivalDelayMinutes;
   final TextEditingController _arrivalDelayCtl = TextEditingController();
+
+  TextEditingController _delayCtl(bool isDeparture) =>
+      isDeparture ? _departureDelayCtl : _arrivalDelayCtl;
 
   @override
   void initState() {
     super.initState();
-
-    final model = context.read<TripFormModel>();
-    _scheduleMode = model.dateType;
-    _isPast = model.isPast;
-    _departureDateOnly = model.departureDayDateOnly;
-    _initPreciseFromModel(model);
-    _initDelaysFromModel(model);
-    if (_scheduleMode == DateType.date) _ensureDateOnlyDefault(model);
+    _when = context.read<WhenStepController>();
+    _departureDelayCtl.text = _signedText(_when.departureDelay);
+    _arrivalDelayCtl.text = _signedText(_when.arrivalDelay);
   }
 
   @override
@@ -81,89 +81,8 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
     super.dispose();
   }
 
-  void _initPreciseFromModel(TripFormModel model) {
-    // Departure
-    if (model.departureLat != null && model.departureLong != null) {
-      final departureTimezone = tzmap.latLngToTimezoneString(
-        model.departureLat!,
-        model.departureLong!,
-      );
-
-      if (model.departureDate == null) {
-        final now = DateTime.now();
-
-        _departureDate = DateTime(now.year, now.month, now.day);
-        _departureTime = TimeOfDay(hour: now.hour, minute: now.minute);
-        _isDepartureFilledFromNow = true;
-        model.initDepartureDateTime(
-            _departureDate!, _departureTime!, departureTimezone);
-      } else {
-        final local = _convertUtcToTimezone(
-          model.departureDate!,
-          departureTimezone,
-        );
-
-        _departureDate = DateTime(local.year, local.month, local.day);
-        _departureTime = TimeOfDay(hour: local.hour, minute: local.minute);
-      }
-    }
-
-    // Arrival
-    if (model.arrivalDate != null &&
-        model.arrivalLat != null &&
-        model.arrivalLong != null) {
-      final arrivalTimezone = tzmap.latLngToTimezoneString(
-        model.arrivalLat!,
-        model.arrivalLong!,
-      );
-
-      final local = _convertUtcToTimezone(
-        model.arrivalDate!,
-        arrivalTimezone,
-      );
-
-      _arrivalDate = DateTime(local.year, local.month, local.day);
-      _arrivalTime = TimeOfDay(hour: local.hour, minute: local.minute);
-    }
-  }
-
-  void _initDelaysFromModel(TripFormModel model) {
-    _departureDelayMinutes = model.delayDepartureMinute ??
-        _minutesBetween(model.departureDateLocal, model.delayDepartureTime);
-    _departureDelayed =
-        _departureDelayMinutes != null || model.delayDepartureTime != null;
-    _departureDelayCtl.text = _signedText(_departureDelayMinutes);
-
-    _arrivalDelayMinutes = model.delayArrivalMinute ??
-        _minutesBetween(model.arrivalDateLocal, model.delayArrivalTime);
-    _arrivalDelayed =
-        _arrivalDelayMinutes != null || model.delayArrivalTime != null;
-    _arrivalDelayCtl.text = _signedText(_arrivalDelayMinutes);
-  }
-
-  /// Timezone of an endpoint. Both endpoints always have a position — the
-  /// wizard picks them, and a trip opened for editing takes them from its
-  /// path — so the UTC fallback is only a guard against an unreadable one,
-  /// which must not take the screen down.
-  String _timezoneFor(double? lat, double? long) => (lat == null || long == null)
-      ? 'UTC'
-      : tzmap.latLngToTimezoneString(lat, long);
-
-  DateTime _convertUtcToTimezone(DateTime utc, String timezone) {
-    final location = timeZoneLocation(timezone);
-    return tz.TZDateTime.from(utc, location);
-  }
-
-  int? _minutesBetween(DateTime? origin, DateTime? actual) {
-    if (origin == null || actual == null) return null;
-    return actual.difference(_withoutSeconds(origin)).inMinutes;
-  }
-
-  DateTime _withoutSeconds(DateTime dt) {
-    return DateTime(dt.year, dt.month, dt.day, dt.hour, dt.minute);
-  }
-
-  DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+  static TimeOfDay? _timeOfDay(ClockTime? time) =>
+      time == null ? null : TimeOfDay(hour: time.hour, minute: time.minute);
 
   /// Signed text for the minute delay field — a positive value always shows
   /// its "+" prefix.
@@ -177,6 +96,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final model = context.watch<TripFormModel>();
+    context.watch<WhenStepController>();
     final settings = context.watch<SettingsProvider>();
     final colours = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
     final vType = model.vehicleType ?? VehicleType.train;
@@ -205,23 +125,16 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
               AppStepsTab(label: loc.addTripDateTypeDate),
               AppStepsTab(label: loc.addTripDateTypeUnknown),
             ],
-            selectedIndex: _modes.indexOf(_scheduleMode),
-            onTabChanged: (index) {
-              setState(() => _scheduleMode = _modes[index]);
-              model.dateType = _modes[index];
-              if (_scheduleMode == DateType.date) {
-                _ensureDateOnlyDefault(model);
-              }
-            },
+            selectedIndex: WhenStepController.modes.indexOf(_when.mode),
+            onTabChanged: (index) =>
+                _when.setMode(WhenStepController.modes[index]),
           ),
           const SizedBox(height: 16),
 
-          if (_scheduleMode == DateType.precise)
-            ..._buildPreciseMode(loc, theme, model, markerColour),
-          if (_scheduleMode == DateType.date)
-            ..._buildDateMode(loc, theme, model),
-          if (_scheduleMode == DateType.unknown)
-            ..._buildUnknownMode(loc, theme, model),
+          if (_when.mode == DateType.precise)
+            ..._buildPreciseMode(loc, theme, markerColour),
+          if (_when.mode == DateType.date) ..._buildDateMode(loc, theme),
+          if (_when.mode == DateType.unknown) ..._buildUnknownMode(loc, theme),
         ],
       ),
     );
@@ -234,10 +147,9 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
   List<Widget> _buildPreciseMode(
     AppLocalizations loc,
     ThemeData theme,
-    TripFormModel model,
     Color markerColour,
   ) {
-    final durationSummary = _durationSummary(loc, theme, model);
+    final durationSummary = _durationSummary(loc, theme);
 
     return [
       // Global timezone helper, between the mode selector and the blocks.
@@ -248,19 +160,10 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
         ),
       ),
       const SizedBox(height: 16),
-      _endpointCard(
-        isDeparture: true,
-        model: model,
-        markerColour: markerColour,
-      ),
+      _endpointCard(isDeparture: true, markerColour: markerColour),
       const SizedBox(height: 16),
-      _endpointCard(
-        isDeparture: false,
-        model: model,
-        markerColour: markerColour,
-      ),
-      if (model.hasDepartureAndArrivalDates() &&
-          !model.arrivalIsAfterDeparture()) ...[
+      _endpointCard(isDeparture: false, markerColour: markerColour),
+      if (_when.departureAfterArrival) ...[
         const SizedBox(height: 12),
         ErrorBanner(message: loc.addTripDepartureAfterArrival),
       ],
@@ -276,19 +179,16 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
   /// then the On time / Delayed selector and its optional sub-panel.
   Widget _endpointCard({
     required bool isDeparture,
-    required TripFormModel model,
     required Color markerColour,
   }) {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
 
     final label = isDeparture ? loc.addTripDeparture : loc.addTripArrival;
-    final timezone = isDeparture
-        ? _timezoneFor(model.departureLat, model.departureLong)
-        : _timezoneFor(model.arrivalLat, model.arrivalLong);
-    final date = isDeparture ? _departureDate : _arrivalDate;
-    final time = isDeparture ? _departureTime : _arrivalTime;
-    final delayed = isDeparture ? _departureDelayed : _arrivalDelayed;
+    final timezone = _when.timezone(isDeparture);
+    final date = _when.date(isDeparture);
+    final time = _timeOfDay(_when.time(isDeparture));
+    final delayed = _when.delayed(isDeparture);
 
     return TripFormCard(
       padding: const EdgeInsets.all(16),
@@ -312,7 +212,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
                 text: date != null
                     ? formatDateTime(context, date, hasTime: false)
                     : '',
-                onTap: () => _pickScheduledDate(isDeparture, model),
+                onTap: () => _pickScheduledDate(isDeparture),
               ),
             ),
             const SizedBox(width: 8),
@@ -321,7 +221,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
               child: _PickerField(
                 text: time != null ? time.format(context) : '',
                 mono: true,
-                onTap: () => _pickScheduledTime(isDeparture, model),
+                onTap: () => _pickScheduledTime(isDeparture),
               ),
             ),
           ],
@@ -340,8 +240,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
             AppStepsTab(label: loc.addTripDelayed),
           ],
           selectedIndex: delayed ? 1 : 0,
-          onTabChanged: (index) =>
-              _setDelayed(isDeparture, index == 1, model),
+          onTabChanged: (index) => _setDelayed(isDeparture, index == 1),
         ),
         if (delayed) ...[
           const SizedBox(height: 8),
@@ -352,7 +251,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
             ),
           ),
           const SizedBox(height: 12),
-          _delayPanel(isDeparture, model),
+          _delayPanel(isDeparture),
         ],
       ],
     );
@@ -360,15 +259,13 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
 
   /// Sub-panel of a delayed endpoint: the signed minute input and the actual
   /// time picker side by side, kept synchronized in both directions.
-  Widget _delayPanel(bool isDeparture, TripFormModel model) {
+  Widget _delayPanel(bool isDeparture) {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
 
-    final controller = isDeparture ? _departureDelayCtl : _arrivalDelayCtl;
-    final minutes = isDeparture ? _departureDelayMinutes : _arrivalDelayMinutes;
-    final scheduled =
-        isDeparture ? model.departureDateLocal : model.arrivalDateLocal;
+    final controller = _delayCtl(isDeparture);
+    final minutes = _when.delay(isDeparture);
 
     // Green for early / in advance, red for late; neutral otherwise.
     final Color delayColour;
@@ -382,12 +279,8 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
 
     // The actual time always mirrors scheduled time + delay minutes. Before
     // any delay is entered it previews the scheduled time itself.
-    final DateTime? actual = scheduled == null
-        ? null
-        : _withoutSeconds(scheduled).add(Duration(minutes: minutes ?? 0));
-    final int dayShift = (actual == null || scheduled == null)
-        ? 0
-        : _dateOnly(actual).difference(_dateOnly(scheduled)).inDays;
+    final DateTime? actual = _when.actualTime(isDeparture);
+    final int dayShift = _when.dayShift(isDeparture);
 
     return Row(
       children: [
@@ -427,7 +320,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
               SignedIntFormatter(),
             ],
             onChanged: (value) =>
-                _onDelayMinutesChanged(isDeparture, value, model),
+                _when.setDelayMinutes(isDeparture, int.tryParse(value)),
           ),
         ),
         const SizedBox(width: 8),
@@ -442,7 +335,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
                 : null,
             mono: true,
             muted: minutes == null,
-            onTap: () => _pickActualTime(isDeparture, model),
+            onTap: () => _pickActualTime(isDeparture),
           ),
         ),
       ],
@@ -451,24 +344,10 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
 
   /// Inline summary of the computed trip duration, shown at the bottom of
   /// the precise mode column once both endpoints have a full date & time.
-  Widget? _durationSummary(
-    AppLocalizations loc,
-    ThemeData theme,
-    TripFormModel model,
-  ) {
-    if (!model.hasDepartureAndArrivalDates() ||
-        model.departureDate == null ||
-        model.arrivalDate == null ||
-        !model.arrivalIsAfterDeparture()) {
-      return null;
-    }
-
-    final scheduled = model.arrivalDate!.difference(model.departureDate!);
-    var actual = scheduled +
-        Duration(
-          minutes: (_arrivalDelayMinutes ?? 0) - (_departureDelayMinutes ?? 0),
-        );
-    if (actual.isNegative) actual = Duration.zero;
+  Widget? _durationSummary(AppLocalizations loc, ThemeData theme) {
+    final summary = _when.durationSummary;
+    if (summary == null) return null;
+    final (:actual, :scheduled) = summary;
 
     final text = actual == scheduled
         ? loc.addTripDurationSummary(formatDurationFixed(actual))
@@ -499,119 +378,41 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
     );
   }
 
-  Future<void> _pickScheduledDate(
-      bool isDeparture, TripFormModel model) async {
-    final departureTimezone =
-        _timezoneFor(model.departureLat, model.departureLong);
-    final arrivalTimezone = _timezoneFor(model.arrivalLat, model.arrivalLong);
-
+  Future<void> _pickScheduledDate(bool isDeparture) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate:
-          (isDeparture ? _departureDate : _arrivalDate) ?? DateTime.now(),
+      initialDate: _when.date(isDeparture) ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime(DateTime.now().year + 200),
     );
     if (picked == null) return;
 
-    if (isDeparture) {
-      setState(() => _departureDate = picked);
-      model.setDepartureDateTime(
-          _departureDate, _departureTime, departureTimezone);
-      if (_arrivalDate == null) {
-        setState(() => _arrivalDate = _departureDate);
-        model.setArrivalDateTime(_arrivalDate, _arrivalTime, arrivalTimezone);
-      }
-    } else {
-      setState(() => _arrivalDate = picked);
-      model.setArrivalDateTime(_arrivalDate, _arrivalTime, arrivalTimezone);
-      if (_isDepartureFilledFromNow) {
-        model.setDepartureDateTime(
-            _departureDate, _departureTime, departureTimezone);
-        _isDepartureFilledFromNow = false;
-      }
-    }
+    _when.setScheduledDate(isDeparture, picked);
   }
 
-  Future<void> _pickScheduledTime(
-      bool isDeparture, TripFormModel model) async {
-    final departureTimezone =
-        _timezoneFor(model.departureLat, model.departureLong);
-    final arrivalTimezone = _timezoneFor(model.arrivalLat, model.arrivalLong);
-
+  Future<void> _pickScheduledTime(bool isDeparture) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime:
-          (isDeparture ? _departureTime : _arrivalTime) ?? TimeOfDay.now(),
+      initialTime: _timeOfDay(_when.time(isDeparture)) ?? TimeOfDay.now(),
     );
     if (picked == null) return;
 
-    if (isDeparture) {
-      setState(() => _departureTime = picked);
-      model.setDepartureDateTime(
-          _departureDate, _departureTime, departureTimezone);
-    } else {
-      setState(() => _arrivalTime = picked);
-      model.setArrivalDateTime(_arrivalDate, _arrivalTime, arrivalTimezone);
-      if (_isDepartureFilledFromNow) {
-        model.setDepartureDateTime(
-            _departureDate, _departureTime, departureTimezone);
-        _isDepartureFilledFromNow = false;
-      }
-    }
+    _when.setScheduledTime(
+      isDeparture,
+      (hour: picked.hour, minute: picked.minute),
+    );
   }
 
-  void _setDelayed(bool isDeparture, bool delayed, TripFormModel model) {
-    setState(() {
-      if (isDeparture) {
-        _departureDelayed = delayed;
-        if (!delayed) {
-          _departureDelayMinutes = null;
-          _departureDelayCtl.clear();
-        }
-      } else {
-        _arrivalDelayed = delayed;
-        if (!delayed) {
-          _arrivalDelayMinutes = null;
-          _arrivalDelayCtl.clear();
-        }
-      }
-    });
-
-    if (!delayed) {
-      if (isDeparture) {
-        model.setDepartureDelay(false, null, null);
-      } else {
-        model.setArrivalDelay(false, null, null);
-      }
-    }
+  void _setDelayed(bool isDeparture, bool delayed) {
+    if (!delayed) _delayCtl(isDeparture).clear();
+    _when.setDelayed(isDeparture, delayed);
   }
 
-  void _onDelayMinutesChanged(
-      bool isDeparture, String value, TripFormModel model) {
-    final minutes = int.tryParse(value);
-
-    setState(() {
-      if (isDeparture) {
-        _departureDelayMinutes = minutes;
-      } else {
-        _arrivalDelayMinutes = minutes;
-      }
-    });
-
-    if (isDeparture) {
-      model.setDepartureDelay(true, null, minutes);
-    } else {
-      model.setArrivalDelay(true, null, minutes);
-    }
-  }
-
-  Future<void> _pickActualTime(bool isDeparture, TripFormModel model) async {
+  Future<void> _pickActualTime(bool isDeparture) async {
     final loc = AppLocalizations.of(context)!;
-    final scheduled =
-        isDeparture ? model.departureDateLocal : model.arrivalDateLocal;
+    final origin = _when.delayOrigin(isDeparture);
 
-    if (scheduled == null) {
+    if (origin == null) {
       AdaptiveInformationMessage.showInfo(
         loc.addTripSelectScheduledTimeFirst,
         replace: true,
@@ -619,36 +420,20 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
       return;
     }
 
-    final origin = _withoutSeconds(scheduled);
-    final minutes = isDeparture ? _departureDelayMinutes : _arrivalDelayMinutes;
-
     final picked = await showRelativeDateTimePickerDialog(
       context: context,
       title: loc.addTripRealTime,
       origin: origin,
-      initialDateTime:
-          minutes == null ? null : origin.add(Duration(minutes: minutes)),
+      initialDateTime: _when.delay(isDeparture) == null
+          ? null
+          : _when.actualTime(isDeparture),
       originDateLabel: loc.addTripOriginDayLabel,
       resetLabel: loc.addTripResetToScheduled,
     );
     if (picked == null) return;
 
-    final newMinutes = picked.difference(origin).inMinutes;
-
-    setState(() {
-      if (isDeparture) {
-        _departureDelayMinutes = newMinutes;
-        _departureDelayCtl.text = _signedText(newMinutes);
-      } else {
-        _arrivalDelayMinutes = newMinutes;
-        _arrivalDelayCtl.text = _signedText(newMinutes);
-      }
-    });
-
-    if (isDeparture) {
-      model.setDepartureDelay(false, picked, newMinutes);
-    } else {
-      model.setArrivalDelay(false, picked, newMinutes);
+    if (_when.setActualTime(isDeparture, picked)) {
+      _delayCtl(isDeparture).text = _signedText(_when.delay(isDeparture));
     }
   }
 
@@ -656,11 +441,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
      ******************** DATE ************************************
      --------------------------------------------------------------
   */
-  List<Widget> _buildDateMode(
-    AppLocalizations loc,
-    ThemeData theme,
-    TripFormModel model,
-  ) {
+  List<Widget> _buildDateMode(AppLocalizations loc, ThemeData theme) {
     return [
       TripFormCard(
         children: [
@@ -670,16 +451,16 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
             value: Text(
               formatDateTime(
                 context,
-                _departureDateOnly ?? DateTime.now(),
+                _when.dateOnly ?? DateTime.now(),
                 hasTime: false,
               ),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
-            onTap: () => _pickDateOnly(model),
+            onTap: _pickDateOnly,
           ),
-          _durationLineItem(loc, theme, model, DateType.date),
+          _durationLineItem(loc, theme, DateType.date),
         ],
       ),
       const SizedBox(height: 12),
@@ -695,38 +476,23 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
     ];
   }
 
-  /// The date-only card displays today when nothing has been picked yet, so
-  /// that default must also live in the model — otherwise validation would
-  /// reject a date the user can see and considers correct.
-  void _ensureDateOnlyDefault(TripFormModel model) {
-    if (_departureDateOnly != null) return;
-    final now = DateTime.now();
-    _departureDateOnly = DateTime(now.year, now.month, now.day);
-    model.departureDayDateOnly = _departureDateOnly;
-  }
-
-  Future<void> _pickDateOnly(TripFormModel model) async {
+  Future<void> _pickDateOnly() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _departureDateOnly ?? DateTime.now(),
+      initialDate: _when.dateOnly ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime(DateTime.now().year + 200),
     );
     if (picked == null) return;
 
-    setState(() => _departureDateOnly = picked);
-    model.departureDayDateOnly = picked;
+    _when.setDateOnly(picked);
   }
 
   /* --------------------------------------------------------------
      ******************** UNKNOWN *********************************
      --------------------------------------------------------------
   */
-  List<Widget> _buildUnknownMode(
-    AppLocalizations loc,
-    ThemeData theme,
-    TripFormModel model,
-  ) {
+  List<Widget> _buildUnknownMode(AppLocalizations loc, ThemeData theme) {
     return [
       TripFormSectionLabel(loc.addTripRoughlyWhen),
       const SizedBox(height: 8),
@@ -736,15 +502,12 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
           AppStepsTab(label: loc.addTripPast),
           AppStepsTab(label: loc.addTripFuture),
         ],
-        selectedIndex: _isPast ? 0 : 1,
-        onTabChanged: (index) {
-          setState(() => _isPast = index == 0);
-          model.isPast = _isPast;
-        },
+        selectedIndex: _when.isPast ? 0 : 1,
+        onTabChanged: (index) => _when.setPast(index == 0),
       ),
       const SizedBox(height: 16),
       TripFormCard(
-        children: [_durationLineItem(loc, theme, model, DateType.unknown)],
+        children: [_durationLineItem(loc, theme, DateType.unknown)],
       ),
     ];
   }
@@ -756,10 +519,10 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
   Widget _durationLineItem(
     AppLocalizations loc,
     ThemeData theme,
-    TripFormModel model,
     DateType type,
   ) {
-    final text = _durationText(model, type);
+    final duration = _when.duration(type);
+    final text = duration == null ? null : formatDurationFixed(duration);
 
     return _CardLineItem(
       icon: Icons.schedule,
@@ -773,20 +536,13 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
               : theme.colorScheme.onSurface,
         ),
       ),
-      onTap: () => _pickDuration(model, type),
+      onTap: () => _pickDuration(type),
     );
   }
 
-  String? _durationText(TripFormModel model, DateType type) {
-    final hour = model.durationHourByType(type);
-    final minute = model.durationMinuteByType(type);
-    if (hour == null && minute == null) return null;
-    return formatDurationFixed(
-      Duration(hours: hour ?? 0, minutes: minute ?? 0),
-    );
-  }
-
-  Future<void> _pickDuration(TripFormModel model, DateType type) async {
+  // A custom dialog (two number fields), which AdaptiveDialog cannot draw.
+  Future<void> _pickDuration(DateType type) async {
+    final model = _when.model;
     final result = await showDialog<(int?, int?)>(
       context: context,
       builder: (_) => _DurationPickerDialog(
@@ -796,8 +552,7 @@ class _AddTripWhenStepState extends State<AddTripWhenStep> {
     );
     if (result == null) return;
 
-    setState(() {});
-    model.setDuration(type, result.$1, result.$2);
+    _when.setDuration(type, result.$1, result.$2);
   }
 }
 

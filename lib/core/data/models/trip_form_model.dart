@@ -259,6 +259,11 @@ class TripFormModel extends ChangeNotifier {
   double? get price => _price;
   set price(double? value) => _price = _edited(_price, value);
 
+  /// The price as typed, with a comma or a point; no price when the text is
+  /// not a number.
+  void setPriceText(String text) =>
+      price = double.tryParse(text.replaceAll(',', '.'));
+
   DateTime? _purchaseDate;
   DateTime? get purchaseDate => _purchaseDate;
   set purchaseDate(DateTime? value) =>

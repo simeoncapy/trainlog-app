@@ -8,7 +8,8 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/features/trips_add/widgets/mini_map_box.dart';
-import 'package:trainlog_app/features/trips_add/widgets/station_endpoint_fields.dart';
+import 'package:trainlog_app/features/trips_add/material/widgets/station_endpoint_fields.dart';
+import 'package:trainlog_app/features/trips_add/route_step_controller.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
@@ -19,15 +20,31 @@ import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 /// [AppStepsTabBar] mode selector (by name / manual) in the header, the
 /// station fields (by-name search with the full-screen suggestion overlay,
 /// or manual coordinates) and a mini map below the fields. A swap button
-/// sits between the two blocks.
+/// sits between the two blocks. The ends, their swap and the station search
+/// are in [RouteStepController].
 class AddTripRouteStep extends StatelessWidget {
   const AddTripRouteStep({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => RouteStepController(
+        model: context.read<TripFormModel>(),
+        fetchStations: context.read<TrainlogProvider>().fetchStations,
+      ),
+      child: const _RouteStepBody(),
+    );
+  }
+}
+
+class _RouteStepBody extends StatelessWidget {
+  const _RouteStepBody();
+
+  @override
+  Widget build(BuildContext context) {
     final model = context.watch<TripFormModel>();
     final settings = context.watch<SettingsProvider>();
-    final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
+    final route = context.read<RouteStepController>();
     final colours = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
 
     final theme = Theme.of(context);
@@ -58,9 +75,8 @@ class AddTripRouteStep extends StatelessWidget {
           const SizedBox(height: 20),
 
           _EndpointBlock(
-            isDeparture: true,
-            model: model,
-            trainlog: trainlog,
+            route: route,
+            end: route.departure,
             vehicleType: vType,
             markerColour: routeColour,
             hasError:
@@ -73,7 +89,7 @@ class AddTripRouteStep extends StatelessWidget {
             child: Align(
               alignment: Alignment.center,
               child: IconButton(
-                onPressed: model.switchDepartureArrival,
+                onPressed: route.swap,
                 icon: const Icon(Icons.swap_vert),
                 tooltip: loc.addTripSwapTooltip,
                 style: IconButton.styleFrom(
@@ -87,9 +103,8 @@ class AddTripRouteStep extends StatelessWidget {
           ),
 
           _EndpointBlock(
-            isDeparture: false,
-            model: model,
-            trainlog: trainlog,
+            route: route,
+            end: route.arrival,
             vehicleType: vType,
             markerColour: routeColour,
             hasError: model.arrivalHasError && model.highlightArrivalErrors,
@@ -105,17 +120,15 @@ class AddTripRouteStep extends StatelessWidget {
 /// station line items and the mini map, separated by hairline dividers.
 class _EndpointBlock extends StatefulWidget {
   const _EndpointBlock({
-    required this.isDeparture,
-    required this.model,
-    required this.trainlog,
+    required this.route,
+    required this.end,
     required this.vehicleType,
     required this.markerColour,
     required this.hasError,
   });
 
-  final bool isDeparture;
-  final TripFormModel model;
-  final TrainlogProvider trainlog;
+  final RouteStepController route;
+  final RouteEndpointController end;
   final VehicleType vehicleType;
   final Color markerColour;
   final bool hasError;
@@ -125,12 +138,11 @@ class _EndpointBlock extends StatefulWidget {
 }
 
 class _EndpointBlockState extends State<_EndpointBlock> {
-  bool get isDeparture => widget.isDeparture;
-  TripFormModel get model => widget.model;
+  RouteEndpointController get end => widget.end;
+  bool get isDeparture => end.isDeparture;
   VehicleType get vehicleType => widget.vehicleType;
 
-  bool get _geoMode =>
-      isDeparture ? model.departureGeoMode : model.arrivalGeoMode;
+  bool get _geoMode => end.manual;
 
   /// Key giving the header tab bar access to the fields' state so the mode
   /// toggle behaves exactly like the deprecated inline toggle button.
@@ -197,53 +209,19 @@ class _EndpointBlockState extends State<_EndpointBlock> {
   Widget _stationFields(BuildContext context, AppLocalizations loc) {
     return StationEndpointFields(
       key: _fieldsKey,
-      trainlog: widget.trainlog,
+      route: widget.route,
+      end: end,
       vehicleType: vehicleType,
       addressDefaultText: loc.typeStationAddress(vehicleType.name),
       manualNameFieldHint: loc.manualNameStation(vehicleType.name),
-
-      initialGeoMode: _geoMode,
-      initialStationName:
-          isDeparture ? model.departureStationName : model.arrivalStationName,
-      initialLat: isDeparture ? model.departureLat : model.arrivalLat,
-      initialLng: isDeparture ? model.departureLong : model.arrivalLong,
-      initialAddress:
-          isDeparture ? model.departureAddress : model.arrivalAddress,
-
-      onChanged: (values) {
-        final lat = double.tryParse(values['lat'] ?? '');
-        final lng = double.tryParse(values['long'] ?? '');
-
-        if (isDeparture) {
-          model.setDeparture(
-            name: values['name'],
-            baseName: values['baseName'],
-            lat: lat,
-            long: lng,
-            geoMode: values['mode'] == 'geo',
-            address: values['address'],
-          );
-          model.clearDepartureError();
-        } else {
-          model.setArrival(
-            name: values['name'],
-            baseName: values['baseName'],
-            lat: lat,
-            long: lng,
-            geoMode: values['mode'] == 'geo',
-            address: values['address'],
-          );
-          model.clearArrivalError();
-        }
-      },
     );
   }
 
   Widget _miniMap(AppLocalizations loc) {
     return MiniMapBox(
       height: 120,
-      lat: isDeparture ? model.departureLat : model.arrivalLat,
-      long: isDeparture ? model.departureLong : model.arrivalLong,
+      lat: isDeparture ? end.model.departureLat : end.model.arrivalLat,
+      long: isDeparture ? end.model.departureLong : end.model.arrivalLong,
       emptyMessage: loc.enterStation(
         isDeparture ? 'departure' : 'arrival',
         vehicleType.name,
@@ -253,11 +231,7 @@ class _EndpointBlockState extends State<_EndpointBlock> {
       isCoordinateMovable: _geoMode,
       onCoordinateChanged: (lat, long) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (isDeparture) {
-            model.updateDepartureCoords(lat, long);
-          } else {
-            model.updateArrivalCoords(lat, long);
-          }
+          if (mounted) end.moveMarker(lat, long);
         });
       },
     );

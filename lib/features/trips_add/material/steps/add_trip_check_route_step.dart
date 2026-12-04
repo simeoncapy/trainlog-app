@@ -6,6 +6,7 @@ import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/features/trips_add/check_route_step_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/features/trips_add/widgets/route_itinerary_card.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
@@ -28,8 +29,9 @@ import 'package:trainlog_app/ui/models/vehicle_type_view.dart';
 ///
 /// Validation logic is unchanged from the former TripFormPath: the wizard
 /// submits the trip through [routingController] and the footer buttons are
-/// disabled while the router is loading or in error.
-class AddTripCheckRouteStep extends StatefulWidget {
+/// disabled while the router is loading or in error. The router's state is
+/// in [CheckRouteStepController].
+class AddTripCheckRouteStep extends StatelessWidget {
   final TrainlogWebPageController routingController;
   final ValueChanged<bool>? onLoading;
   final ValueChanged<bool>? onRoutingError;
@@ -42,19 +44,32 @@ class AddTripCheckRouteStep extends StatefulWidget {
   });
 
   @override
-  State<AddTripCheckRouteStep> createState() => _AddTripCheckRouteStepState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => CheckRouteStepController(
+        model: context.read<TripFormModel>(),
+        onLoading: onLoading,
+        onRoutingError: onRoutingError,
+      ),
+      child: _CheckRouteBody(routingController: routingController),
+    );
+  }
 }
 
-class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
+class _CheckRouteBody extends StatefulWidget {
+  const _CheckRouteBody({required this.routingController});
+
+  final TrainlogWebPageController routingController;
+
+  @override
+  State<_CheckRouteBody> createState() => _CheckRouteBodyState();
+}
+
+class _CheckRouteBodyState extends State<_CheckRouteBody> {
   static const _nbsp = '\u00A0'; // non-breaking space
   static const double _inlineMapHeight = 280;
 
-  bool _isNewRouter = false;
-  bool _isLoading = false;
-  bool _hasRoutingError = false;
-
-  double? _routeDistanceM;
-  double? _routeDurationS;
+  late final CheckRouteStepController _route;
 
   /// Keeps the web view subtree alive while it moves between the inline map
   /// slot and the full-screen overlay.
@@ -65,6 +80,7 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
   @override
   void initState() {
     super.initState();
+    _route = context.read<CheckRouteStepController>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       FocusManager.instance.primaryFocus?.unfocus();
     });
@@ -80,6 +96,8 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
     setState(() => _fullScreenController.hide());
   }
 
+  // Kept as its own Material dialog: AdaptiveDialog would not scroll the
+  // long help text, and would colour it differently.
   void _showHelpDialog(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
 
@@ -114,6 +132,7 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final model = context.watch<TripFormModel>();
+    context.watch<CheckRouteStepController>();
     final settings = context.watch<SettingsProvider>();
     final colours = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
 
@@ -192,71 +211,53 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
     AppLocalizations loc,
     ThemeData theme,
   ) {
-    switch (vehicleType) {
-      case VehicleType.train:
-      case VehicleType.metro:
-      case VehicleType.tram:
-        return Container(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.outline),
+    // TODO: Put FR24 options here for planes and helicopters
+    if (!CheckRouteStepController.hasRouterChoice(vehicleType)) return null;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outline),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.alt_route,
+            size: 18,
+            color: _route.isNewRouter
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
           ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.alt_route,
-                size: 18,
-                color: _isNewRouter
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              loc.addTripPathUseNewRouter,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  loc.addTripPathUseNewRouter,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => _showHelpDialog(context),
-                icon: const Icon(Icons.help_outline),
-                iconSize: 20,
-                visualDensity: VisualDensity.compact,
-                style: IconButton.styleFrom(
-                  backgroundColor: theme.colorScheme.secondaryContainer,
-                  foregroundColor: theme.colorScheme.onSecondaryContainer,
-                  shape: const CircleBorder(),
-                ),
-              ),
-              const SizedBox(width: 4),
-              AdaptiveSwitch(
-                value: _isNewRouter,
-                onChanged: (value) {
-                  setState(() {
-                    _isNewRouter = value;
-                    // Reset routing error state and metrics when switching
-                    // router: a new route computation starts.
-                    _hasRoutingError = false;
-                    _routeDistanceM = null;
-                    _routeDurationS = null;
-                  });
-                  widget.onRoutingError?.call(_hasRoutingError);
-                },
-              ),
-            ],
+            ),
           ),
-        );
-      case VehicleType.plane:
-      case VehicleType.helicopter:
-        return null; // TODO: Put FR24 options here
-      default:
-        return null;
-    }
+          IconButton(
+            onPressed: () => _showHelpDialog(context),
+            icon: const Icon(Icons.help_outline),
+            iconSize: 20,
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              backgroundColor: theme.colorScheme.secondaryContainer,
+              foregroundColor: theme.colorScheme.onSecondaryContainer,
+              shape: const CircleBorder(),
+            ),
+          ),
+          const SizedBox(width: 4),
+          AdaptiveSwitch(
+            value: _route.isNewRouter,
+            onChanged: _route.setNewRouter,
+          ),
+        ],
+      ),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -277,29 +278,18 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
           child: TrainlogRouterPage(
             tripData: model.toJson(),
             vehicleType: vType,
-            isNewRouter: _isNewRouter,
+            isNewRouter: _route.isNewRouter,
             controller: widget.routingController,
-            onRouteInfoChanged: (tripData) {
-              if (!mounted) return;
-              setState(() {
-                _routeDistanceM = tripData.distanceM;
-                _routeDurationS = tripData.durationS;
-              });
-            },
-            onLoading: (value) {
-              if (!mounted) return;
-              setState(() => _isLoading = value);
-              widget.onLoading?.call(_isLoading);
-            },
-            onRoutingError: (value) {
-              if (!mounted) return;
-              setState(() => _hasRoutingError = value);
-              widget.onRoutingError?.call(_hasRoutingError);
-            },
+            onRouteInfoChanged: (tripData) => _route.routeInfoChanged(
+              distanceM: tripData.distanceM,
+              durationS: tripData.durationS,
+            ),
+            onLoading: _route.loadingChanged,
+            onRoutingError: _route.routingErrorChanged,
           ),
         ),
 
-        if (_hasRoutingError)
+        if (_route.hasRoutingError)
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: ErrorBanner(
@@ -310,7 +300,7 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
           ),
 
         // Overlay spinner above the web page
-        if (_isLoading)
+        if (_route.isLoading)
           Positioned.fill(
             child: IgnorePointer(
               ignoring: true,
@@ -494,7 +484,7 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    final theoretical = _theoreticalDuration(model);
+    final theoretical = _route.theoreticalDuration;
 
     final rows = <Widget>[
       _SummaryRow(
@@ -527,9 +517,9 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
         ),
         label: loc.distance,
         value: _routerMetric(
-          _routeDistanceM == null
+          _route.distanceM == null
               ? null
-              : _formatDistance(_routeDistanceM!, locale),
+              : _formatDistance(_route.distanceM!, locale),
           monoValueStyle,
           notSetStyle,
         ),
@@ -556,10 +546,10 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
         ),
         label: loc.addTripSummaryEstimatedDuration,
         value: _routerMetric(
-          _routeDurationS == null
+          _route.durationS == null
               ? null
               : formatDurationFixed(
-                  Duration(seconds: _routeDurationS!.toInt())),
+                  Duration(seconds: _route.durationS!.toInt())),
           monoValueStyle,
           notSetStyle,
         ),
@@ -605,39 +595,13 @@ class _AddTripCheckRouteStepState extends State<AddTripCheckRouteStep> {
     TextStyle? notSetStyle,
   ) {
     if (value != null) return Text(value, style: monoValueStyle);
-    if (_hasRoutingError) return Text('—', style: notSetStyle);
+    if (_route.hasRoutingError) return Text('—', style: notSetStyle);
     return const ShimmerBox(width: 60, height: 16);
   }
 
   String _formatDistance(double distanceM, Locale locale) {
     final distanceFormatted = NumberFormatter.precise(distanceM / 1000, locale: locale, maxDecimals: 1);
     return '$distanceFormatted${_nbsp}km';
-  }
-
-  /// Duration derived from the user's manual time inputs: the difference of
-  /// the precise date/times (delays included, as on the when step) or the
-  /// manually entered duration for the other date modes.
-  Duration? _theoreticalDuration(TripFormModel model) {
-    switch (model.dateType) {
-      case DateType.precise:
-        if (model.departureDate == null ||
-            model.arrivalDate == null ||
-            !model.arrivalIsAfterDeparture()) {
-          return null;
-        }
-        var actual = model.arrivalDate!.difference(model.departureDate!) +
-            Duration(
-              minutes: (model.delayArrivalMinute ?? 0) -
-                  (model.delayDepartureMinute ?? 0),
-            );
-        if (actual.isNegative) actual = Duration.zero;
-        return actual;
-      case DateType.date:
-      case DateType.unknown:
-        final (hour, minute) = model.durationByType(model.dateType);
-        if (hour == null && minute == null) return null;
-        return Duration(hours: hour ?? 0, minutes: minute ?? 0);
-    }
   }
 }
 
