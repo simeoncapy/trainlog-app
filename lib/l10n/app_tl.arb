@@ -398,6 +398,7 @@
   "statisticsPartialLoadWarning": "Hindi ma-load ang statistics para sa: {types}",
   "statisticsTotalLabel": "Lahat",
   "statisticsUnitLabel": "Unit:",
+  "statisticsUnitsTitle": "Unit",
   "statisticsTitle": "Statistics",
   "statisticsFilterYear": "Taon",
   "statisticsFilterMode": "Moda",

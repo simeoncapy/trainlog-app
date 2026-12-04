@@ -1211,6 +1211,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statisticsUnitLabel => 'Unités :';
 
   @override
+  String get statisticsUnitsTitle => 'Unités';
+
+  @override
   String get statisticsTitle => 'Statistiques';
 
   @override

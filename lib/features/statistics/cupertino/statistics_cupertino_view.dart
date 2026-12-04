@@ -348,9 +348,8 @@ class _TotalFigure extends StatelessWidget {
   }
 }
 
-String _unitsTitle(BuildContext context) => AppLocalizations.of(
-  context,
-)!.statisticsUnitLabel.replaceAll(RegExp(r'\s*:\s*$'), '');
+String _unitsTitle(BuildContext context) =>
+    AppLocalizations.of(context)!.statisticsUnitsTitle;
 
 /// The scale of the units shortened to k/M/G: "1 Mm = 1 000 km"… in
 /// columns, values right-aligned, figures in Space Mono, under the title

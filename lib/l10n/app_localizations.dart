@@ -1980,6 +1980,12 @@ abstract class AppLocalizations {
   /// **'Unit:'**
   String get statisticsUnitLabel;
 
+  /// Title of the table explaining the units of the statistics (iOS), and its accessibility label. statisticsUnitLabel without its colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get statisticsUnitsTitle;
+
   /// No description provided for @statisticsTitle.
   ///
   /// In en, this message translates to:
