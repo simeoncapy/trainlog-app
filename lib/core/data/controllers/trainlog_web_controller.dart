@@ -82,7 +82,12 @@ class TrainlogWebPageController {
 
     return completer.future.timeout(
       timeout,
-      onTimeout: () => const TrainlogSubmitResult(ok: false, error: 'Submit timeout'),
+      onTimeout: () {
+        // Give up on this submit, or every later one would be refused as
+        // "already in progress".
+        if (identical(_submitCompleter, completer)) _submitCompleter = null;
+        return const TrainlogSubmitResult(ok: false, error: 'Submit timeout');
+      },
     );
   }
 
