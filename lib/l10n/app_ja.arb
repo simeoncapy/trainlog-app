@@ -20,7 +20,7 @@
   "createAccountTitle": "アカウントを作成",
   "emailLabel": "メールアドレス",
   "emailHint": "you@example.com",
-  "emailHelper": "パスワードを忘れた際に使用します",
+  "emailHelper": "メールアドレスはパスワードを忘れた際に使用します",
   "emailRequiredLabel": "メールアドレスは必須です",
   "emailValidLabel": "有効なメールアドレスを入力してください",
   "usernameLabel": "ユーザー名",
@@ -31,6 +31,7 @@
   "passwordRequiredLabel": "パスワードは必須です",
   "createAccountButtonShort": "作成",
   "createAccountPrivacyPolicy": "サインアップすることで、プライバシーポリシーに同意したことになります。",
+  "createAccountPrivacyPolicyLink": "プライバシーポリシー",
   "loginWelcomeBack": "おかえりなさい",
   "loginSubtitle": "次の旅を記録しよう",
   "loginNewHere": "初めてですか？",
@@ -480,6 +481,8 @@
 
   "inboxPageTitle": "お知らせ",
   "inboxModified": "(変更)",
+  "inboxLoadFailed": "お知らせを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "instanceChangeFailed": "このインスタンスに切り替えられませんでした。アドレスと接続を確認してください。",
   "inboxModifiedIndication": "({date}に変更)",
 
 

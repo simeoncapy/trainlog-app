@@ -7,6 +7,7 @@ import 'package:trainlog_app/ui/adaptive/adaptive_button.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/ui/adaptive/app_steps_tab_bar.dart';
+import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/widgets/localised_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -84,6 +85,19 @@ class TrainlogProjectDescription extends StatelessWidget {
 
   Widget _buttonHelper(BuildContext context, String label, Widget iconWidget, String url, {Color? background, Color? color})
   {
+    // iOS buttons are capsules; Android keeps its rounded rectangles.
+    return PlatformView(
+      material: (context) => _linkButton(context, label, iconWidget, url,
+          background: background, color: color),
+      cupertino: (context) => _linkButton(context, label, iconWidget, url,
+          background: background,
+          color: color,
+          borderRadius: BorderRadius.circular(999)),
+    );
+  }
+
+  Widget _linkButton(BuildContext context, String label, Widget iconWidget, String url, {Color? background, Color? color, BorderRadius? borderRadius})
+  {
     return SizedBox(
       width: double.infinity,
       child: AdaptiveButton.build(
@@ -104,6 +118,7 @@ class TrainlogProjectDescription extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
         elevation: 3,
         size: AdaptiveButton.large,
+        borderRadius: borderRadius,
       ),
     );
   }

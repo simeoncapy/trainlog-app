@@ -1,73 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:markdown/markdown.dart' as md;
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:trainlog_app/core/data/models/news_model.dart';
-import 'package:trainlog_app/core/providers/settings_provider.dart';
-import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/features/inbox/inbox_controller.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/widgets/error_banner.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 
-class InboxPage extends StatefulWidget {
-  const InboxPage({super.key});
-
-  static String pageTitle(BuildContext context) => AppLocalizations.of(context)!.inboxPageTitle;
+/// The inbox on Android: news cards, each opening the whole news in a
+/// full-screen dialog. The shell gives the page its app bar.
+class InboxMaterialView extends StatefulWidget {
+  const InboxMaterialView({super.key});
 
   @override
-  State<InboxPage> createState() => _InboxPageState();
+  State<InboxMaterialView> createState() => _InboxMaterialViewState();
 }
 
-class _InboxPageState extends State<InboxPage> {
-  bool _isLoading = true;
-  List<NewsModel> _newsList = [];
+class _InboxMaterialViewState extends State<InboxMaterialView> {
+  late final InboxController _controller;
+  int _failuresShown = 0;
 
   @override
   void initState() {
     super.initState();
-    _loadNews();
+    _controller = context.read<InboxController>();
+    _controller.addListener(_onChanged);
   }
 
-  Future<void> _loadNews() async {
-    final settings = context.read<SettingsProvider>();
-    final trainlog = context.read<TrainlogProvider>();
+  @override
+  void dispose() {
+    _controller.removeListener(_onChanged);
+    super.dispose();
+  }
 
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      final listNews = await trainlog.fetchNews(settings);
-      debugPrint('Fetched ${listNews.length} news items');
-      
-      if (mounted) {
-        setState(() {
-          _newsList = listNews;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error fetching news: $e');
-      if (mounted) {
-        AdaptiveInformationMessage.showInfo("Impossible to load the news");
-        setState(() {
-          _isLoading = false;
-        });
-      }
+  void _onChanged() {
+    if (_controller.failures > _failuresShown) {
+      _failuresShown = _controller.failures;
+      AdaptiveInformationMessage.showInfo(
+        AppLocalizations.of(context)!.inboxLoadFailed,
+      );
     }
   }
 
   Future<void> _newsDisplayDialog(NewsModel news) async {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final hasBeenModified = news.created != news.lastModified;
+    final hasBeenModified = InboxController.isModified(news);
     final modificationDateLabel = hasBeenModified 
                                 ? loc.inboxModifiedIndication(formatDateTime(context, news.lastModified)) 
                                 : "";
-    final isAdmin = news.author == "admin";
+    final isAdmin = InboxController.isAdmin(news);
 
     await showDialog(
       context: context,
@@ -132,9 +117,9 @@ class _InboxPageState extends State<InboxPage> {
     AppLocalizations loc, 
     ThemeData theme,
   ) {
-    final hasBeenModified = news.created != news.lastModified;
+    final hasBeenModified = InboxController.isModified(news);
     final modificationDateLabel = hasBeenModified ? " ${loc.inboxModified}" : "";
-    final isAdmin = news.author == "admin";
+    final isAdmin = InboxController.isAdmin(news);
 
     return Card(
       child: ListTile(
@@ -180,7 +165,7 @@ class _InboxPageState extends State<InboxPage> {
             // Rendered Markdown cannot be cut at 3 lines, so the preview shows
             // the same text with the Markdown syntax removed.
             Text(
-              _markdownToPlainText(news.content),
+              InboxController.plainText(news.content),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             )
@@ -189,9 +174,7 @@ class _InboxPageState extends State<InboxPage> {
         isThreeLine: true,
         onTap: () {          
           _newsDisplayDialog(news);
-          setState(() {
-            news.haveBeenRead();
-          });
+          _controller.markRead(news);
         },
       ),
     );
@@ -215,14 +198,6 @@ class _InboxPageState extends State<InboxPage> {
         },
       ),
     ]);
-  }
-
-  static String _markdownToPlainText(String markdown) {
-    final nodes = md.Document().parseLines(markdown.split('\n'));
-    return nodes
-        .map((node) => node.textContent.replaceAll(RegExp(r'\s+'), ' ').trim())
-        .where((text) => text.isNotEmpty)
-        .join(' ');
   }
 
   Container _authorBadgeHelper(bool isAdmin, ThemeData theme, String author) {
@@ -259,10 +234,15 @@ class _InboxPageState extends State<InboxPage> {
 
     // The surrounding app bar (and back button) is provided by the shell, the
     // same way it is for the other pages — see material/cupertino shell.
-    return _bodyHelper(locale, loc, theme);
+    return _bodyHelper(context.watch<InboxController>(), locale, loc, theme);
   }
 
-  Padding _bodyHelper(String locale, AppLocalizations loc, ThemeData theme) {
+  Padding _bodyHelper(
+    InboxController inbox,
+    String locale,
+    AppLocalizations loc,
+    ThemeData theme,
+  ) {
     return Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
@@ -276,13 +256,13 @@ class _InboxPageState extends State<InboxPage> {
               SizedBox(height: 8,)
             ],
             Expanded(
-              child: _isLoading
+              child: inbox.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : ListView.builder(
                     //padding: const EdgeInsets.only(bottom: 80), // Avoid the last item to be hidden by the FAB
-                    itemCount: _newsList.length,
+                    itemCount: inbox.news.length,
                     itemBuilder: (context, index) {
-                      final record = _newsList[index];
+                      final record = inbox.news[index];
 
                       return _newsTile(record, loc, theme);
                     },

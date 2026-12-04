@@ -1,13 +1,18 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trainlog_app/features/user/cupertino/session_expiry_cupertino.dart';
 import 'package:trainlog_app/features/user/session_expiry_host.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+
+import 'package:trainlog_app/ui/design.dart';
+import 'package:trainlog_app/utils/platform_utils.dart';
 
 import 'fake_trainlog_server.dart';
 
@@ -63,6 +68,11 @@ Future<void> _submitPassword(WidgetTester tester, String password) async {
 }
 
 void main() {
+  // These tests drive the Material widgets; on a Mac the native design
+  // would be the iOS one.
+  setUp(() => AppPlatform.debugDesignOverride = DesignLanguage.material);
+  tearDown(() => AppPlatform.debugDesignOverride = null);
+
   testWidgets('banner over the local data, sheet from the banner', (tester) async {
     await _expiredApp(tester, signedIn: () => false);
 
@@ -136,5 +146,22 @@ void main() {
     expect(find.text('Session expired'), findsNothing);
     expect(find.text('Session expired: your trips are not synced'), findsNothing);
     expect(find.text('trips'), findsOneWidget);
+  });
+
+  testWidgets('iOS: the glass sheet says a wrong password', (tester) async {
+    AppPlatform.debugDesignOverride = DesignLanguage.cupertino;
+    await _expiredApp(tester, signedIn: () => false);
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogInAgainSheetCupertino), findsOneWidget);
+
+    await tester.enterText(find.byType(CupertinoTextField).last, 'wrong');
+    // No runAsync here: the iOS sheet's fonts would then be fetched for
+    // real (and fail) while the fake server answers.
+    await tester.tap(find.byKey(const ValueKey('auth-submit')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Incorrect password'), findsOneWidget);
   });
 }

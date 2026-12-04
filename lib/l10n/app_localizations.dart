@@ -225,7 +225,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailHelper.
   ///
   /// In en, this message translates to:
-  /// **'In case you forget your password'**
+  /// **'Your email is used in case you forget your password'**
   String get emailHelper;
 
   /// No description provided for @emailRequiredLabel.
@@ -287,6 +287,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By signing up, you agree to our Privacy Policy.'**
   String get createAccountPrivacyPolicy;
+
+  /// The words of createAccountPrivacyPolicy shown as a link; must appear in that sentence exactly as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get createAccountPrivacyPolicyLink;
 
   /// No description provided for @loginWelcomeBack.
   ///
@@ -2799,6 +2805,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'(modified)'**
   String get inboxModified;
+
+  /// No description provided for @inboxLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the news. Check your connection and try again.'**
+  String get inboxLoadFailed;
+
+  /// No description provided for @instanceChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t switch to this instance. Check the address and your connection.'**
+  String get instanceChangeFailed;
 
   /// The date of modification of a message
   ///

@@ -23,7 +23,7 @@
   "createAccountTitle": "Create your account",
   "emailLabel": "Email",
   "emailHint": "you@example.com",
-  "emailHelper": "In case you forget your password",
+  "emailHelper": "Your email is used in case you forget your password",
   "emailRequiredLabel": "Email is required",
   "emailValidLabel": "Enter a valid email",
   "usernameLabel": "Username",
@@ -34,6 +34,10 @@
   "passwordRequiredLabel": "Password is required",
   "createAccountButtonShort": "Create",
   "createAccountPrivacyPolicy": "By signing up, you agree to our Privacy Policy.",
+  "createAccountPrivacyPolicyLink": "Privacy Policy",
+  "@createAccountPrivacyPolicyLink": {
+    "description": "The words of createAccountPrivacyPolicy shown as a link; must appear in that sentence exactly as written."
+  },
   "loginWelcomeBack": "Welcome back",
   "loginSubtitle": "Log your next journey",
   "loginNewHere": "New here?",
@@ -897,6 +901,8 @@
 
   "inboxPageTitle": "News & Updates",
   "inboxModified": "(modified)",
+  "inboxLoadFailed": "Couldn't load the news. Check your connection and try again.",
+  "instanceChangeFailed": "Couldn't switch to this instance. Check the address and your connection.",
   "inboxModifiedIndication": "(modified on {date})",
   "@inboxModifiedIndication": {
     "description": "The date of modification of a message",
