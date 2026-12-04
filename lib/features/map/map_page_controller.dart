@@ -91,6 +91,9 @@ class MapPageController extends ChangeNotifier {
 
   String _query = '';
   List<LocationSearchResult> _results = const [];
+
+  /// The trimmed query [_results] answer, null before any answer.
+  String? _resultsQuery;
   bool _isSearching = false;
 
   /// Camera moves for the view to do.
@@ -111,16 +114,28 @@ class MapPageController extends ChangeNotifier {
 
   /// The search as typed.
   String get query => _query;
-  List<LocationSearchResult> get results => _results;
+
+  /// The places found for [query]. Empty while the answer for what is typed
+  /// now is awaited: the results of an older query are not shown under it.
+  List<LocationSearchResult> get results => _answersQuery ? _results : const [];
+
+  /// A search for [query] is pending (typing pause) or running.
   bool get isSearching => _isSearching;
+
+  /// [_results] are the answer to what is typed now.
+  bool get _answersQuery => _resultsQuery == _query.trim();
 
   /// The place search is open.
   bool get searchOpen => _searchOpen;
   bool _searchOpen = false;
 
-  /// A search was typed and found nothing.
+  /// The search for what is typed now has answered, with nothing. False
+  /// while that search is pending or running.
   bool get hasNoResult =>
-      !_isSearching && _results.isEmpty && _query.trim().isNotEmpty;
+      !_isSearching &&
+      _answersQuery &&
+      _results.isEmpty &&
+      _query.trim().isNotEmpty;
 
   // ── Location ──────────────────────────────────────────────────────────
 
@@ -244,6 +259,7 @@ class MapPageController extends ChangeNotifier {
     _searchRequestId++;
     _query = '';
     _results = const [];
+    _resultsQuery = null;
     _isSearching = false;
     notifyListeners();
   }
@@ -259,11 +275,22 @@ class MapPageController extends ChangeNotifier {
     }
   }
 
-  /// Typed: searches once typing pauses.
+  /// Typed: searches once typing pauses. The search counts as running from
+  /// the keystroke, so "no result" is not reported during the pause, and a
+  /// running search for what was typed before is dropped.
   void queryChanged(String query) {
     _query = query;
     _debounce?.cancel();
-    _debounce = Timer(searchDebounce, () => _runSearch(query));
+    _searchRequestId++;
+
+    if (query.trim().isEmpty) {
+      _results = const [];
+      _resultsQuery = null;
+      _isSearching = false;
+    } else {
+      _isSearching = true;
+      _debounce = Timer(searchDebounce, () => _runSearch(query));
+    }
     notifyListeners();
   }
 
@@ -279,6 +306,7 @@ class MapPageController extends ChangeNotifier {
 
     if (query.trim().isEmpty) {
       _results = const [];
+      _resultsQuery = null;
       _isSearching = false;
       notifyListeners();
       return;
@@ -292,6 +320,7 @@ class MapPageController extends ChangeNotifier {
     if (_disposed || requestId != _searchRequestId) return;
 
     _results = results;
+    _resultsQuery = query.trim();
     _isSearching = false;
     notifyListeners();
   }
