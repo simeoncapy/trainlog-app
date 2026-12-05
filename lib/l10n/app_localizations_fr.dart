@@ -406,7 +406,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer aussi tous les Géomémo';
 
   @override
-  String get settingsCacheClearedMessage => 'Cache vidé avec succes.';
+  String get settingsCacheClearedMessage => 'Cache vidé avec succès.';
 
   @override
   String get settingsDisplayUserMarker => 'Afficher votre position';
