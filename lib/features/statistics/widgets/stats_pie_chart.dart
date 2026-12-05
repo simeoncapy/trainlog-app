@@ -27,6 +27,7 @@ class StatsPieChart extends StatefulWidget {
     this.baseUnitFor,
     this.labelBuilder,
     this.otherLabel,
+    this.totalText,
     this.interactive = true,
     this.showLegend = true,
     this.sectionsSpace = 2,
@@ -42,6 +43,12 @@ class StatsPieChart extends StatefulWidget {
   final String Function(double value)? baseUnitFor;
   final String Function(String key)? labelBuilder;
   final String? otherLabel;
+
+  /// The total shown in the centre when nothing is selected, written like
+  /// the total above the chart. Without it, the sum of [stats] is scaled
+  /// like the slices, which can read differently (other unit prefix, raw
+  /// duration base).
+  final String? totalText;
 
   final bool interactive;
   final bool showLegend;
@@ -150,7 +157,9 @@ class _StatsPieChartState extends State<StatsPieChart> {
     Widget center() {
       final i = selected;
       final label = i == null ? loc.statisticsTotalLabel : labelOf(i);
-      final value = i == null ? fmt(total) : fmt(totalOf(i));
+      final value = i == null
+          ? (widget.totalText ?? fmt(total))
+          : fmt(totalOf(i));
       final e = i == null ? null : entries[i].value;
       return SizedBox(
         width: widget.centerSpaceRadius * 2 - 12,

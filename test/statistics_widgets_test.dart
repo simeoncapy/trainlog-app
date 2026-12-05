@@ -130,6 +130,16 @@ void main() {
       expect(find.text("17 Mm"), findsOneWidget); // total in the centre
     });
 
+    testWidgets('the centre shows the given total text, as above the chart', (tester) async {
+      await tester.pumpWidget(_wrap(StatsPieChart(
+        stats: stats,
+        baseUnit: "km",
+        otherLabel: "Other",
+        totalText: "17.0 k km",
+      )));
+      expect(find.text("17.0 k km"), findsOneWidget);
+    });
+
     testWidgets('tapping a legend row selects it, tapping again clears', (tester) async {
       await pumpPie(tester);
       expect(find.text("SNCF"), findsOneWidget);

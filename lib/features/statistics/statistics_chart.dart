@@ -172,6 +172,8 @@ class StatisticsChart extends StatelessWidget {
       case StatisticsView.pie:
         return StatsPieChart(
           stats: statsShort,
+          // Same text as the total above the chart.
+          totalText: p.totalFormatted(context),
           baseUnit: baseUnit,
           unitsByFactor: unitMap,
           baseUnitFor: baseUnitFor,
