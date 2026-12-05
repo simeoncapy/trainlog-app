@@ -76,6 +76,7 @@ class PolylineProvider extends ChangeNotifier {
   Set<VehicleType> _selectedTypes = {};
   Set<VehicleType> _userDeselectedTypes = {};
   Set<VehicleType> _lastAvailableTypes = {};
+  Set<int> _lastAvailableYears = {};
 
   bool _filtersLoadedFromSettings = false;
 
@@ -214,9 +215,14 @@ class PolylineProvider extends ChangeNotifier {
   /// This is important after trip reloads:
   /// - if new types appear, they should be auto-selected unless explicitly deselected
   /// - if selected years disappear, the filter should fall back safely
-  void _reconcileFiltersWithTrips() {
+  ///
+  /// Returns whether the year/type universe the filter depends on changed since
+  /// the last reconcile. Callers that are not already rebuilding the rendered
+  /// list (a plain trips notify without a revision bump) use the result to know
+  /// they must re-filter the in-memory polylines in place.
+  bool _reconcileFiltersWithTrips() {
     final trips = _trips;
-    if (trips == null) return;
+    if (trips == null) return false;
 
     final availableYears = trips.years.toSet();
     final availableTypes = trips.vehicleTypes.toSet();
@@ -249,7 +255,12 @@ class PolylineProvider extends ChangeNotifier {
       _selectedTypes.addAll(newlyAdded.difference(_userDeselectedTypes));
     }
 
+    final inputsChanged =
+        !setEquals(_lastAvailableYears, availableYears) ||
+        !setEquals(_lastAvailableTypes, availableTypes);
+    _lastAvailableYears = availableYears;
     _lastAvailableTypes = availableTypes;
+    return inputsChanged;
   }
 
   // ============================================================================
@@ -430,6 +441,13 @@ class PolylineProvider extends ChangeNotifier {
     if (newRevision != _lastTripsPolylineRevision) {
       _lastTripsPolylineRevision = newRevision;
       unawaited(reload(ignoreCache: true));
+    } else if (_reconcileFiltersWithTrips()) {
+      // The source paths are already in memory but the year/type universe the
+      // filter reads changed without a path revision — the classic case is the
+      // derived year/type lists finishing after the first polyline load. A full
+      // reload is unnecessary (and a path-only notify would miss it): just
+      // re-filter the loaded polylines in place so the map does not stay empty.
+      _rebuildRenderedPolylines(notify: true);
     }
   }
 
