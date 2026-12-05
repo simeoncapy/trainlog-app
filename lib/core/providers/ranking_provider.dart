@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/data/models/ranking_model.dart';
 import 'package:trainlog_app/core/data/models/ranking.dart';
+import 'package:trainlog_app/core/providers/session_recovery_reload.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 
 /// Drives the native Ranking feature: which leaderboard is shown, how it is
@@ -13,10 +14,12 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 /// [RankingDisplayEntry.rank] is computed from the active [sortUnit] (highest
 /// first) and is independent of the display-only [alphabetical] / [descending]
 /// toggles.
-class RankingProvider extends ChangeNotifier {
+class RankingProvider extends ChangeNotifier with SessionRecoveryReload {
   final TrainlogProvider _trainlog;
 
-  RankingProvider(this._trainlog);
+  RankingProvider(this._trainlog) {
+    initSessionRecovery(_trainlog, load);
+  }
 
   // ── UI state ───────────────────────────────────────────────────────────────
 

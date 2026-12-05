@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/statistics_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 
 /// Serves canned stats per vehicle; vehicles in [failing] throw.
-class _FakeTrainlog implements TrainlogProvider {
+class _FakeTrainlog extends ChangeNotifier implements TrainlogProvider {
   _FakeTrainlog(this.stats, {this.failing = const {}});
 
   final Map<VehicleType, Map<String, dynamic>> stats;
@@ -32,6 +33,9 @@ class _FakeTrainlog implements TrainlogProvider {
     }
     return (data: data, errors: errors);
   }
+
+  @override
+  bool get sessionExpired => false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

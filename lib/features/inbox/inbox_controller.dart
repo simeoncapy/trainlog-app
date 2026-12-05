@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:markdown/markdown.dart' as md;
 
 import 'package:trainlog_app/core/data/models/news_model.dart';
+import 'package:trainlog_app/core/providers/session_recovery_reload.dart';
+import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 
 /// State of the inbox (Trainlog's news): the news list, loading and failure,
 /// and which news are still unread.
@@ -9,8 +11,9 @@ import 'package:trainlog_app/core/data/models/news_model.dart';
 /// The news come from [fetch], which also moves the "last visit" date to now:
 /// a second fetch would see every news as read. A reload (pull to refresh)
 /// therefore keeps the news that were new and not opened yet as new.
-class InboxController extends ChangeNotifier {
-  InboxController(this.fetch) {
+class InboxController extends ChangeNotifier with SessionRecoveryReload {
+  InboxController(this.fetch, {TrainlogProvider? auth}) {
+    if (auth != null) initSessionRecovery(auth, load);
     load();
   }
 

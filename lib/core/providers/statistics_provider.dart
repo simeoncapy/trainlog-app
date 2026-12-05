@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/core/providers/session_recovery_reload.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 
@@ -41,9 +42,12 @@ enum GraphUnit {
   }
 }
 
-class StatisticsProvider extends ChangeNotifier {
+class StatisticsProvider extends ChangeNotifier
+    with SessionRecoveryReload {
   StatisticsProvider(this._trainlog, {List<VehicleType> allVehicles = const []})
-      : _allVehicles = _fetchableVehicles(allVehicles);
+      : _allVehicles = _fetchableVehicles(allVehicles) {
+    initSessionRecovery(_trainlog, load);
+  }
 
   /// Vehicle selected when the page opens. `null` merges all modes.
   /// Set to e.g. `VehicleType.train` if fetching every mode is too slow.

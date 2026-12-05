@@ -23,6 +23,9 @@ class _FakeTrainlog extends ChangeNotifier implements TrainlogProvider {
   String? get username => 'me';
 
   @override
+  bool get sessionExpired => false;
+
+  @override
   Future<RankingResult<LeaderboardEntry>> fetchRankingAll() async =>
       RankingResult([
         for (final (name, km) in [

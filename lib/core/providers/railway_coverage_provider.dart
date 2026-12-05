@@ -4,6 +4,7 @@ import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/data/models/ranking_model.dart';
+import 'package:trainlog_app/core/providers/session_recovery_reload.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/flag_cache.dart';
 
@@ -37,7 +38,8 @@ typedef RailUserStanding = ({int rank, int contenders, int ledCount});
 /// (the `train_countries` leaderboard). The competitive ordering — highest
 /// coverage first, ties broken alphabetically — is the default; the
 /// alphabetical and direction toggles are display-only.
-class RailwayCoverageProvider extends ChangeNotifier {
+class RailwayCoverageProvider extends ChangeNotifier
+    with SessionRecoveryReload {
   final TrainlogProvider _trainlog;
 
   /// Optional flag cache; when provided, every area's flag is preloaded in the
@@ -45,7 +47,9 @@ class RailwayCoverageProvider extends ChangeNotifier {
   final FlagCache? _flagCache;
 
   RailwayCoverageProvider(this._trainlog, {FlagCache? flagCache})
-      : _flagCache = flagCache;
+      : _flagCache = flagCache {
+    initSessionRecovery(_trainlog, load);
+  }
 
   // ── UI state ───────────────────────────────────────────────────────────────
 
