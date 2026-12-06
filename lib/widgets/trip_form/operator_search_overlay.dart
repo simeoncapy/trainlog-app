@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/features/trips_add/material/widgets/full_screen_search_overlay.dart';
@@ -16,7 +18,15 @@ import 'package:trainlog_app/widgets/trip_form/operator_tiles.dart';
 /// A typed query that matches no known operator can still be committed as a
 /// custom operator through the dashed action shown under the search field.
 class OperatorSearchOverlay {
-  OperatorSearchOverlay({required this.onSelected, this.onClosed});
+  OperatorSearchOverlay({
+    required this.onSelected,
+    this.onClosed,
+    this.searchPause = const Duration(milliseconds: 150),
+  });
+
+  /// Wait after the last keystroke before searching, so fast typing does
+  /// not run a search per letter.
+  final Duration searchPause;
 
   /// Called with the operator name the user picked, typed or submitted.
   final ValueChanged<String> onSelected;
@@ -28,6 +38,7 @@ class OperatorSearchOverlay {
   final FocusNode _focusNode = FocusNode();
 
   OverlayEntry? _entry;
+  Timer? _searchTimer;
   List<String> _results = const [];
   TrainlogProvider? _trainlog;
 
@@ -47,15 +58,19 @@ class OperatorSearchOverlay {
   }
 
   void close() {
+    _searchTimer?.cancel();
+    // Unfocus while the field is still in the tree, so the keyboard closes
+    // (and the page gets its space back) before the field goes away.
+    _focusNode.unfocus();
     _entry?.remove();
     _entry = null;
     _controller.clear();
     _results = const [];
-    _focusNode.unfocus();
     onClosed?.call();
   }
 
   void dispose() {
+    _searchTimer?.cancel();
     _entry?.remove();
     _entry = null;
     _controller.dispose();
@@ -63,11 +78,21 @@ class OperatorSearchOverlay {
   }
 
   void _onTextChanged(String value) {
+    _searchTimer?.cancel();
     final query = value.trim();
-    _results = query.isEmpty
-        ? const []
-        : _trainlog?.getClosestOperators(query, limit: 10) ?? const [];
+    if (query.isEmpty) {
+      _results = const [];
+      _entry?.markNeedsBuild();
+      return;
+    }
+    // The "add as custom" row follows the text at once; the results follow
+    // once typing pauses.
     _entry?.markNeedsBuild();
+    _searchTimer = Timer(searchPause, () {
+      if (_entry == null) return;
+      _results = _trainlog?.getClosestOperators(query, limit: 10) ?? const [];
+      _entry?.markNeedsBuild();
+    });
   }
 
   /// Commits a raw string, matching it to a known operator when the typed

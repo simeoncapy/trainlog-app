@@ -4,6 +4,7 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:flutter/foundation.dart';
+import 'package:trainlog_app/core/data/closest_names.dart';
 import 'package:trainlog_app/core/data/models/location_search_result.dart';
 import 'package:trainlog_app/core/data/models/news_model.dart';
 import 'package:trainlog_app/core/data/models/pre_record_model.dart';
@@ -531,79 +532,22 @@ class TrainlogProvider extends ChangeNotifier {
 
   /// Return up to [limit] operators that match [query] by
   /// substring match first, then fuzzy Levenshtein distance.
+  ///
+  /// Called on every keystroke of the operator searches: the matcher (with
+  /// the lower-case names) is built once per operator list.
   List<String> getClosestOperators(String query, {int limit = 10}) {
     if (query.isEmpty) return [];
-
-    final q = query.toLowerCase();
-
-    // All available operators (keys of _listOperatorsLogoUrl)
-    final ops = _listOperatorsLogoUrl.keys.toList();
-    if (ops.isEmpty) return [];
-
-    // 1) SUBSTRING MATCHES (higher priority)
-    final substringMatches = ops
-        .where((op) => op.toLowerCase().contains(q))
-        .toList();
-
-    // If enough matches found, return top results
-    if (substringMatches.length >= limit) {
-      substringMatches.sort(
-        (a, b) => a.toLowerCase().indexOf(q).compareTo(b.toLowerCase().indexOf(q)),
-      );
-      return substringMatches.take(limit).toList();
+    final source = _listOperatorsLogoUrl;
+    if (!identical(source, _closestOperatorsSource) ||
+        _closestOperators == null) {
+      _closestOperators = ClosestNames(source.keys);
+      _closestOperatorsSource = source;
     }
-
-    // 2) FUZZY MATCHES (Levenshtein distance)
-    final fuzzyMatches = <String, int>{};
-
-    for (final op in ops) {
-      final dist = _levenshteinDistance(q, op.toLowerCase());
-      fuzzyMatches[op] = dist;
-    }
-
-    // Sort by closeness (smallest distance first)
-    final sortedFuzzy = fuzzyMatches.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
-
-    // Combine substring + fuzzy (without duplicates)
-    final combined = [
-      ...substringMatches,
-      ...sortedFuzzy.map((e) => e.key).where((op) => !substringMatches.contains(op))
-    ];
-
-    return combined.take(limit).toList();
+    return _closestOperators!.search(query, limit: limit);
   }
 
-  /// Basic Levenshtein distance implementation.
-  int _levenshteinDistance(String s, String t) {
-    if (s == t) return 0;
-    if (s.isEmpty) return t.length;
-    if (t.isEmpty) return s.length;
-
-    final m = s.length;
-    final n = t.length;
-
-    final dp = List<List<int>>.generate(
-      m + 1,
-      (_) => List<int>.filled(n + 1, 0),
-    );
-
-    for (int i = 0; i <= m; i++) dp[i][0] = i;
-    for (int j = 0; j <= n; j++) dp[0][j] = j;
-
-    for (int i = 1; i <= m; i++) {
-      for (int j = 1; j <= n; j++) {
-        final cost = s[i - 1] == t[j - 1] ? 0 : 1;
-        dp[i][j] = [
-          dp[i - 1][j] + 1,     // deletion
-          dp[i][j - 1] + 1,     // insertion
-          dp[i - 1][j - 1] + cost, // replacement
-        ].reduce((a, b) => a < b ? a : b);
-      }
-    }
-
-    return dp[m][n];
-  }
+  ClosestNames? _closestOperators;
+  Map<String, String>? _closestOperatorsSource;
 
   String _normalize(String input) {
     // Decompose Unicode characters (NFD)

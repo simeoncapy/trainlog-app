@@ -457,6 +457,29 @@ void main() {
       expect(find.text('SNCF'), findsNothing);
     });
 
+    testWidgets('the search waits for a pause in typing; picking closes the keyboard', (
+      tester,
+    ) async {
+      await _pump(tester, const AddTripOperatorStep());
+      await tester.tap(find.byType(TextFormField));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField).last, 'sn');
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('SNCF'), findsNothing); // still typing
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('SNCF'), findsOneWidget);
+
+      final input = tester.testTextInput;
+      expect(input.isVisible, isTrue);
+      await tester.tap(find.text('SNCF'));
+      await tester.pumpAndSettle();
+      expect(_model.selectedOperators, ['SNCF']);
+      expect(input.isVisible, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the search adds a known or a custom operator', (
       tester,
     ) async {
