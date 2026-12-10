@@ -225,6 +225,19 @@ class TripsProvider extends ChangeNotifier {
     if (locale != null) _locale = locale;
     debugLog('TripsProvider: sync start (hardRefresh=$hardRefresh, silent=$silentSync)');
 
+    // A user-scoped fetch needs a username (e.g. `/u/<user>/export`). If the
+    // session came back authenticated but without a recoverable username, do
+    // not hammer the server with an empty-user request — fall back on whatever
+    // the local database already holds so the UI is never left empty.
+    final username = _username;
+    if (username == null || username.isEmpty) {
+      debugPrint('🛑 loadNecessaryTripsData: no username — skipping server sync');
+      _loading = false;
+      notifyListeners();
+      if (_repository == null) await _loadLocalDbAfterFailedSync();
+      return TripsSyncResult.failed;
+    }
+
     DateTime? lastRefresh = hardRefresh ? null : _settings!.lastFetchingTrips;
     if(lastRefresh == forceRefreshDate.toUtc()) lastRefresh = null; // treat forceRefreshDate as hard refresh
 

@@ -369,6 +369,16 @@ class TrainlogProvider extends ChangeNotifier {
           }
         }
 
+// 3) Server confirms a session but no username could be recovered: the
+        // session is not usable for any user-scoped request (which would build
+        // `/u//…`). Treat it like an expired session — keep the local data, but
+        // surface the login-again banner and gate server calls on logging back
+        // in — instead of presenting a broken signed-in app.
+        if (_username == null) {
+          debugLog('Session restore: authenticated but no recoverable username '
+              '→ treated as expired');
+          _sessionExpired = true;
+        }
         // Not needed for the first screen: operator logos fall back to a
         // placeholder until this completes.
         if (_username != null && !_sessionExpired) unawaited(reloadOperatorList());
