@@ -11,7 +11,7 @@ import device_info_plus
 import firebase_analytics
 import firebase_core
 import firebase_crashlytics
-import flutter_inappwebview_macos
+import flutter_inappwebview_forge_macos
 import flutter_secure_storage_darwin
 import geolocator_apple
 import just_audio

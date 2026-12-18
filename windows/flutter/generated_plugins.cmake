@@ -4,7 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   firebase_core
-  flutter_inappwebview_windows
+  flutter_inappwebview_forge_windows
   flutter_secure_storage_windows
   geolocator_windows
   share_plus

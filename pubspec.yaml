@@ -41,7 +41,7 @@ dependencies:
   unorm_dart: ^0.3.2
   lat_lng_to_timezone: ^0.2.0
   timezone: ^0.11.2
-  flutter_inappwebview: ^6.1.5
+  flutter_inappwebview_forge: ^2.1.79
   url_launcher: ^6.2.6
   flutter_widget_from_html: ^0.17.4
   markdown: ^7.3.1

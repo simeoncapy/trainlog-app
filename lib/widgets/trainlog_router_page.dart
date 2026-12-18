@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart' hide debugLog;
+import 'package:flutter_inappwebview_forge/flutter_inappwebview_forge.dart' hide debugLog;
 import 'package:provider/provider.dart';
 
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';

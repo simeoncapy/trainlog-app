@@ -1,4 +1,4 @@
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_inappwebview_forge/flutter_inappwebview_forge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 
