@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trainlog_app/data/models/trips.dart';
+import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/trip_details_common.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 
@@ -27,11 +27,7 @@ class TripDetailsNotes extends StatelessWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: detailSurfaceColor(context),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: detailBorderColor(context)),
-          ),
+          decoration: detailFillDecoration(context),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,7 +40,6 @@ class TripDetailsNotes extends StatelessWidget {
                 child: Text(
                   note,
                   style: TextStyle(
-                    fontStyle: FontStyle.italic,
                     color: muted,
                     height: 1.35,
                   ),

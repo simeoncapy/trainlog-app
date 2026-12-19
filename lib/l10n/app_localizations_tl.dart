@@ -69,7 +69,8 @@ class AppLocalizationsTl extends AppLocalizations {
   String get emailHint => 'ikaw@example.com';
 
   @override
-  String get emailHelper => 'Kung sakali nakalimutan ang password';
+  String get emailHelper =>
+      'Ginagamit ang email kung sakaling makalimutan mo ang password';
 
   @override
   String get emailRequiredLabel => 'Kailangan ang email';
@@ -101,6 +102,9 @@ class AppLocalizationsTl extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'Sa pag sign up, sumasang-ayon ka sa aming Privacy Policy.';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'Privacy Policy';
 
   @override
   String get loginWelcomeBack => 'Maligayang pagbabalik';
@@ -327,6 +331,12 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get settingsSystem => 'Sistema';
+
+  @override
+  String get settingsMapTheme => 'Tema ng mapa';
+
+  @override
+  String get settingsMapThemeFollowApp => 'Auto';
 
   @override
   String get settingsMapPathDisplayOrder =>
@@ -556,6 +566,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get rankingSortAlphabetical => 'Ayusin ayon sa alpabeto';
 
   @override
+  String get rankingSortMenu => 'Ayusin';
+
+  @override
   String get rankingSortByValue => 'Ayusin ayon sa halaga';
 
   @override
@@ -646,10 +659,13 @@ class AppLocalizationsTl extends AppLocalizations {
   String get menuYouTitle => 'Ikaw';
 
   @override
-  String get menuExploreSectionTitle => 'TUKLASIN';
+  String get menuExploreSectionTitle => 'Tuklasin';
 
   @override
-  String get menuMenuSectionTitle => 'MENU';
+  String get menuMenuSectionTitle => 'Menu';
+
+  @override
+  String get menuShareProfile => 'Ibahagi ang profile';
 
   @override
   String get menuInboxTitle => 'Inbox';
@@ -688,6 +704,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get mapFilterVehicleTypeNoneBtn => 'Wala';
 
   @override
+  String get filterSelectAll => 'Piliin lahat';
+
+  @override
+  String get filterDeselectAll => 'Alisin lahat';
+
+  @override
   String get mapFilterTitle => 'I-filter ang mapa';
 
   @override
@@ -704,6 +726,18 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get mapFilterUnknownPast => 'Hindi alam na nakaraan';
+
+  @override
+  String filterTripCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count byahe',
+      one: '1 byahe',
+      zero: 'Walang byahe',
+    );
+    return '$_temp0';
+  }
 
   @override
   String mapFilterShowTrips(num count) {
@@ -914,6 +948,18 @@ class AppLocalizationsTl extends AppLocalizations {
       'Mga biyahe lang sa eksaktong araw na ito';
 
   @override
+  String get tripsSearchFilterCustom => 'Custom';
+
+  @override
+  String get tripsSearchFilterCustomMenu => 'Custom…';
+
+  @override
+  String get tripsSearchFilterAny => 'Lahat';
+
+  @override
+  String get tripsSearchFilterNoDate => 'Wala';
+
+  @override
   String get tripsSearchFilterCountries => 'Mga bansa';
 
   @override
@@ -1096,6 +1142,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get statisticsTripsUnitBase => 'byahe';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'byahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => 'isang libong byahe';
 
   @override
@@ -1122,7 +1178,19 @@ class AppLocalizationsTl extends AppLocalizations {
   String get statisticsUnitLabel => 'Unit:';
 
   @override
+  String get statisticsUnitsTitle => 'Unit';
+
+  @override
   String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsFilterYear => 'Taon';
+
+  @override
+  String get statisticsFilterMode => 'Moda';
+
+  @override
+  String get statisticsFilterUnit => 'Yunit';
 
   @override
   String get statisticsViewBar => 'Bar';
@@ -1195,6 +1263,33 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addTripSkipButton => 'Laktawan — hindi ko alam';
 
   @override
+  String get addTripSkipShort => 'Laktawan';
+
+  @override
+  String get addTripScheduled => 'Nakaiskedyul';
+
+  @override
+  String get addTripDelayMinutes => 'Pagkaantala (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Ilagay sa mapa';
+
+  @override
+  String get addTripPlaceDeparture => 'Ilagay ang pag-alis';
+
+  @override
+  String get addTripPlaceArrival => 'Ilagay ang pagdating';
+
+  @override
+  String get addTripConfirmPoint => 'Gamitin ang puntong ito';
+
+  @override
+  String get addTripPlacedOnMap => 'Inilagay sa mapa';
+
+  @override
+  String get addTripCurrency => 'Pera';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Gusto mo umexit?';
 
   @override
@@ -1253,6 +1348,15 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Departure pagkatapos ng arrival!';
+
+  @override
+  String get addTripMissingDate => 'Pumili ng petsa';
+
+  @override
+  String get addTripMissingTime => 'Pumili ng oras';
+
+  @override
+  String get addTripMissingDateAndTime => 'Pumili ng petsa at oras';
 
   @override
   String get addTripNotes => 'Note';
@@ -1445,6 +1549,53 @@ class AppLocalizationsTl extends AppLocalizations {
   String get prerecorderNoData => 'Walang data';
 
   @override
+  String get prerecorderHintPickArrival => 'I-tap ang Geolog ng pagdating';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'Walang Geolog';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'I-tap ang Record sa istasyon para i-save ang lugar at oras. Dalawang Geolog ang bumubuo ng isang byahe.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Pinakabago muna';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Pinakaluma muna';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Burahin ang Geolog na ito? Hindi na ito maibabalik.';
+
+  @override
+  String get undoButton => 'I-undo';
+
+  @override
+  String get tripDeletedMessage => 'Nabura ang byahe';
+
+  @override
+  String get prerecorderGeologDeleted => 'Nabura ang Geolog';
+
+  @override
+  String get prerecorderDayToday => 'Ngayon';
+
+  @override
+  String get prerecorderDayYesterday => 'Kahapon';
+
+  @override
+  String get prerecorderNoteAction => 'Tala';
+
+  @override
   String get prerecorderUnknownStation => 'Hindi kilalang station';
 
   @override
@@ -1508,6 +1659,14 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get inboxModified => '(naibago)';
+
+  @override
+  String get inboxLoadFailed =>
+      'Hindi ma-load ang mga balita. Suriin ang iyong koneksyon at subukang muli.';
+
+  @override
+  String get instanceChangeFailed =>
+      'Hindi makalipat sa instance na ito. Suriin ang address at ang iyong koneksyon.';
 
   @override
   String inboxModifiedIndication(String date) {
@@ -1738,6 +1897,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get mapSearchLocationNoResult => 'Walang nahanap na lugar';
 
   @override
+  String mapSearchLocationNoResultFor(String query) {
+    return 'Walang resulta para sa “$query”.';
+  }
+
+  @override
   String mapSearchLocationCategory(String category) {
     String _temp0 = intl.Intl.selectLogic(category, {
       'railStation': 'Istasyon',
@@ -1870,4 +2034,62 @@ class AppLocalizationsTl extends AppLocalizations {
   @override
   String get geologNoteConflictMessage =>
       'Magkaiba ang halaga ng Geolog ng pag-alis at pagdating. Piliin ang gagamitin para sa biyahe.';
+
+  @override
+  String tripsCountPastLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nakaraang biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountFutureLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'paparating na biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => 'Hindi ma-load ang mga biyahe.';
+
+  @override
+  String get tripsLoadRetry => 'Subukang muli';
+
+  @override
+  String get tripsCountFiltered => 'naka-filter';
+
+  @override
+  String get discardChangesTitle => 'Itapon ang mga pagbabago?';
+
+  @override
+  String get discardChangesMessage =>
+      'Hindi mase-save ang mga ginawang pagbabago.';
+
+  @override
+  String get discardChangesConfirm => 'Itapon ang mga pagbabago';
+
+  @override
+  String get discardChangesKeepEditing => 'Ituloy ang pag-edit';
+
+  @override
+  String get editTripChangeVehicle => 'Palitan';
+
+  @override
+  String get editTripSoonBadge => 'Malapit na';
 }

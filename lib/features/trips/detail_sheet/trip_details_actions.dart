@@ -2,22 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:trainlog_app/app/app_globals.dart';
-import 'package:trainlog_app/data/models/trips.dart';
-import 'package:trainlog_app/features/trips/detail_sheet/trip_details_common.dart';
+import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/core/providers/polyline_provider.dart';
+import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/core/services/api/trips_api.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/cupertino/trip_actions_cupertino_view.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/material/trip_actions_material_view.dart';
+import 'package:trainlog_app/features/trips/detail_sheet/trip_actions_controller.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_copy_page.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
-import 'package:trainlog_app/platform/adaptive_information_message.dart';
-import 'package:trainlog_app/platform/adaptive_page_route.dart';
-import 'package:trainlog_app/providers/polyline_provider.dart';
-import 'package:trainlog_app/providers/trainlog_provider.dart';
-import 'package:trainlog_app/providers/trips_provider.dart';
-import 'package:trainlog_app/services/api/trips_api.dart';
-import 'package:trainlog_app/utils/platform_utils.dart';
+import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
+import 'package:trainlog_app/ui/adaptive/adaptive_page_route.dart';
+import 'package:trainlog_app/ui/design.dart';
 
-/// The action button row (Edit, Duplicate, Share, Delete). Buttons are equal
-/// width, stack an icon above the label, and are meant to be pinned at the
-/// bottom of the sheet (outside the scroll view). Colours come from adaptive
-/// tokens so they match light/dark on both platforms.
+/// What the trip actions do, handed to both views.
+class TripActionCallbacks {
+  const TripActionCallbacks({
+    required this.onEdit,
+    required this.onDuplicate,
+    required this.onShare,
+    required this.onDelete,
+  });
+
+  final VoidCallback onEdit;
+  final VoidCallback onDuplicate;
+  final VoidCallback onShare;
+
+  /// Deletes the trip once [confirm] (the view's own confirmation) agrees.
+  final Future<void> Function(Future<bool> Function() confirm) onDelete;
+}
+
+/// The trip's actions (Edit, Duplicate, Share, Delete) at the end of its
+/// details sheet: a row of buttons on Android, tinted rows on iOS.
+///
+/// The work is done by [TripActionsController]; [tripActionCallbacks] wires
+/// it to the navigation and messages both views share, and this entry picks
+/// the view.
 class TripDetailsActions extends StatelessWidget {
   final Trips trip;
 
@@ -25,182 +46,88 @@ class TripDetailsActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        Expanded(
-          child: _ActionButton(
-            icon: AdaptiveIcons.edit,
-            label: l10n.tripsDetailsEditButton,
-            background: cs.primary,
-            foreground: cs.onPrimary,
-            onTap: () => _openEditCopy(context, EditCopy.edit),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _ActionButton(
-            icon: AdaptiveIcons.copy,
-            label: l10n.duplicateBtnLabel,
-            background: detailSurfaceColor(context),
-            foreground: cs.onSurface,
-            border: detailBorderColor(context),
-            // TODO(backend): restore `_openEditCopy(context, EditCopy.copy)`
-            // once the backend PR for duplicating a trip is approved.
-            onTap: () =>
-                AdaptiveInformationMessage.showInfoAboveModal(
-                  l10n.editTripComingSoon,
-                ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _ActionButton(
-            icon: AdaptiveIcons.share,
-            label: MaterialLocalizations.of(context).shareButtonLabel,
-            background: detailSurfaceColor(context),
-            foreground: cs.onSurface,
-            border: detailBorderColor(context),
-            onTap: () => _share(context),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _ActionButton(
-            icon: AdaptiveIcons.delete,
-            label: l10n.deleteButton,
-            background: cs.error.withValues(alpha: 0.12),
-            foreground: cs.error,
-            onTap: () => _delete(context, l10n),
-          ),
-        ),
-      ],
+    final callbacks = tripActionCallbacks(context, trip);
+    return PlatformView(
+      material: (_) => TripActionsMaterialView(callbacks: callbacks),
+      cupertino: (_) => TripActionsCupertinoView(callbacks: callbacks),
     );
-  }
-
-  /// Closes the sheet and opens [EditCopyPage] on the trip, either to edit it
-  /// in place or to seed a duplicate from it.
-  void _openEditCopy(BuildContext context, EditCopy mode) {
-    final tripId = int.tryParse(trip.uid);
-    if (tripId == null) {
-      debugPrint('Cannot open ${mode.name}: trip uid "${trip.uid}" is not an id');
-      return;
-    }
-
-    // The sheet is dismissed first, so push on the navigator hosting it rather
-    // than on this context, which is about to be unmounted.
-    final navigator =
-        rootNavigatorKey.currentState ?? Navigator.of(context, rootNavigator: true);
-    navigator.pop();
-    navigator.push(
-      AdaptivePageRoute.route<void>(
-        (_) => EditCopyPage(tripId: tripId, mode: mode),
-      ),
-    );
-  }
-
-  Future<void> _share(BuildContext context) async {
-    final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
-    final url = Uri.parse('${trainlog.instanceUrl}/public/trip/${trip.uid}');
-    await SharePlus.instance.share(ShareParams(uri: url));
-  }
-
-  Future<void> _delete(BuildContext context, AppLocalizations l10n) async {
-    final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
-    final tripsProvider = Provider.of<TripsProvider>(context, listen: false);
-    final polylineProvider = Provider.of<PolylineProvider>(context, listen: false);
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.tripsDetailsDeleteDialogTitle),
-        content: Text(l10n.tripsDetailsDeleteDialogMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.deleteButton),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    final tripId = int.tryParse(trip.uid);
-    if (tripId == null) {
-      AdaptiveInformationMessage.showInfo(l10n.tripsDetailsDeleteFailed);
-      return;
-    }
-
-    final success = await trainlog.deleteTrip(tripId);
-    if (success) {
-      debugPrint('Trip $tripId deleted successfully');
-      tripsProvider.deleteTrip(tripId);
-      polylineProvider.removePolylineByTripId(tripId);
-      AppNavigator.pop();
-      AdaptiveInformationMessage.showInfo(l10n.tripsDetailsDeleteSuccess);
-    } else {
-      AdaptiveInformationMessage.showInfo(l10n.tripsDetailsDeleteFailed);
-    }
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color background;
-  final Color foreground;
-  final Color? border;
-  final VoidCallback? onTap;
+/// What the trip's actions do. From its details sheet ([inSheet]), Edit
+/// closes the sheet before opening the editor, and a deletion closes it;
+/// from the trips list (iOS swipe and context menu) there is no sheet.
+TripActionCallbacks tripActionCallbacks(
+  BuildContext context,
+  Trips trip, {
+  bool inSheet = true,
+}) {
+  final actions = TripActionsController(
+    trip: trip,
+    trainlog: Provider.of<TrainlogProvider>(context, listen: false),
+    trips: Provider.of<TripsProvider>(context, listen: false),
+    polylines: Provider.of<PolylineProvider>(context, listen: false),
+  );
+  final l10n = AppLocalizations.of(context)!;
 
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.foreground,
-    this.border,
-    required this.onTap,
-  });
+  return TripActionCallbacks(
+    onEdit: () => _openEditCopy(context, actions, EditCopy.edit, inSheet),
+    // TODO(backend): restore `_openEditCopy(context, actions,
+    // EditCopy.copy, inSheet)` once the backend PR for duplicating a trip is
+    // approved.
+    onDuplicate: () => inSheet
+        ? AdaptiveInformationMessage.showInfoAboveModal(
+            l10n.editTripComingSoon,
+          )
+        : AdaptiveInformationMessage.showInfo(l10n.editTripComingSoon),
+    onShare: () => SharePlus.instance.share(ShareParams(uri: actions.shareUrl)),
+    onDelete: (confirm) => _delete(actions, l10n, confirm, inSheet),
+  );
+}
 
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: border != null ? Border.all(color: border!) : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 22, color: foreground),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: foreground,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+/// Opens [EditCopyPage] on the trip, either to edit it in place or to seed a
+/// duplicate from it, closing the details sheet first when [inSheet].
+void _openEditCopy(
+  BuildContext context,
+  TripActionsController actions,
+  EditCopy mode,
+  bool inSheet,
+) {
+  final tripId = actions.tripId;
+  if (tripId == null) {
+    debugPrint(
+      'Cannot open ${mode.name}: trip uid "${actions.trip.uid}" is not an id',
     );
+    return;
+  }
+
+  // The sheet is dismissed first, so push on the navigator hosting it rather
+  // than on this context, which is about to be unmounted.
+  final navigator =
+      rootNavigatorKey.currentState ??
+      Navigator.of(context, rootNavigator: true);
+  if (inSheet) navigator.pop();
+  navigator.push(
+    AdaptivePageRoute.route<void>(
+      (_) => EditCopyPage(tripId: tripId, mode: mode),
+    ),
+  );
+}
+
+Future<void> _delete(
+  TripActionsController actions,
+  AppLocalizations l10n,
+  Future<bool> Function() confirm,
+  bool inSheet,
+) async {
+  if (!await confirm()) return;
+
+  switch (await actions.delete()) {
+    case TripDeleteOutcome.deleted:
+      if (inSheet) AppNavigator.pop();
+      AdaptiveInformationMessage.showInfo(l10n.tripsDetailsDeleteSuccess);
+    case TripDeleteOutcome.invalidId:
+    case TripDeleteOutcome.failed:
+      AdaptiveInformationMessage.showInfo(l10n.tripsDetailsDeleteFailed);
   }
 }

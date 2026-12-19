@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:trainlog_app/ui/app_keys.dart';
 
-final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
-    GlobalKey<ScaffoldMessengerState>();
-final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+export 'package:trainlog_app/ui/app_keys.dart';
 
 class AppNavigator {
   static void pop<T extends Object?>([T? result]) {

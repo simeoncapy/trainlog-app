@@ -1,24 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:http/http.dart' as http;
-
-class _HtmlCache {
-  static final Map<Uri, String> _cache = {};
-
-  static String? get(Uri url) => _cache[url];
-
-  static void put(Uri url, String html) {
-    _cache[url] = html;
-  }
-
-  static void remove(Uri url) {
-    _cache.remove(url);
-  }
-
-  static void clear() => _cache.clear();
-}
-
+import 'package:trainlog_app/core/services/html_page_service.dart';
 
 class PrivacyHtmlTab extends StatefulWidget {
   final Uri url;
@@ -47,38 +30,18 @@ class _PrivacyHtmlTabState extends State<PrivacyHtmlTab> {
     }
   }
 
-  Future<String> _fetchHtml() async {
-    // Try cache first
-    final cached = _HtmlCache.get(widget.url);
-    if (cached != null) {
-      return cached;
-    }
-
-    // Fetch from network
-    final res = await http.get(widget.url);
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load: ${res.statusCode}');
-    }
-
-    // Save to cache
-    _HtmlCache.put(widget.url, res.body);
-
-    return res.body;
-  }
+  Future<String> _fetchHtml({bool forceReload = false}) =>
+      HtmlPageService.shared.fetch(widget.url, forceReload: forceReload);
 
   Future<void> _forceReload() async {
-    // Clear cache for this URL
-    _HtmlCache.remove(widget.url);
-
-    // Recreate the future
+    // Fetch again, past the cache
     setState(() {
-      _htmlFuture = _fetchHtml();
+      _htmlFuture = _fetchHtml(forceReload: true);
     });
 
     // Await completion so RefreshIndicator knows when to stop
     await _htmlFuture;
   }
-
 
   @override
   Widget build(BuildContext context) {

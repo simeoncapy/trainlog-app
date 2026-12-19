@@ -218,6 +218,9 @@ class RouteEndpointMarker extends StatelessWidget {
 
   final double size;
 
+  /// The corner radius as a share of [size].
+  static const double radiusFactor = 1 / 3.5;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -225,7 +228,7 @@ class RouteEndpointMarker extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: filled ? colour : Colors.transparent,
-        borderRadius: BorderRadius.circular(size / 3.5),
+        borderRadius: BorderRadius.circular(size * radiusFactor),
         border: Border.all(color: colour, width: 2.5),
       ),
     );

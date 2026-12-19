@@ -39,6 +39,38 @@ void main() {
     expect(colored.where((c) => c == Colors.green).length, 1);
   });
 
+  testWidgets('bar chart: the unit follows the past part, or the future one '
+      'when there is no past', (tester) async {
+    await tester.pumpWidget(_wrap(StatsBarChart(
+      stats: const {
+        "Both": (past: 542, future: 30),
+        "Future only": (past: 0, future: 830),
+        "Past only": (past: 77, future: 0),
+      },
+      images: const [Text("1"), Text("2"), Text("3")],
+      baseUnit: "km",
+    )));
+    expect(tester.takeException(), isNull);
+
+    // The texts of a row's value, in reading order.
+    List<String> valueOf(String label) {
+      final value = find
+          .ancestor(of: find.text(label), matching: find.byType(Row))
+          .first;
+      return tester
+          .widgetList<Text>(
+            find.descendant(of: value, matching: find.byType(Text)),
+          )
+          .map((t) => t.data!)
+          .where((t) => t != label)
+          .toList();
+    }
+
+    expect(valueOf("Both"), ["542", "km", "+ 30"]);
+    expect(valueOf("Future only"), ["0", "+ 830", "km"]);
+    expect(valueOf("Past only"), ["77", "km"]);
+  });
+
   testWidgets('table renders a detail line per sub-row', (tester) async {
     await tester.pumpWidget(_wrap(StatsTableChart(
       stats: const {"JR East": (past: 13, future: 3)},
@@ -96,6 +128,16 @@ void main() {
       await pumpPie(tester);
       expect(find.text("10 Mm"), findsOneWidget); // JR East in the legend
       expect(find.text("17 Mm"), findsOneWidget); // total in the centre
+    });
+
+    testWidgets('the centre shows the given total text, as above the chart', (tester) async {
+      await tester.pumpWidget(_wrap(StatsPieChart(
+        stats: stats,
+        baseUnit: "km",
+        otherLabel: "Other",
+        totalText: "17.0 k km",
+      )));
+      expect(find.text("17.0 k km"), findsOneWidget);
     });
 
     testWidgets('tapping a legend row selects it, tapping again clears', (tester) async {

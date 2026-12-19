@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
-import 'package:trainlog_app/app/theme/app_theme.dart';
+import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/features/statistics/widgets/stats_figure_text.dart';
 import 'package:trainlog_app/features/statistics/widgets/stats_unit_scale.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 
@@ -22,6 +23,9 @@ class StatsBarChart extends StatefulWidget {
   final String Function(String key)? labelBuilder;
   final String baseUnit;
   final Map<UnitFactor, String>? unitsByFactor;
+
+  /// Singular or plural base unit for a value (see [StatsUnitScale]).
+  final String Function(double value)? baseUnitFor;
   final Color color;
   final List<Color>? colors;
   final InlineSpan? unitHelpTooltip;
@@ -37,6 +41,7 @@ class StatsBarChart extends StatefulWidget {
     required this.baseUnit,
     this.labelBuilder,
     this.unitsByFactor,
+    this.baseUnitFor,
     this.color = Colors.blue,
     this.colors,
     this.unitHelpTooltip,
@@ -66,7 +71,7 @@ class _StatsBarChartState extends State<StatsBarChart> {
   late List<double> _scaledPast;
   late List<double> _scaledFuture;
   late UnitFactor _factor;
-  late String _unitLabel;
+  late StatsUnitScale _scale;
 
   @override
   void initState() {
@@ -96,11 +101,12 @@ class _StatsBarChartState extends State<StatsBarChart> {
       Iterable.generate(_rawPast.length, (i) => _rawPast[i] + _rawFuture[i]),
       baseUnit: widget.baseUnit,
       unitsByFactor: widget.unitsByFactor,
+      baseUnitFor: widget.baseUnitFor,
     );
+    _scale = scale;
     _factor = scale.factor;
     _scaledPast = _rawPast.map(_factor.apply).toList(growable: false);
     _scaledFuture = _rawFuture.map(_factor.apply).toList(growable: false);
-    _unitLabel = scale.unitLabel;
   }
 
   Color _lighten(Color color, [double amount = 0.3]) {
@@ -126,7 +132,14 @@ class _StatsBarChartState extends State<StatsBarChart> {
     );
 
     // Unit label widget — with optional long-press tooltip
-    final unitWidget = widget.unitHelpTooltip != null
+    // Figures in Space Mono, units in the interface font.
+    final unitStyle = AppTheme.bodyFont.copyWith(
+      fontSize: monoStyle.fontSize! + statsUnitSizeBoost,
+      color: monoStyle.color,
+      letterSpacing: 0,
+    );
+
+    Widget unitWidgetFor(String unitLabel) => widget.unitHelpTooltip != null
         ? Tooltip(
             triggerMode: TooltipTriggerMode.longPress,
             richMessage: TextSpan(children: [widget.unitHelpTooltip!]),
@@ -136,15 +149,15 @@ class _StatsBarChartState extends State<StatsBarChart> {
             waitDuration: Duration.zero,
             showDuration: const Duration(seconds: 4),
             child: Text(
-              _unitLabel,
-              style: monoStyle.copyWith(
+              unitLabel,
+              style: unitStyle.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 decoration: TextDecoration.underline,
                 decorationStyle: TextDecorationStyle.dotted,
               ),
             ),
           )
-        : Text(_unitLabel, style: monoStyle);
+        : Text(unitLabel, style: unitStyle);
 
     return ListView.separated(
       padding: EdgeInsetsGeometry.only(bottom: 8),
@@ -170,16 +183,22 @@ class _StatsBarChartState extends State<StatsBarChart> {
         final pastStr = formatNumber(context, past, noDecimal: past == past.truncateToDouble());
         final futureStr = formatNumber(context, future, noDecimal: future == future.truncateToDouble());
         final hasFuture = future > 0;
+        // The unit follows the past part ("5,420 km + 30"), unless there is
+        // nothing but future ("0 + 830 km"). It agrees with the figure it
+        // follows.
+        final unitAfterFuture = hasFuture && past == 0;
+        final unitLabel = _scale.unitFor(unitAfterFuture ? future : past);
 
         return _BarRow(
           image: widget.images[i],
           label: _titles[i],
           parts: parts,
           hasFuture: hasFuture,
+          unitAfterFuture: unitAfterFuture,
           pastStr: pastStr,
           futureStr: futureStr,
-          unitLabel: _unitLabel,
-          unitWidget: unitWidget,
+          unitLabel: unitLabel,
+          unitWidget: unitWidgetFor(unitLabel),
           monoStyle: monoStyle,
         );
       },
@@ -192,6 +211,9 @@ class _BarRow extends StatelessWidget {
   final String label;
   final List<({Color color, double fraction})> parts;
   final bool hasFuture;
+
+  /// The unit goes after the future part instead of the past one.
+  final bool unitAfterFuture;
   final String pastStr;
   final String futureStr;
   final String unitLabel;
@@ -203,6 +225,7 @@ class _BarRow extends StatelessWidget {
     required this.label,
     required this.parts,
     required this.hasFuture,
+    required this.unitAfterFuture,
     required this.pastStr,
     required this.futureStr,
     required this.unitLabel,
@@ -250,15 +273,19 @@ class _BarRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Value: "5,420 km  + 30" or "5,420 km"
+                  // Value: "5,420 km" or, with future trips, "5,420 km + 30":
+                  // the unit after the past part. With future trips only,
+                  // "0 + 830 km": the unit after the part that counts.
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(pastStr, style: monoStyle),
-                      const SizedBox(width: 4),
-                      unitWidget,
+                      if (!unitAfterFuture) ...[
+                        const SizedBox(width: 4),
+                        unitWidget,
+                      ],
                       if (hasFuture) ...[
                         const SizedBox(width: 6),
                         Text(
@@ -268,6 +295,10 @@ class _BarRow extends StatelessWidget {
                             color: monoStyle.color?.withValues(alpha: 0.55),
                           ),
                         ),
+                      ],
+                      if (unitAfterFuture) ...[
+                        const SizedBox(width: 4),
+                        unitWidget,
                       ],
                     ],
                   ),

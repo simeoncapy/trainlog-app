@@ -3,8 +3,9 @@ import 'dart:ui' show FontFeature;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:trainlog_app/app/theme/app_theme.dart';
-import 'package:trainlog_app/app/theme/chart_palette.dart';
+import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/ui/tokens/chart_palette.dart';
+import 'package:trainlog_app/features/statistics/widgets/stats_figure_text.dart';
 import 'package:trainlog_app/features/statistics/widgets/stats_unit_scale.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
@@ -23,8 +24,10 @@ class StatsPieChart extends StatefulWidget {
     required this.stats,
     required this.baseUnit,
     this.unitsByFactor,
+    this.baseUnitFor,
     this.labelBuilder,
     this.otherLabel,
+    this.totalText,
     this.interactive = true,
     this.showLegend = true,
     this.sectionsSpace = 2,
@@ -35,8 +38,17 @@ class StatsPieChart extends StatefulWidget {
   final Map<String, ({double past, double future})> stats;
   final String baseUnit;
   final Map<UnitFactor, String>? unitsByFactor;
+
+  /// Singular or plural base unit for a value (see [StatsUnitScale]).
+  final String Function(double value)? baseUnitFor;
   final String Function(String key)? labelBuilder;
   final String? otherLabel;
+
+  /// The total shown in the centre when nothing is selected, written like
+  /// the total above the chart. Without it, the sum of [stats] is scaled
+  /// like the slices, which can read differently (other unit prefix, raw
+  /// duration base).
+  final String? totalText;
 
   final bool interactive;
   final bool showLegend;
@@ -100,11 +112,12 @@ class _StatsPieChartState extends State<StatsPieChart> {
       Iterable.generate(entries.length, totalOf),
       baseUnit: widget.baseUnit,
       unitsByFactor: widget.unitsByFactor,
+      baseUnitFor: widget.baseUnitFor,
     );
 
     String fmt(double raw) {
       final v = scale.apply(raw);
-      return '${formatNumber(context, v, noDecimal: v == v.truncateToDouble())} ${scale.unitLabel}';
+      return '${formatNumber(context, v, noDecimal: v == v.truncateToDouble())} ${scale.unitFor(v)}';
     }
 
     String pct(int i) => formatPercent(context, totalOf(i) / total * 100, maxDecimals: 1);
@@ -144,7 +157,9 @@ class _StatsPieChartState extends State<StatsPieChart> {
     Widget center() {
       final i = selected;
       final label = i == null ? loc.statisticsTotalLabel : labelOf(i);
-      final value = i == null ? fmt(total) : fmt(totalOf(i));
+      final value = i == null
+          ? (widget.totalText ?? fmt(total))
+          : fmt(totalOf(i));
       final e = i == null ? null : entries[i].value;
       return SizedBox(
         width: widget.centerSpaceRadius * 2 - 12,
@@ -159,9 +174,9 @@ class _StatsPieChartState extends State<StatsPieChart> {
               style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: monoStyle)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text.rich(statsFigureSpans(value, mono: monoStyle))),
             if (i != null)
-              Text(pct(i), style: mutedStyle),
+              Text.rich(statsFigureSpans(pct(i), mono: mutedStyle)),
             if (e != null && e.future > 0)
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -217,10 +232,13 @@ class _StatsPieChartState extends State<StatsPieChart> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(fmt(totalOf(i)), style: monoStyle),
+                  Text.rich(statsFigureSpans(fmt(totalOf(i)), mono: monoStyle)),
                   SizedBox(
                     width: 52,
-                    child: Text(pct(i), textAlign: TextAlign.right, style: mutedStyle),
+                    child: Text.rich(
+                      statsFigureSpans(pct(i), mono: mutedStyle),
+                      textAlign: TextAlign.right,
+                    ),
                   ),
                 ],
               ),

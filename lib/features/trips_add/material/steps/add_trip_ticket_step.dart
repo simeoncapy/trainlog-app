@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:currency_picker/currency_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
+import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/features/settings/settings_controller.dart';
+import 'package:trainlog_app/widgets/trip_form/energy_choice_card_selector.dart';
+import 'package:trainlog_app/widgets/trip_form/visibility_choice_card_selector.dart';
+import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/utils/number_formatter.dart';
+import 'package:trainlog_app/widgets/trip_form/currency_button.dart';
+import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
+import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
+
+/// Step 6 of the "Add Trip" wizard: ticket, energy and visibility.
+///
+/// A "Ticket & extras" headline followed by three sections: the ticket card
+/// (price with a currency picker button as its trailing, and the purchase
+/// date), then the energy and visibility selectors rendered as rows of
+/// choice cards matching the vehicle type step. The defaults (the currency
+/// of the user's settings, the visibility of the account settings) are set
+/// by [AddTripWizardController.prepareTicketDefaults].
+class AddTripTicketStep extends StatefulWidget {
+  const AddTripTicketStep({super.key});
+
+  @override
+  State<AddTripTicketStep> createState() => _AddTripTicketStepState();
+}
+
+class _AddTripTicketStepState extends State<AddTripTicketStep> {
+  late String _currencyCode;
+  DateTime? _selectedPurchaseDate;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final model = context.read<TripFormModel>();
+    final settings = context.read<SettingsProvider>();
+    final trainlog = context.read<TrainlogProvider>();
+    final wizard = context.read<AddTripWizardController>();
+
+    _currencyCode = model.currencyCode ?? settings.currency;
+    // The purchase date is optional — no default until the user picks one.
+    _selectedPurchaseDate = model.purchaseDate;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadCurrencies());
+    // The currency now, the visibility once the account settings answer.
+    wizard.prepareTicketDefaults(
+      defaultCurrency: settings.currency,
+      fetchAccountSettings: trainlog.fetchAccountSettings,
+      visibilitySettingKey: SettingsController.accountSettingsKeyVisibility,
+    );
+  }
+
+  Future<void> _loadCurrencies() async {
+    final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
+    if (trainlog.availableCurrencies.isEmpty) {
+      await trainlog.reloadAvailableCurrencies();
+    }
+  }
+
+  void _pickCurrency(TripFormModel model, TrainlogProvider trainlog) {
+    showCurrencyPicker(
+      context: context,
+      showFlag: true,
+      showCurrencyName: true,
+      currencyFilter: trainlog.availableCurrencies.isEmpty
+          ? null
+          : trainlog.availableCurrencies,
+      onSelect: (currency) {
+        setState(() => _currencyCode = currency.code);
+        model.currencyCode = _currencyCode;
+      },
+    );
+  }
+
+  Future<void> _pickPurchaseDate(TripFormModel model) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedPurchaseDate ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2500),
+    );
+    if (picked != null && picked != _selectedPurchaseDate) {
+      setState(() => _selectedPurchaseDate = picked);
+      model.purchaseDate = _selectedPurchaseDate;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final model = context.watch<TripFormModel>();
+    final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            loc.addTripTicketExtrasTitle,
+            style: AppTheme.displayFont.copyWith(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // --- Ticket ---
+          TripFormSectionLabel(
+              '${loc.addTripTicketTitle} (${loc.addTripOptional})'),
+          const SizedBox(height: 8),
+          TripFormCard(
+            children: [
+              TripFormValueTile(
+                icon: Icons.sell_outlined,
+                label: loc.addTripPrice,
+                hasValue: model.price != null,
+                value: TextFormField(
+                  initialValue: model.price?.toString(),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [DecimalTextInputFormatter()],
+                  style: AppTheme.monoFont.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  decoration: const InputDecoration(
+                    isCollapsed: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
+                  onChanged: (value) =>
+                      setState(() => model.setPriceText(value)),
+                ),
+                trailing: CurrencyButton(
+                  code: _currencyCode,
+                  onTap: () => _pickCurrency(model, trainlog),
+                ),
+              ),
+              TripFormValueTile(
+                icon: Icons.calendar_today,
+                label: loc.addTripPurchaseDate,
+                hasValue: model.purchaseDate != null,
+                value: Text(
+                  _selectedPurchaseDate != null
+                      ? formatDateTime(context, _selectedPurchaseDate!,
+                          hasTime: false)
+                      : loc.addTripDurationNotSet,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: _selectedPurchaseDate != null
+                        ? theme.colorScheme.onSurface
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                trailing: _selectedPurchaseDate == null
+                    ? TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          minimumSize: Size.zero,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () {
+                          final now = DateTime.now();
+                          final today = DateTime(now.year, now.month, now.day);
+                          setState(() => _selectedPurchaseDate = today);
+                          model.purchaseDate = today;
+                        },
+                        child: Text(loc.addTripTodayButton),
+                      )
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        iconSize: 18,
+                        visualDensity: VisualDensity.compact,
+                        color: theme.colorScheme.onSurfaceVariant,
+                        onPressed: () {
+                          setState(() => _selectedPurchaseDate = null);
+                          model.purchaseDate = null;
+                        },
+                      ),
+                onTap: () => _pickPurchaseDate(model),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // --- Energy ---
+          TripFormSectionLabel(loc.energy),
+          const SizedBox(height: 8),
+          EnergyChoiceCardSelector(
+            value: model.energyType,
+            onChanged: model.setEnergyType,
+          ),
+          const SizedBox(height: 20),
+
+          // --- Visibility ---
+          TripFormSectionLabel(loc.visibility),
+          const SizedBox(height: 8),
+          VisibilityChoiceCardSelector(
+            value: model.visibility,
+            onChanged: model.setVisibility,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -69,7 +69,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emailHint => 'vous@example.com';
 
   @override
-  String get emailHelper => 'En cas d\'oubli du mot de passe';
+  String get emailHelper =>
+      'Le courriel est utilisé en cas d\'oubli du mot de passe';
 
   @override
   String get emailRequiredLabel => 'Le courriel est obligatoire';
@@ -101,6 +102,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'En vous inscrivant, vous acceptez notre Politique de confidentialité.';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'Politique de confidentialité';
 
   @override
   String get loginWelcomeBack => 'Bon retour';
@@ -337,6 +341,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSystem => 'Système';
 
   @override
+  String get settingsMapTheme => 'Thème de la carte';
+
+  @override
+  String get settingsMapThemeFollowApp => 'Auto';
+
+  @override
   String get settingsMapPathDisplayOrder => 'Ordre des trajets sur la carte';
 
   @override
@@ -396,7 +406,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer aussi tous les Géomémo';
 
   @override
-  String get settingsCacheClearedMessage => 'Cache vidé avec succes.';
+  String get settingsCacheClearedMessage => 'Cache vidé avec succès.';
 
   @override
   String get settingsDisplayUserMarker => 'Afficher votre position';
@@ -566,6 +576,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rankingSortAlphabetical => 'Trier par ordre alphabétique';
 
   @override
+  String get rankingSortMenu => 'Trier';
+
+  @override
   String get rankingSortByValue => 'Trier par valeur';
 
   @override
@@ -656,10 +669,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuYouTitle => 'Vous';
 
   @override
-  String get menuExploreSectionTitle => 'EXPLORER';
+  String get menuExploreSectionTitle => 'Explorer';
 
   @override
-  String get menuMenuSectionTitle => 'MENU';
+  String get menuMenuSectionTitle => 'Menu';
+
+  @override
+  String get menuShareProfile => 'Partager le profil';
 
   @override
   String get menuInboxTitle => 'Boîte de réception';
@@ -701,6 +717,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapFilterVehicleTypeNoneBtn => 'Aucun';
 
   @override
+  String get filterSelectAll => 'Tout sélectionner';
+
+  @override
+  String get filterDeselectAll => 'Tout désélectionner';
+
+  @override
   String get mapFilterTitle => 'Filtrer la carte';
 
   @override
@@ -717,6 +739,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapFilterUnknownPast => 'Passé inconnu';
+
+  @override
+  String filterTripCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trajets',
+      one: '1 trajet',
+      zero: 'Aucun trajet',
+    );
+    return '$_temp0';
+  }
 
   @override
   String mapFilterShowTrips(num count) {
@@ -928,6 +962,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Uniquement les trajets de ce jour précis';
 
   @override
+  String get tripsSearchFilterCustom => 'Personnalisée';
+
+  @override
+  String get tripsSearchFilterCustomMenu => 'Personnalisée…';
+
+  @override
+  String get tripsSearchFilterAny => 'Tous';
+
+  @override
+  String get tripsSearchFilterNoDate => 'Aucune';
+
+  @override
   String get tripsSearchFilterCountries => 'Pays';
 
   @override
@@ -1127,6 +1173,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statisticsTripsUnitBase => 'trajets';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trajets',
+      one: 'trajet',
+      zero: 'trajet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => 'mille trajets';
 
   @override
@@ -1153,7 +1211,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statisticsUnitLabel => 'Unités :';
 
   @override
+  String get statisticsUnitsTitle => 'Unités';
+
+  @override
   String get statisticsTitle => 'Statistiques';
+
+  @override
+  String get statisticsFilterYear => 'Année';
+
+  @override
+  String get statisticsFilterMode => 'Mode';
+
+  @override
+  String get statisticsFilterUnit => 'Unité';
 
   @override
   String get statisticsViewBar => 'Barres';
@@ -1227,6 +1297,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTripSkipButton => 'Passer — je ne sais pas';
 
   @override
+  String get addTripSkipShort => 'Passer';
+
+  @override
+  String get addTripScheduled => 'Prévu';
+
+  @override
+  String get addTripDelayMinutes => 'Retard (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Placer sur la carte';
+
+  @override
+  String get addTripPlaceDeparture => 'Placer le départ';
+
+  @override
+  String get addTripPlaceArrival => 'Placer l’arrivée';
+
+  @override
+  String get addTripConfirmPoint => 'Valider ce point';
+
+  @override
+  String get addTripPlacedOnMap => 'Placé sur la carte';
+
+  @override
+  String get addTripCurrency => 'Devise';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Arrêter la création ?';
 
   @override
@@ -1285,6 +1382,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Le départ est après l\'arrivée !';
+
+  @override
+  String get addTripMissingDate => 'Sélectionnez la date';
+
+  @override
+  String get addTripMissingTime => 'Sélectionnez l\'heure';
+
+  @override
+  String get addTripMissingDateAndTime => 'Sélectionnez la date et l\'heure';
 
   @override
   String get addTripNotes => 'Note';
@@ -1478,6 +1584,53 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prerecorderNoData => 'Aucune données enregistrées';
 
   @override
+  String get prerecorderHintPickArrival => 'Touchez le géomémo d’arrivée';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'Aucun géomémo';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'Touchez Enregistrer en gare pour noter l’endroit et l’heure. Deux géomémos font un trajet.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Plus récents d’abord';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Plus anciens d’abord';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Supprimer ce géomémo ? Cette action est irréversible.';
+
+  @override
+  String get undoButton => 'Annuler';
+
+  @override
+  String get tripDeletedMessage => 'Trajet supprimé';
+
+  @override
+  String get prerecorderGeologDeleted => 'Géomémo supprimé';
+
+  @override
+  String get prerecorderDayToday => 'Aujourd’hui';
+
+  @override
+  String get prerecorderDayYesterday => 'Hier';
+
+  @override
+  String get prerecorderNoteAction => 'Note';
+
+  @override
   String get prerecorderUnknownStation => 'Gare inconnue';
 
   @override
@@ -1542,6 +1695,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inboxModified => '(modifié)';
+
+  @override
+  String get inboxLoadFailed =>
+      'Impossible de charger les messages. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get instanceChangeFailed =>
+      'Impossible de passer à cette instance. Vérifiez l\'adresse et votre connexion.';
 
   @override
   String inboxModifiedIndication(String date) {
@@ -1774,6 +1935,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapSearchLocationNoResult => 'Aucun lieu trouvé';
 
   @override
+  String mapSearchLocationNoResultFor(String query) {
+    return 'Aucun résultat pour « $query ».';
+  }
+
+  @override
   String mapSearchLocationCategory(String category) {
     String _temp0 = intl.Intl.selectLogic(category, {
       'railStation': 'Gare',
@@ -1906,4 +2072,68 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get geologNoteConflictMessage =>
       'Les géomémos de départ et d\'arrivée ont des valeurs différentes. Choisissez celle à utiliser pour le trajet.';
+
+  @override
+  String tripsCountPastLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trajets passés',
+      one: 'trajet passé',
+      zero: 'trajet passé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountFutureLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trajets à venir',
+      one: 'trajet à venir',
+      zero: 'trajet à venir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trajets',
+      one: 'trajet',
+      zero: 'trajet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => 'Impossible de charger les trajets.';
+
+  @override
+  String get tripsLoadRetry => 'Réessayer';
+
+  @override
+  String get tripsCountFiltered => 'filtrés';
+
+  @override
+  String get discardChangesTitle => 'Abandonner les modifications ?';
+
+  @override
+  String get discardChangesMessage =>
+      'Les modifications faites ne seront pas enregistrées.';
+
+  @override
+  String get discardChangesConfirm => 'Abandonner les modifications';
+
+  @override
+  String get discardChangesKeepEditing => 'Continuer la modification';
+
+  @override
+  String get editTripChangeVehicle => 'Changer';
+
+  @override
+  String get editTripSoonBadge => 'Bientôt';
 }

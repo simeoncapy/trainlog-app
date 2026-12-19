@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Lets iOS offer and save the Trainlog passwords (Passwords app,
+	     iCloud Keychain) in the login form. Each server must publish
+	     /.well-known/apple-app-site-association listing this app. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:trainlog.me</string>
+		<string>webcredentials:dev.trainlog.me</string>
+	</array>
+</dict>
+</plist>

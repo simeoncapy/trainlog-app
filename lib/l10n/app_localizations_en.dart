@@ -69,7 +69,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
-  String get emailHelper => 'In case you forget your password';
+  String get emailHelper =>
+      'Your email is used in case you forget your password';
 
   @override
   String get emailRequiredLabel => 'Email is required';
@@ -101,6 +102,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'By signing up, you agree to our Privacy Policy.';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'Privacy Policy';
 
   @override
   String get loginWelcomeBack => 'Welcome back';
@@ -334,6 +338,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSystem => 'System';
 
   @override
+  String get settingsMapTheme => 'Map theme';
+
+  @override
+  String get settingsMapThemeFollowApp => 'Auto';
+
+  @override
   String get settingsMapPathDisplayOrder => 'Order of trip paths on the map';
 
   @override
@@ -553,6 +563,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rankingSortAlphabetical => 'Sort alphabetically';
 
   @override
+  String get rankingSortMenu => 'Sort';
+
+  @override
   String get rankingSortByValue => 'Sort by value';
 
   @override
@@ -643,10 +656,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuYouTitle => 'You';
 
   @override
-  String get menuExploreSectionTitle => 'EXPLORE';
+  String get menuExploreSectionTitle => 'Explore';
 
   @override
-  String get menuMenuSectionTitle => 'MENU';
+  String get menuMenuSectionTitle => 'Menu';
+
+  @override
+  String get menuShareProfile => 'Share profile';
 
   @override
   String get menuInboxTitle => 'Inbox';
@@ -688,6 +704,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapFilterVehicleTypeNoneBtn => 'None';
 
   @override
+  String get filterSelectAll => 'Select All';
+
+  @override
+  String get filterDeselectAll => 'Deselect All';
+
+  @override
   String get mapFilterTitle => 'Filter map';
 
   @override
@@ -704,6 +726,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapFilterUnknownPast => 'Unknown past';
+
+  @override
+  String filterTripCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+      zero: 'No matching trips',
+    );
+    return '$_temp0';
+  }
 
   @override
   String mapFilterShowTrips(num count) {
@@ -913,6 +947,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripsSearchFilterOnHelper => 'Only trips on this exact day';
 
   @override
+  String get tripsSearchFilterCustom => 'Custom';
+
+  @override
+  String get tripsSearchFilterCustomMenu => 'Custom…';
+
+  @override
+  String get tripsSearchFilterAny => 'All';
+
+  @override
+  String get tripsSearchFilterNoDate => 'None';
+
+  @override
   String get tripsSearchFilterCountries => 'Countries';
 
   @override
@@ -1111,6 +1157,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statisticsTripsUnitBase => 'trips';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trips',
+      one: 'trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => 'thousand trips';
 
   @override
@@ -1137,7 +1194,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statisticsUnitLabel => 'Unit:';
 
   @override
+  String get statisticsUnitsTitle => 'Unit';
+
+  @override
   String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsFilterYear => 'Year';
+
+  @override
+  String get statisticsFilterMode => 'Mode';
+
+  @override
+  String get statisticsFilterUnit => 'Unit';
 
   @override
   String get statisticsViewBar => 'Bar';
@@ -1210,6 +1279,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTripSkipButton => 'Skip — I don\'t know';
 
   @override
+  String get addTripSkipShort => 'Skip';
+
+  @override
+  String get addTripScheduled => 'Scheduled';
+
+  @override
+  String get addTripDelayMinutes => 'Delay (min)';
+
+  @override
+  String get addTripPlaceOnMap => 'Place on the map';
+
+  @override
+  String get addTripPlaceDeparture => 'Place the departure';
+
+  @override
+  String get addTripPlaceArrival => 'Place the arrival';
+
+  @override
+  String get addTripConfirmPoint => 'Use this point';
+
+  @override
+  String get addTripPlacedOnMap => 'Placed on the map';
+
+  @override
+  String get addTripCurrency => 'Currency';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => 'Do you want to exit?';
 
   @override
@@ -1268,6 +1364,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => 'Departure after arrival!';
+
+  @override
+  String get addTripMissingDate => 'Select the date';
+
+  @override
+  String get addTripMissingTime => 'Select the time';
+
+  @override
+  String get addTripMissingDateAndTime => 'Select the date and time';
 
   @override
   String get addTripNotes => 'Note';
@@ -1459,6 +1564,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prerecorderNoData => 'No data recorded';
 
   @override
+  String get prerecorderHintPickArrival => 'Tap the arrival Geolog';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'No Geologs';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      'Tap Record at a station to save the place and time. Two Geologs make a trip.';
+
+  @override
+  String get prerecorderSortNewestFirst => 'Newest first';
+
+  @override
+  String get prerecorderSortOldestFirst => 'Oldest first';
+
+  @override
+  String get prerecorderDeleteOneConfirm =>
+      'Delete this Geolog? This cannot be undone.';
+
+  @override
+  String get undoButton => 'Undo';
+
+  @override
+  String get tripDeletedMessage => 'Trip deleted';
+
+  @override
+  String get prerecorderGeologDeleted => 'Geolog deleted';
+
+  @override
+  String get prerecorderDayToday => 'Today';
+
+  @override
+  String get prerecorderDayYesterday => 'Yesterday';
+
+  @override
+  String get prerecorderNoteAction => 'Note';
+
+  @override
   String get prerecorderUnknownStation => 'Unknown station';
 
   @override
@@ -1523,6 +1675,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxModified => '(modified)';
+
+  @override
+  String get inboxLoadFailed =>
+      'Couldn\'t load the news. Check your connection and try again.';
+
+  @override
+  String get instanceChangeFailed =>
+      'Couldn\'t switch to this instance. Check the address and your connection.';
 
   @override
   String inboxModifiedIndication(String date) {
@@ -1751,6 +1911,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapSearchLocationNoResult => 'No place found';
 
   @override
+  String mapSearchLocationNoResultFor(String query) {
+    return 'No results for “$query”.';
+  }
+
+  @override
   String mapSearchLocationCategory(String category) {
     String _temp0 = intl.Intl.selectLogic(category, {
       'railStation': 'Station',
@@ -1882,4 +2047,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get geologNoteConflictMessage =>
       'The departure and arrival Geologs have different values. Choose the one to use for the trip.';
+
+  @override
+  String tripsCountPastLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'past trips',
+      one: 'past trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountFutureLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'upcoming trips',
+      one: 'upcoming trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'trips',
+      one: 'trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => 'Couldn\'t load the trips.';
+
+  @override
+  String get tripsLoadRetry => 'Try again';
+
+  @override
+  String get tripsCountFiltered => 'filtered';
+
+  @override
+  String get discardChangesTitle => 'Discard the changes?';
+
+  @override
+  String get discardChangesMessage => 'The changes you made will not be saved.';
+
+  @override
+  String get discardChangesConfirm => 'Discard changes';
+
+  @override
+  String get discardChangesKeepEditing => 'Keep editing';
+
+  @override
+  String get editTripChangeVehicle => 'Change';
+
+  @override
+  String get editTripSoonBadge => 'Soon';
 }

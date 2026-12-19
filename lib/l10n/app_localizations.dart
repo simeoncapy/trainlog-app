@@ -225,7 +225,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailHelper.
   ///
   /// In en, this message translates to:
-  /// **'In case you forget your password'**
+  /// **'Your email is used in case you forget your password'**
   String get emailHelper;
 
   /// No description provided for @emailRequiredLabel.
@@ -287,6 +287,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By signing up, you agree to our Privacy Policy.'**
   String get createAccountPrivacyPolicy;
+
+  /// The words of createAccountPrivacyPolicy shown as a link; must appear in that sentence exactly as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get createAccountPrivacyPolicyLink;
 
   /// No description provided for @loginWelcomeBack.
   ///
@@ -726,6 +732,18 @@ abstract class AppLocalizations {
   /// **'System'**
   String get settingsSystem;
 
+  /// Settings row choosing the map tiles theme (light, dark or same as the app).
+  ///
+  /// In en, this message translates to:
+  /// **'Map theme'**
+  String get settingsMapTheme;
+
+  /// Map theme option: follow the app theme. Keep it short (segmented button).
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get settingsMapThemeFollowApp;
+
   /// No description provided for @settingsMapPathDisplayOrder.
   ///
   /// In en, this message translates to:
@@ -1116,6 +1134,12 @@ abstract class AppLocalizations {
   /// **'Sort alphabetically'**
   String get rankingSortAlphabetical;
 
+  /// No description provided for @rankingSortMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get rankingSortMenu;
+
   /// No description provided for @rankingSortByValue.
   ///
   /// In en, this message translates to:
@@ -1263,14 +1287,20 @@ abstract class AppLocalizations {
   /// No description provided for @menuExploreSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'EXPLORE'**
+  /// **'Explore'**
   String get menuExploreSectionTitle;
 
   /// No description provided for @menuMenuSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'MENU'**
+  /// **'Menu'**
   String get menuMenuSectionTitle;
+
+  /// No description provided for @menuShareProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share profile'**
+  String get menuShareProfile;
 
   /// No description provided for @menuInboxTitle.
   ///
@@ -1314,6 +1344,18 @@ abstract class AppLocalizations {
   /// **'None'**
   String get mapFilterVehicleTypeNoneBtn;
 
+  /// No description provided for @filterSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get filterSelectAll;
+
+  /// No description provided for @filterDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect All'**
+  String get filterDeselectAll;
+
   /// No description provided for @mapFilterTitle.
   ///
   /// In en, this message translates to:
@@ -1349,6 +1391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown past'**
   String get mapFilterUnknownPast;
+
+  /// Live count under the title of a filter sheet (iOS): how many trips match the current filters
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No matching trips} =1 {1 trip} other {{count} trips}}'**
+  String filterTripCount(num count);
 
   /// Primary action button in the map filter sheet showing how many trips match the current filters
   ///
@@ -1554,7 +1602,7 @@ abstract class AppLocalizations {
   /// **'purchased on {date}'**
   String tripsDetailPurchasedDate(Object date);
 
-  /// No description provided for @tripsDetailsSectionDetails.
+  /// Section header of the trip details sheet: the details. Written as displayed on iOS: title case in English (e.g. "Country List"), sentence case in French ("Liste de pays"); Android shows it in capitals.
   ///
   /// In en, this message translates to:
   /// **'Details'**
@@ -1572,25 +1620,25 @@ abstract class AppLocalizations {
   /// **'Registration'**
   String get tripsDetailsLabelRegistration;
 
-  /// Section header for the trip operator(s)
+  /// Section header for the trip operator(s). Written as displayed on iOS: title case in English (e.g. "Country List"), sentence case in French ("Liste de pays"); Android shows it in capitals.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1 {Operator} other {Operators}}'**
   String tripsDetailsSectionOperator(int count);
 
-  /// Section header for the trip country/countries
+  /// Section header for the trip country/countries. Written as displayed on iOS: title case in English (e.g. "Country List"), sentence case in French ("Liste de pays"); Android shows it in capitals.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1 {Country} other {Countries}}'**
   String tripsDetailsSectionCountry(int count);
 
-  /// No description provided for @tripsDetailsSectionTicket.
+  /// Section header of the trip details sheet: the ticket. Written as displayed on iOS: title case in English (e.g. "Country List"), sentence case in French ("Liste de pays"); Android shows it in capitals.
   ///
   /// In en, this message translates to:
   /// **'Ticket'**
   String get tripsDetailsSectionTicket;
 
-  /// No description provided for @tripsDetailsSectionNotes.
+  /// Section header of the trip details sheet: the notes. Written as displayed on iOS: title case in English (e.g. "Country List"), sentence case in French ("Liste de pays"); Android shows it in capitals.
   ///
   /// In en, this message translates to:
   /// **'Notes'**
@@ -1703,6 +1751,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only trips on this exact day'**
   String get tripsSearchFilterOnHelper;
+
+  /// No description provided for @tripsSearchFilterCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get tripsSearchFilterCustom;
+
+  /// No description provided for @tripsSearchFilterCustomMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get tripsSearchFilterCustomMenu;
+
+  /// No description provided for @tripsSearchFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tripsSearchFilterAny;
+
+  /// No description provided for @tripsSearchFilterNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get tripsSearchFilterNoDate;
 
   /// No description provided for @tripsSearchFilterCountries.
   ///
@@ -1854,6 +1926,12 @@ abstract class AppLocalizations {
   /// **'trips'**
   String get statisticsTripsUnitBase;
 
+  /// Trips unit after a number (singular or plural).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{trip} other{trips}}'**
+  String statisticsTripsUnitFor(num count);
+
   /// No description provided for @statisticsTripsUnitKilo.
   ///
   /// In en, this message translates to:
@@ -1902,11 +1980,35 @@ abstract class AppLocalizations {
   /// **'Unit:'**
   String get statisticsUnitLabel;
 
+  /// Title of the table explaining the units of the statistics (iOS), and its accessibility label. statisticsUnitLabel without its colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get statisticsUnitsTitle;
+
   /// No description provided for @statisticsTitle.
   ///
   /// In en, this message translates to:
   /// **'Statistics'**
   String get statisticsTitle;
+
+  /// No description provided for @statisticsFilterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get statisticsFilterYear;
+
+  /// No description provided for @statisticsFilterMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get statisticsFilterMode;
+
+  /// No description provided for @statisticsFilterUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get statisticsFilterUnit;
 
   /// No description provided for @statisticsViewBar.
   ///
@@ -2022,6 +2124,60 @@ abstract class AppLocalizations {
   /// **'Skip — I don\'t know'**
   String get addTripSkipButton;
 
+  /// No description provided for @addTripSkipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get addTripSkipShort;
+
+  /// Label of the scheduled date and time row of one end of a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get addTripScheduled;
+
+  /// Label of the signed delay in minutes (negative: early)
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (min)'**
+  String get addTripDelayMinutes;
+
+  /// Row of the iOS station search that opens a full-screen map to place the point by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Place on the map'**
+  String get addTripPlaceOnMap;
+
+  /// Title of the iOS map picker for the departure
+  ///
+  /// In en, this message translates to:
+  /// **'Place the departure'**
+  String get addTripPlaceDeparture;
+
+  /// Title of the iOS map picker for the arrival
+  ///
+  /// In en, this message translates to:
+  /// **'Place the arrival'**
+  String get addTripPlaceArrival;
+
+  /// Button of the iOS map picker confirming the point under the pin
+  ///
+  /// In en, this message translates to:
+  /// **'Use this point'**
+  String get addTripConfirmPoint;
+
+  /// Under a station placed by hand on the map (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Placed on the map'**
+  String get addTripPlacedOnMap;
+
+  /// No description provided for @addTripCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get addTripCurrency;
+
   /// No description provided for @addTripExitConfirmationDialogueTitle.
   ///
   /// In en, this message translates to:
@@ -2135,6 +2291,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Departure after arrival!'**
   String get addTripDepartureAfterArrival;
+
+  /// Red footnote under an end of the when step when its date is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date'**
+  String get addTripMissingDate;
+
+  /// No description provided for @addTripMissingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the time'**
+  String get addTripMissingTime;
+
+  /// No description provided for @addTripMissingDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the date and time'**
+  String get addTripMissingDateAndTime;
 
   /// No description provided for @addTripNotes.
   ///
@@ -2478,6 +2652,88 @@ abstract class AppLocalizations {
   /// **'No data recorded'**
   String get prerecorderNoData;
 
+  /// No description provided for @prerecorderHintPickArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the arrival Geolog'**
+  String get prerecorderHintPickArrival;
+
+  /// iOS Geolog page: the trip a valid departure / arrival pair makes, above the Create trip button
+  ///
+  /// In en, this message translates to:
+  /// **'{departure} → {arrival} · {duration}'**
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  );
+
+  /// No description provided for @prerecorderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Geologs'**
+  String get prerecorderEmptyTitle;
+
+  /// No description provided for @prerecorderEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Record at a station to save the place and time. Two Geologs make a trip.'**
+  String get prerecorderEmptyMessage;
+
+  /// No description provided for @prerecorderSortNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get prerecorderSortNewestFirst;
+
+  /// No description provided for @prerecorderSortOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get prerecorderSortOldestFirst;
+
+  /// No description provided for @prerecorderDeleteOneConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this Geolog? This cannot be undone.'**
+  String get prerecorderDeleteOneConfirm;
+
+  /// Button of the message shown after a deletion, which cancels that deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoButton;
+
+  /// Message shown with an Undo button after a trip was deleted by a full swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Trip deleted'**
+  String get tripDeletedMessage;
+
+  /// Message shown with an Undo button after a Geolog was deleted by a full swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Geolog deleted'**
+  String get prerecorderGeologDeleted;
+
+  /// No description provided for @prerecorderDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get prerecorderDayToday;
+
+  /// No description provided for @prerecorderDayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get prerecorderDayYesterday;
+
+  /// No description provided for @prerecorderNoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get prerecorderNoteAction;
+
   /// No description provided for @prerecorderUnknownStation.
   ///
   /// In en, this message translates to:
@@ -2573,6 +2829,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'(modified)'**
   String get inboxModified;
+
+  /// No description provided for @inboxLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the news. Check your connection and try again.'**
+  String get inboxLoadFailed;
+
+  /// No description provided for @instanceChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t switch to this instance. Check the address and your connection.'**
+  String get instanceChangeFailed;
 
   /// The date of modification of a message
   ///
@@ -2982,6 +3250,12 @@ abstract class AppLocalizations {
   /// **'No place found'**
   String get mapSearchLocationNoResult;
 
+  /// Map place search, empty state: the line under "No place found", with what was searched
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{query}”.'**
+  String mapSearchLocationNoResultFor(String query);
+
   /// Label of a place category in the map search results
   ///
   /// In en, this message translates to:
@@ -3167,6 +3441,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The departure and arrival Geologs have different values. Choose the one to use for the trip.'**
   String get geologNoteConflictMessage;
+
+  /// iOS trips page subtitle, after the number of past trips (the number is drawn apart)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {past trip} other {past trips}}'**
+  String tripsCountPastLabel(num count);
+
+  /// iOS trips page subtitle, after the number of future trips (the number is drawn apart)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {upcoming trip} other {upcoming trips}}'**
+  String tripsCountFutureLabel(num count);
+
+  /// iOS trips page subtitle, after the number of trips when the filter has its own period, so the count is neither past nor future trips only (the number is drawn apart)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {trip} other {trips}}'**
+  String tripsCountLabel(num count);
+
+  /// iOS trips list: shown when the trips could not be read from the device, above the button to try again
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the trips.'**
+  String get tripsLoadFailed;
+
+  /// iOS trips list: button under the load failure message, loads the trips again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tripsLoadRetry;
+
+  /// iOS trips page subtitle, after the trip count when a search or filter is active
+  ///
+  /// In en, this message translates to:
+  /// **'filtered'**
+  String get tripsCountFiltered;
+
+  /// Title of the confirmation shown when a form with unsaved changes is closed (trip edit / duplicate, Geolog note)
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get discardChangesTitle;
+
+  /// Message of the confirmation shown when a form with unsaved changes is closed
+  ///
+  /// In en, this message translates to:
+  /// **'The changes you made will not be saved.'**
+  String get discardChangesMessage;
+
+  /// Destructive button of the discard-changes confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChangesConfirm;
+
+  /// Button keeping the form open in the discard-changes confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeepEditing;
+
+  /// iOS edit page: trailing label of the vehicle row, which opens the vehicle type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get editTripChangeVehicle;
+
+  /// iOS edit page: short badge on an action not available yet
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get editTripSoonBadge;
 }
 
 class _AppLocalizationsDelegate

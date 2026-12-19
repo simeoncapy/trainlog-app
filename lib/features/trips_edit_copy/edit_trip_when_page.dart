@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trainlog_app/features/trips_add/steps/add_trip_when_step.dart';
+import 'package:trainlog_app/features/trips_add/material/steps/add_trip_when_step.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/primary_action_button.dart';
 

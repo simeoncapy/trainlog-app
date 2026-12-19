@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trainlog_app/widgets/trip_form/choice_card_selector.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_visibility_selector.dart';
+import 'package:trainlog_app/ui/models/trip_visibility_view.dart';
 
 /// Visibility of a trip as a row of [ChoiceCardSelector] cards, one per
 /// [TripVisibility].

@@ -69,7 +69,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
-  String get emailHelper => 'パスワードを忘れた際に使用します';
+  String get emailHelper => 'メールアドレスはパスワードを忘れた際に使用します';
 
   @override
   String get emailRequiredLabel => 'メールアドレスは必須です';
@@ -101,6 +101,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get createAccountPrivacyPolicy =>
       'サインアップすることで、プライバシーポリシーに同意したことになります。';
+
+  @override
+  String get createAccountPrivacyPolicyLink => 'プライバシーポリシー';
 
   @override
   String get loginWelcomeBack => 'おかえりなさい';
@@ -327,6 +330,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSystem => 'システム';
 
   @override
+  String get settingsMapTheme => '地図のテーマ';
+
+  @override
+  String get settingsMapThemeFollowApp => '自動';
+
+  @override
   String get settingsMapPathDisplayOrder => '地図上の経路の表示順';
 
   @override
@@ -540,6 +549,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rankingSortAlphabetical => 'アルファベット順に並べ替え';
 
   @override
+  String get rankingSortMenu => '並べ替え';
+
+  @override
   String get rankingSortByValue => '値で並べ替え';
 
   @override
@@ -634,6 +646,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get menuMenuSectionTitle => 'メニュー';
 
   @override
+  String get menuShareProfile => 'プロフィールを共有';
+
+  @override
   String get menuInboxTitle => '受信トレイ';
 
   @override
@@ -671,6 +686,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapFilterVehicleTypeNoneBtn => 'なし';
 
   @override
+  String get filterSelectAll => 'すべて選択';
+
+  @override
+  String get filterDeselectAll => 'すべて選択解除';
+
+  @override
   String get mapFilterTitle => '地図を絞り込む';
 
   @override
@@ -687,6 +708,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mapFilterUnknownPast => '不明な過去';
+
+  @override
+  String filterTripCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の旅行',
+      zero: '旅行なし',
+    );
+    return '$_temp0';
+  }
 
   @override
   String mapFilterShowTrips(num count) {
@@ -892,6 +924,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tripsSearchFilterOnHelper => 'この日の旅行のみを表示します';
 
   @override
+  String get tripsSearchFilterCustom => 'カスタム';
+
+  @override
+  String get tripsSearchFilterCustomMenu => 'カスタム…';
+
+  @override
+  String get tripsSearchFilterAny => 'すべて';
+
+  @override
+  String get tripsSearchFilterNoDate => 'なし';
+
+  @override
   String get tripsSearchFilterCountries => '国';
 
   @override
@@ -1088,6 +1132,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statisticsTripsUnitBase => '回';
 
   @override
+  String statisticsTripsUnitFor(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '回',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statisticsTripsUnitKilo => '千回';
 
   @override
@@ -1114,7 +1168,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statisticsUnitLabel => '単位：';
 
   @override
+  String get statisticsUnitsTitle => '単位';
+
+  @override
   String get statisticsTitle => '統計';
+
+  @override
+  String get statisticsFilterYear => '年';
+
+  @override
+  String get statisticsFilterMode => '交通手段';
+
+  @override
+  String get statisticsFilterUnit => '単位';
 
   @override
   String get statisticsViewBar => '棒グラフ';
@@ -1184,6 +1250,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addTripSkipButton => 'スキップ — わからない';
 
   @override
+  String get addTripSkipShort => 'スキップ';
+
+  @override
+  String get addTripScheduled => '予定';
+
+  @override
+  String get addTripDelayMinutes => '遅延（分）';
+
+  @override
+  String get addTripPlaceOnMap => '地図上に配置';
+
+  @override
+  String get addTripPlaceDeparture => '出発地を配置';
+
+  @override
+  String get addTripPlaceArrival => '到着地を配置';
+
+  @override
+  String get addTripConfirmPoint => 'この地点を使用';
+
+  @override
+  String get addTripPlacedOnMap => '地図上に配置済み';
+
+  @override
+  String get addTripCurrency => '通貨';
+
+  @override
   String get addTripExitConfirmationDialogueTitle => '終了しますか？';
 
   @override
@@ -1241,6 +1334,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addTripDepartureAfterArrival => '出発時間は到着時間より後です!';
+
+  @override
+  String get addTripMissingDate => '日付を選んでください';
+
+  @override
+  String get addTripMissingTime => '時刻を選んでください';
+
+  @override
+  String get addTripMissingDateAndTime => '日付と時刻を選んでください';
 
   @override
   String get addTripNotes => 'メモ';
@@ -1426,6 +1528,52 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prerecorderNoData => 'データは記録されていません';
 
   @override
+  String get prerecorderHintPickArrival => '到着のジオログをタップしてください';
+
+  @override
+  String prerecorderPairSummary(
+    String departure,
+    String arrival,
+    String duration,
+  ) {
+    return '$departure → $arrival · $duration';
+  }
+
+  @override
+  String get prerecorderEmptyTitle => 'ジオログはありません';
+
+  @override
+  String get prerecorderEmptyMessage =>
+      '駅で「記録」をタップすると、場所と時刻が保存されます。2つのジオログで旅行になります。';
+
+  @override
+  String get prerecorderSortNewestFirst => '新しい順';
+
+  @override
+  String get prerecorderSortOldestFirst => '古い順';
+
+  @override
+  String get prerecorderDeleteOneConfirm => 'このジオログを削除しますか？この操作は元に戻せません。';
+
+  @override
+  String get undoButton => '元に戻す';
+
+  @override
+  String get tripDeletedMessage => '旅行を削除しました';
+
+  @override
+  String get prerecorderGeologDeleted => 'ジオログを削除しました';
+
+  @override
+  String get prerecorderDayToday => '今日';
+
+  @override
+  String get prerecorderDayYesterday => '昨日';
+
+  @override
+  String get prerecorderNoteAction => 'メモ';
+
+  @override
   String get prerecorderUnknownStation => '不明な駅';
 
   @override
@@ -1488,6 +1636,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inboxModified => '(変更)';
+
+  @override
+  String get inboxLoadFailed => 'お知らせを読み込めませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get instanceChangeFailed => 'このインスタンスに切り替えられませんでした。アドレスと接続を確認してください。';
 
   @override
   String inboxModifiedIndication(String date) {
@@ -1708,6 +1862,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapSearchLocationNoResult => '場所が見つかりません';
 
   @override
+  String mapSearchLocationNoResultFor(String query) {
+    return '「$query」に一致する結果はありません。';
+  }
+
+  @override
   String mapSearchLocationCategory(String category) {
     String _temp0 = intl.Intl.selectLogic(category, {
       'railStation': '駅',
@@ -1832,4 +1991,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get geologNoteConflictMessage => '出発と到着のジオログの値が異なります。旅程に使う値を選択してください。';
+
+  @override
+  String tripsCountPastLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '件の過去の旅程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountFutureLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '件の今後の旅程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '件の旅程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsLoadFailed => '旅程を読み込めませんでした。';
+
+  @override
+  String get tripsLoadRetry => '再試行';
+
+  @override
+  String get tripsCountFiltered => '絞り込み中';
+
+  @override
+  String get discardChangesTitle => '変更を破棄しますか？';
+
+  @override
+  String get discardChangesMessage => '行った変更は保存されません。';
+
+  @override
+  String get discardChangesConfirm => '変更を破棄';
+
+  @override
+  String get discardChangesKeepEditing => '編集を続ける';
+
+  @override
+  String get editTripChangeVehicle => '変更';
+
+  @override
+  String get editTripSoonBadge => '近日公開';
 }
