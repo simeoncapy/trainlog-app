@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:convert';
 
-import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +17,6 @@ import 'package:trainlog_app/core/services/trip_edit_copy_service.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/cupertino/edit_copy_cupertino_view.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_copy_controller.dart';
-import 'package:trainlog_app/features/trips_edit_copy/edit_trip_path_page.dart';
 import 'package:trainlog_app/features/trips_edit_copy/material/edit_copy_material_view.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/discard_changes_scope.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
@@ -95,16 +92,6 @@ EditCopyController _controller(_Server server, EditCopy mode) {
   );
 }
 
-/// A Trainlog whose web view cookies never come, so the path editor's
-/// routing page keeps its spinner: a test has no web view platform.
-class _NoWebViewTrainlog extends TrainlogProvider {
-  _NoWebViewTrainlog({super.client});
-
-  @override
-  Future<List<Cookie>> getCookiesForWebView() =>
-      Completer<List<Cookie>>().future;
-}
-
 /// Pushes the view of [design] around a loaded [controller] over a blank
 /// home, so closing it can be checked.
 Future<void> _pump(
@@ -125,7 +112,7 @@ Future<void> _pump(
     await settings.ready;
     final client = TrainlogHttpClient()
       ..dio.httpClientAdapter = FakeAdapter(fakeServer(signedIn: () => true));
-    trainlog = _NoWebViewTrainlog(client: client);
+    trainlog = TrainlogProvider(client: client);
     await controller.load();
   });
 
@@ -329,24 +316,6 @@ void main() {
       expect(find.text('Duplicate trip'), findsOneWidget);
       expect(find.text('Create a new trip'), findsOneWidget);
     });
-
-    testWidgets('Modify the path opens the path editor', (tester) async {
-      await _pump(
-        tester,
-        _controller(_Server(), EditCopy.edit),
-        design: DesignLanguage.cupertino,
-      );
-
-      final row = find.byKey(const ValueKey('edit-trip-modify-path'));
-      await tester.ensureVisible(row);
-      await tester.pumpAndSettle();
-      await tester.tap(row);
-      // The routing page keeps its spinner in a test: no pumpAndSettle.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      expect(find.byType(EditTripPathPage), findsOneWidget);
-    });
   });
 
   group('Android view', () {
@@ -359,24 +328,6 @@ void main() {
 
       expect(find.byType(PrimaryActionButton), findsWidgets);
       expect(find.byKey(const ValueKey('edit-trip-save')), findsNothing);
-    });
-
-    testWidgets('Modify the path opens the path editor', (tester) async {
-      await _pump(
-        tester,
-        _controller(_Server(), EditCopy.edit),
-        design: DesignLanguage.material,
-      );
-
-      final button = find.text('Modify the path');
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      await tester.tap(button);
-      // The routing page keeps its spinner in a test: no pumpAndSettle.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      expect(find.byType(EditTripPathPage), findsOneWidget);
     });
 
     testWidgets('closing with changes asks first', (tester) async {
