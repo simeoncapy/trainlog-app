@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:lottie/lottie.dart' as lt;
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
@@ -14,7 +13,6 @@ import 'package:trainlog_app/features/map/location_category_icons.dart';
 import 'package:trainlog_app/features/map/map_location_source.dart';
 import 'package:trainlog_app/features/map/map_page_controller.dart';
 import 'package:trainlog_app/features/map/material/map_material_view.dart';
-import 'package:trainlog_app/features/map/widgets/map_controls.dart';
 import 'package:trainlog_app/features/trips_add/open_add_trip_wizard.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/navigation/nav_models.dart';
@@ -180,15 +178,19 @@ class _MapPageState extends State<MapPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final appLocalizations = AppLocalizations.of(context)!;
     final isLoading = context.select((PolylineProvider p) => p.isLoading);
+    // Only cue the very first load: once paths are on the map, a reload
+    // (e.g. after resuming from the background) keeps the existing paths
+    // visible and must not flash the loading pill again.
+    final hasPolylines = context
+        .select((PolylineProvider p) => p.polylines.isNotEmpty);
 
     // No "New trip" button while the paths load.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onPrimaryActionsReady(isLoading ? const [] : [_newTripAction()]);
     });
-
-    if (isLoading) return const _MapLoadingView();
 
     final actions = MapPageActions(
       mapController: _mapController,
@@ -197,42 +199,46 @@ class _MapPageState extends State<MapPage>
       resetOrientation: _resetOrientation,
     );
 
+    // The map is always shown and interactive; the paths fade in as soon as
+    // they are ready. A non-blocking pill at the top is the only loading cue,
+    // instead of covering the map with a full-screen loader.
     return ChangeNotifierProvider.value(
       value: _controller,
-      child: PlatformView(
-        material: (_) => MapMaterialView(actions: actions),
-        cupertino: (_) => MapCupertinoView(actions: actions),
-      ),
-    );
-  }
-}
-
-/// Shown while the trips' paths load.
-class _MapLoadingView extends StatelessWidget {
-  const _MapLoadingView();
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
-    return MapLoadingSafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 24),
-              Text(
-                appLocalizations.tripPathLoading,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: lt.Lottie.asset('assets/animations/loading.json'),
-              ),
-            ],
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: PlatformView(
+              material: (_) => MapMaterialView(actions: actions),
+              cupertino: (_) => MapCupertinoView(actions: actions),
+            ),
           ),
-        ),
+          if (isLoading && !hasPolylines)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 12,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      appLocalizations.tripPathLoading,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

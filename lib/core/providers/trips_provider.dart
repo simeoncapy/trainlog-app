@@ -157,6 +157,10 @@ class TripsProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _repository = await TripsRepository.loadFromDatabase();
+      // Expose the repository as soon as it is open so the polyline load can
+      // start in parallel with the derived-list aggregation below, instead of
+      // waiting for it as a separate step.
+      notifyListeners();
       await _refreshDerivedLists();
       _revision++;
       _polylineRevision++;
@@ -249,11 +253,16 @@ class TripsProvider extends ChangeNotifier {
         // Every row has just been rewritten, so any column added this run now
         // holds whatever the export carries for it.
         TripsRepository.schemaUpdateHandled();
+        // The repository is complete and exposes all paths: let the polyline
+        // load run alongside the derived-list aggregation below.
+        notifyListeners();
       } else {
         debugPrint("🔄 Refreshing only necessary $_username's trips from ${lastRefresh.toIso8601String()}");
         final result = await _service!.fetchLastUpdatedTripsData(_username??"", lastRefresh);
 
+        final hadRepo = _repository != null;
         _repository ??= await TripsRepository.loadFromDatabase();
+        if (!hadRepo) notifyListeners();
 
         // Merge the getTripsPaths payload onto existing rows, writing only the
         // fields it actually carried so omitted fields keep their values.
@@ -446,31 +455,27 @@ class TripsProvider extends ChangeNotifier {
     if (repo == null) return;
 
     try {
-      _vehicleTypes = await repo.fetchListOfTypes();
-      debugPrint("✅ fetchListOfTypes OK");
-    } catch (e) { debugPrint("🛑 fetchListOfTypes: $e"); }
-
-    try {
-      final yrs = await repo.fetchListOfYears();
-      yrs.sort((a, b) => b.compareTo(a));
+      // All four lists are built in one pass on a background isolate (see
+      // TripsRepository.fetchAllDerivedLists) so the per-row scan does not
+      // block the UI thread at startup.
+      final derived = await repo.fetchAllDerivedLists();
+      _vehicleTypes = derived.types;
+      final yrs = derived.years;
+      yrs.sort((a, b) => b.compareTo(a)); // descending
       _years = yrs;
-      debugPrint("✅ fetchListOfYears OK");
-    } catch (e) { debugPrint("🛑 fetchListOfYears: $e"); }
-
-    try {
-      _operators = await repo.fetchListOfOperators();
-      debugPrint("✅ fetchListOfOperators OK");
-    } catch (e) { debugPrint("🛑 fetchListOfOperators: $e"); }
-
-    try {
-      _countryCodes = await repo.fetchListOfCountryCode();
-      debugPrint("✅ fetchListOfCountryCode OK");
-    } catch (e) { debugPrint("🛑 fetchListOfCountryCode: $e"); }
+      _operators = derived.operators;
+      _countryCodes = derived.countryCodes;
+      debugPrint(
+        "✅ Derived lists loaded (${derived.types.length} types, "
+        "${derived.years.length} years, ${derived.operators.length} "
+        "operators, ${derived.countryCodes.length} countries)",
+      );
+    } catch (e) { debugPrint("🛑 _refreshDerivedLists failed: $e"); }
 
     try {
       await _refreshCountryNames();
       debugPrint("✅ _refreshCountryNames OK");
-    } catch (e) { debugPrint("🛑 _refreshCountryNames: $e"); }
+    } catch (e) { debugPrint("🛑 _refreshCountryNames failed: $e"); }
   }
 
   Future<void> _refreshCountryNames() async {
