@@ -7,6 +7,7 @@ import 'package:trainlog_app/features/map/map_marker.dart';
 import 'package:trainlog_app/features/map/map_page_controller.dart';
 import 'package:trainlog_app/features/trips/detail_sheet/show_trip_details_sheet.dart';
 import 'package:trainlog_app/ui/adaptive/map_theme.dart';
+import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/widgets/rendered_polyline_layer.dart';
 import 'package:trainlog_app/widgets/trip_direction_chevron_layer.dart';
 
@@ -31,6 +32,7 @@ class MapCanvas extends StatelessWidget {
     final controller = context.watch<MapPageController>();
     final userPosition = controller.userPosition;
     final searchedPlace = controller.searchedPlace;
+    final darkMap = mapBrightness(context) == Brightness.dark;
 
     return FlutterMap(
       mapController: mapController,
@@ -49,6 +51,13 @@ class MapCanvas extends StatelessWidget {
         minZoom: 0,
         maxZoom: 22,
         keepAlive: true,
+        // The colour behind tiles still loading (and flutter_map 8.4's
+        // placeholder grid, which picks its shade from it). Its default is
+        // light grey: in the dark map theme, use the same colour the dark
+        // filter gives that grey, so loading areas are not white.
+        backgroundColor: darkMap
+            ? AppColors.darkMapBackground
+            : AppColors.lightMapBackground,
         interactionOptions: const InteractionOptions(
           rotationThreshold: 20.0,
           enableMultiFingerGestureRace: true,
@@ -69,9 +78,7 @@ class MapCanvas extends StatelessWidget {
           errorTileCallback: (tile, error, stackTrace) {},
           // OSM only serves light tiles: the "Map theme" setting's dark
           // mode inverts them (flutter_map's built-in dark filter).
-          tileBuilder: mapBrightness(context) == Brightness.dark
-              ? darkModeTileBuilder
-              : null,
+          tileBuilder: darkMap ? darkModeTileBuilder : null,
         ),
         RenderedPolylineLayer(
           onTripTap: (tripId) async {
