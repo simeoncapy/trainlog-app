@@ -1,7 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:trainlog_app/core/services/html_page_service.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:http/http.dart' as http;
+
+class _HtmlCache {
+  static final Map<Uri, String> _cache = {};
+
+  static String? get(Uri url) => _cache[url];
+
+  static void put(Uri url, String html) {
+    _cache[url] = html;
+  }
+
+  static void remove(Uri url) {
+    _cache.remove(url);
+  }
+
+  static void clear() => _cache.clear();
+}
+
 
 class PrivacyHtmlTab extends StatefulWidget {
   final Uri url;
@@ -30,22 +47,46 @@ class _PrivacyHtmlTabState extends State<PrivacyHtmlTab> {
     }
   }
 
-  Future<String> _fetchHtml({bool forceReload = false}) =>
-      HtmlPageService.shared.fetch(widget.url, forceReload: forceReload);
+  Future<String> _fetchHtml() async {
+    // Try cache first
+    final cached = _HtmlCache.get(widget.url);
+    if (cached != null) {
+      return cached;
+    }
+
+    // Fetch from network
+    final res = await http.get(widget.url);
+    if (res.statusCode != 200) {
+      throw Exception('Failed to load: ${res.statusCode}');
+    }
+
+    // Save to cache
+    _HtmlCache.put(widget.url, res.body);
+
+    return res.body;
+  }
 
   Future<void> _forceReload() async {
-    // Fetch again, past the cache
+    // Clear cache for this URL
+    _HtmlCache.remove(widget.url);
+
+    // Recreate the future
     setState(() {
-      _htmlFuture = _fetchHtml(forceReload: true);
+      _htmlFuture = _fetchHtml();
     });
 
     // Await completion so RefreshIndicator knows when to stop
     await _htmlFuture;
   }
 
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final surfaceContainerHigh = colorScheme.surfaceContainerHigh;
+    final onSurface = colorScheme.onSurface;
+    final primary = colorScheme.primary;
 
     return FutureBuilder<String>(
       future: _htmlFuture,
@@ -68,42 +109,39 @@ class _PrivacyHtmlTabState extends State<PrivacyHtmlTab> {
             padding: const EdgeInsets.only(
               top: 0, left: 8, right: 8, bottom: 16),
             child: SelectionArea(
-              child: Html(
-                data: snap.data!,
-                style: {
+              child: HtmlWidget(
+                snap.data!,
+                customStylesBuilder: (element) {
                   // The website's navigation bar (logo, sign up and log in
                   // links) is page chrome, not part of the policy.
-                  "nav": Style(display: Display.none),
+                  if (element.localName == 'nav') {
+                    return {'display': 'none'};
+                  }
                   // Like the website's dark theme: a subtly raised surface,
                   // with the primary colour only on the left accent bar.
-                  ".tldr": isDark
-                      ? Style(
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHigh,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          border: Border(
-                            left: BorderSide(
-                              color: Theme.of(context).colorScheme.primary,
-                              width: 5,
-                            ),
-                          ),
-                        )
-                      : Style(),
-                  ".content-wrapper": Style(
-                    padding: HtmlPaddings.zero,
-                    margin: Margins.zero,
-                  ),
+                  if (element.classes.contains('tldr')) {
+                    if (!isDark) return null;
+                    return {
+                      'background-color': _cssColor(surfaceContainerHigh),
+                      'color': _cssColor(onSurface),
+                      'border-left': '5px solid ${_cssColor(primary)}',
+                    };
+                  }
+                  if (element.classes.contains('content-wrapper')) {
+                    return {'padding': '0', 'margin': '0'};
+                  }
+                  return null;
                 },
-                onLinkTap: (url, _, __) async {
-                  if (url == null) return;
+                onTapUrl: (url) async {
                   final uri = Uri.parse(url);
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(
                       uri,
                       mode: LaunchMode.externalApplication,
                     );
+                    return true;
                   }
+                  return false;
                 },
               ),
             ),
@@ -112,5 +150,11 @@ class _PrivacyHtmlTabState extends State<PrivacyHtmlTab> {
       },
     );
   }
+}
+
+/// Serializes a [Color] to a CSS `#rrggbb` hex string.
+String _cssColor(Color color) {
+  final value = color.toARGB32() & 0xFFFFFF;
+  return '#${value.toRadixString(16).padLeft(6, '0')}';
 }
 

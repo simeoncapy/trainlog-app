@@ -24,7 +24,7 @@ import 'package:trainlog_app/utils/number_formatter.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 /// Serves canned stats for every vehicle.
-class _FakeTrainlog implements TrainlogProvider {
+class _FakeTrainlog extends ChangeNotifier implements TrainlogProvider {
   _FakeTrainlog(this.stats);
 
   final Map<String, dynamic> stats;
@@ -37,6 +37,40 @@ class _FakeTrainlog implements TrainlogProvider {
   @override
   Future<Map<String, dynamic>> fetchStatsForVehicleType(VehicleType type, int? year) async =>
       stats;
+
+  @override
+  bool get sessionExpired => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A [TrainlogProvider] whose session can expire and recover. It fails the
+/// stats fetch while [sessionExpired], and succeeds (with [stats]) once the
+/// session is restored, so [StatisticsProvider] has something to reload.
+class _RecoveringTrainlog extends ChangeNotifier implements TrainlogProvider {
+  _RecoveringTrainlog(this.stats, {required this.expired});
+
+  final Map<String, dynamic> stats;
+  bool expired;
+
+  int fetchCalls = 0;
+
+  @override
+  bool get sessionExpired => expired;
+
+  @override
+  Future<({Map<VehicleType, Map<String, dynamic>> data, Map<VehicleType, Object> errors})>
+      fetchStatsForVehicleTypes(List<VehicleType> types, int? year) async {
+    fetchCalls++;
+    if (expired) {
+      return (
+        data: <VehicleType, Map<String, dynamic>>{},
+        errors: {for (final t in types) t: 'SessionExpiredException' as Object},
+      );
+    }
+    return (data: {for (final t in types) t: stats}, errors: <VehicleType, Object>{});
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -94,6 +128,33 @@ void main() {
       expect(only(0), isFalse);
       expect(only(2026), isFalse);
       expect(only(2024), isTrue);
+    });
+  });
+
+  group('StatisticsProvider session recovery', () {
+    test('reloads and drops the error once the session recovers', () async {
+      final statsData = {
+        "countries": [_country("JP", 3, 1)],
+      };
+      final auth = _RecoveringTrainlog(statsData, expired: true);
+      final stats = StatisticsProvider(auth, allVehicles: [VehicleType.train]);
+      addTearDown(stats.dispose);
+      stats.vehicle = VehicleType.train;
+      stats.graph = GraphType.country;
+      await stats.load();
+
+      // Expired session: the fetch failed, the page shows an error.
+      expect(stats.error, isNotNull);
+      expect(stats.currentStats, isEmpty);
+
+      // The re-auth sheet logs the user in again → session recovers.
+      auth.expired = false;
+      auth.notifyListeners();
+      await pumpEventQueue();
+
+      expect(stats.error, isNull);
+      expect(stats.currentStats, isNotEmpty);
+      expect(auth.fetchCalls, greaterThan(1));
     });
   });
 

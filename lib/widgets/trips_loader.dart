@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
-import 'package:trainlog_app/widgets/data_loading_screen.dart';
+import 'package:trainlog_app/widgets/loading_overlay.dart';
 
 class TripsLoader extends StatefulWidget {
   final Widget Function(BuildContext) builder;
@@ -41,9 +41,8 @@ class _TripsLoaderState extends State<TripsLoader> {
             // MyApp always stays mounted
             Positioned.fill(child: _child!),  
 
-            //Loader is only an overlay
-            if (showLoader)
-              const Positioned.fill(child: DataLoadingScreen()),
+            // Loader is only an overlay
+            if (showLoader) const LoadingOverlay(),
           ],
         );
       },

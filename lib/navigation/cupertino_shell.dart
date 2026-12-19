@@ -1,6 +1,6 @@
 // cupertino_shell.dart
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/material.dart' show Material, MaterialType, Scaffold;
 import 'package:provider/provider.dart';
@@ -19,6 +19,7 @@ import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/tokens/app_colors.dart';
 import 'package:trainlog_app/ui/adaptive/map_theme.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 import 'package:trainlog_app/features/about/about_page.dart';
@@ -76,9 +77,11 @@ class _CupertinoShellState extends State<CupertinoShell> {
         context.read<SettingsProvider>().landingPage == LandingPage.trips
             ? 1
             : 0;
+    debugLog('CupertinoShell: initState, landing index=$_currentIndex', level: LogLevel.info);
   }
 
   void _onTabTapped(int index) {
+    debugLog('CupertinoShell: tab tapped → $index', level: LogLevel.info);
     if (index == _currentIndex) {
       // Pop to root when tapping the active tab
       _navigatorKeys[index].currentState?.popUntil((r) => r.isFirst);

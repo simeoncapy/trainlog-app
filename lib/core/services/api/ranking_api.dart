@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/ranking_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Leaderboard / ranking domain.
 ///
@@ -153,7 +153,7 @@ class RankingApi {
 
       return (rows, nonPublic);
     } catch (e) {
-      debugPrint('🛑 fetchLeaderboard($type) failed: $e');
+      debugLog('fetchLeaderboard($type) failed: $e', level: LogLevel.error);
       return (const <Map<String, dynamic>>[], const <String>{});
     }
   }

@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -9,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:trainlog_app/core/data/trips_repository.dart';
 import 'package:trainlog_app/utils/cached_data_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 class DatabaseManager {
   static Database? _db;
@@ -16,6 +16,7 @@ class DatabaseManager {
   static Future<Database> get database async {
     if (_db != null) return _db!;
 
+    debugLog('Opening trainlog database…');
     // Desktop: use sqflite_common_ffi
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       sqfliteFfiInit();
@@ -30,6 +31,7 @@ class DatabaseManager {
         ),
       );
       await _runMigrations(_db!);
+      debugLog('Database ready (desktop, path=$path)');
       return _db!;
     }
 
@@ -44,6 +46,7 @@ class DatabaseManager {
     );
 
     await _runMigrations(_db!);
+    debugLog('Database ready (mobile, path=$path)');
     return _db!;
   }
 
@@ -74,7 +77,7 @@ class DatabaseManager {
             'migration_id': migration.id,
             'applied_at': DateTime.now().toIso8601String(),
           });
-          debugPrint('✅ Applied migration ${migration.id}');
+          debugLog('Applied migration ${migration.id}');
         }
       });
     }
@@ -90,7 +93,7 @@ class DatabaseManager {
     try {
       manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     } catch (e) {
-      debugPrint('⚠️ Could not load asset manifest for migrations: $e');
+      debugLog('Could not load asset manifest for migrations: $e', level: LogLevel.warning);
       return [];
     }
 
@@ -112,7 +115,7 @@ class DatabaseManager {
       try {
         sql = await rootBundle.loadString(assetPath);
       } catch (e) {
-        debugPrint('⚠️ Could not load migration file $assetPath: $e');
+        debugLog('Could not load migration file $assetPath: $e', level: LogLevel.warning);
         continue;
       }
 

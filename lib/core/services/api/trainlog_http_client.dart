@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:trainlog_app/core/services/api/session_expiry.dart';
 import 'package:trainlog_app/core/services/secure_cookie_storage.dart';
 import 'package:trainlog_app/utils/app_user_agent.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// True when [error] means the server never answered (no network, DNS
 /// failure, timeout), as opposed to an error the server returned.
@@ -60,6 +61,7 @@ class TrainlogHttpClient {
 
   String get baseUrl => dio.options.baseUrl;
   set baseUrl(String url) {
+    debugLog('baseUrl → $url');
     dio.options.baseUrl = url;
   }
 
@@ -89,12 +91,14 @@ class TrainlogHttpClient {
 
     Storage cookieStorage;
     if (await SecureCookieStorage.isAvailable()) {
+      debugLog('Using secure cookie storage');
       final secure = SecureCookieStorage();
       // Imports any plaintext cookies from previous versions, then removes
       // them, so existing sessions survive the switch.
       await secure.migrateFromFileStorage(cookieDir);
       cookieStorage = secure;
     } else {
+      debugLog('Secure storage unavailable — falling back to file cookies');
       // No usable keychain on this platform (macOS, or Linux without a
       // Secret Service keyring): keep the legacy plaintext file storage
       // rather than breaking login persistence.
@@ -119,15 +123,19 @@ class TrainlogHttpClient {
   }
 
   // Expose authenticated requests
-  Future<Response<T>> get<T>(String path, {Map<String, dynamic>? query}) =>
-      dio.get(path, queryParameters: query);
+  Future<Response<T>> get<T>(String path, {Map<String, dynamic>? query}) {
+    debugLog('GET $path');
+    return dio.get(path, queryParameters: query);
+  }
 
-  Future<Response<T>> post<T>(String path, Map<String, dynamic> data) =>
-      dio.post(
-        path,
-        data: data,
-        options: Options(contentType: Headers.formUrlEncodedContentType),
-      );
+  Future<Response<T>> post<T>(String path, Map<String, dynamic> data) {
+    debugLog('POST $path');
+    return dio.post(
+      path,
+      data: data,
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+  }
 
   Future<Response<T>> safeGet<T>(
     String path, {
@@ -138,6 +146,7 @@ class TrainlogHttpClient {
     Map<String, dynamic>? headers,
     ValidateStatus? validate,
   }) {
+    debugLog('safeGet $path (${responseType.name})');
     return safeGetWithRetry(() {
       return dio.get<T>(
         path,
@@ -158,13 +167,18 @@ class TrainlogHttpClient {
     Future<Response<T>> Function() request,
   ) async {
     try {
-      return await request();
+      final res = await request();
+      debugLog('response ${res.statusCode}');
+      return res;
     } on DioException catch (e) {
       if (e.response?.statusCode == 500) {
         debugPrint("Error - retry $e");
         await Future.delayed(const Duration(milliseconds: 300));
-        return await request(); // retry once
+        final res = await request(); // retry once
+        debugLog('retry response ${res.statusCode}');
+        return res;
       }
+      debugLog('safeGet failed: ${e.type} ${e.message}', level: LogLevel.error);
       rethrow;
     }
   }
@@ -179,6 +193,7 @@ class TrainlogHttpClient {
     int maxRedirects = 5,
     ValidateStatus? validateStatus,
   }) {
+    debugLog('safePost $path');
     return dio.post<T>(
       path,
       queryParameters: query,

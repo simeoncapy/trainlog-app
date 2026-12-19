@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/pre_record_model.dart';
 import 'package:trainlog_app/utils/cached_data_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// File persistence for the Smart Prerecorder records (prerecord.json).
 class PreRecordService {
@@ -24,13 +26,16 @@ class PreRecordService {
     if (content.trim().isEmpty) return [];
 
     final List decoded = jsonDecode(content);
-    return decoded
+    final loaded = decoded
         .map((e) => PreRecordModel.fromJson(e))
         .where((r) => r.loaded)
         .toList();
+    debugLog('PreRecord file: loaded ${loaded.length} record(s)', level: LogLevel.info);
+    return loaded;
   }
 
   Future<void> saveAll(List<PreRecordModel> records) async {
+    debugLog('PreRecord file: saving ${records.length} record(s)', level: LogLevel.info);
     await _file.writeAsString(
       jsonEncode(records.map((e) => e.toJson()).toList()),
       flush: true,

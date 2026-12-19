@@ -1,0 +1,10 @@
+[tools]
+node = "latest"
+"npm:skills" = "latest"
+flutter = "3.47.7-stable"
+# Ruby managed by mise for fastlane.
+ruby = "3.4.12"
+xcodegen = "2.48.0"
+java = "latest"
+gradle = "8.14.3"
+jactionlint = "latest"

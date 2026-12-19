@@ -1284,6 +1284,96 @@ abstract class AppLocalizations {
   /// **'You'**
   String get menuYouTitle;
 
+  /// No description provided for @settingsSupportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get settingsSupportCategory;
+
+  /// No description provided for @settingsLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug logging'**
+  String get settingsLogsTitle;
+
+  /// No description provided for @settingsLogsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write app logs to a file on this device'**
+  String get settingsLogsSubtitle;
+
+  /// No description provided for @settingsLogsSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send logs by email'**
+  String get settingsLogsSendTitle;
+
+  /// No description provided for @settingsLogsSendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the debug log file'**
+  String get settingsLogsSendSubtitle;
+
+  /// No description provided for @settingsLogsSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get settingsLogsSendButton;
+
+  /// No description provided for @settingsLogsEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainlog debug log'**
+  String get settingsLogsEmailSubject;
+
+  /// No description provided for @settingsLogsSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the share sheet.'**
+  String get settingsLogsSendFailed;
+
+  /// No description provided for @settingsLogsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs recorded yet.'**
+  String get settingsLogsNone;
+
+  /// No description provided for @settingsLogsCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy logs'**
+  String get settingsLogsCopyTitle;
+
+  /// No description provided for @settingsLogsCopyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get settingsLogsCopyButton;
+
+  /// No description provided for @settingsLogsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs copied to clipboard.'**
+  String get settingsLogsCopied;
+
+  /// No description provided for @settingsLogsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear logs'**
+  String get settingsLogsClearTitle;
+
+  /// No description provided for @settingsLogsClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get settingsLogsClearButton;
+
+  /// No description provided for @settingsLogsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs cleared.'**
+  String get settingsLogsCleared;
+
   /// No description provided for @menuExploreSectionTitle.
   ///
   /// In en, this message translates to:

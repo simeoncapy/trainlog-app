@@ -12,6 +12,7 @@ import 'package:trainlog_app/core/data/polyline_loader.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/polyline_styling.dart';
 
@@ -50,6 +51,7 @@ class PolylineProvider extends ChangeNotifier {
 
   int _renderRevision = 0;
   int _lastTripsPolylineRevision = -1;
+  bool _firstLoadStarted = false;
   int _loadToken = 0;
 
   Timer? _futureFlipTimer;
@@ -75,6 +77,7 @@ class PolylineProvider extends ChangeNotifier {
   Set<VehicleType> _selectedTypes = {};
   Set<VehicleType> _userDeselectedTypes = {};
   Set<VehicleType> _lastAvailableTypes = {};
+  Set<int> _lastAvailableYears = {};
 
   bool _filtersLoadedFromSettings = false;
 
@@ -121,11 +124,13 @@ class PolylineProvider extends ChangeNotifier {
   bool get hasUnknownFuture => _hasUnknownFuture;
 
   Set<VehicleType> get selectedTypes => Set.unmodifiable(_selectedTypes);
-  Set<VehicleType> get userDeselectedTypes => Set.unmodifiable(_userDeselectedTypes);
+  Set<VehicleType> get userDeselectedTypes =>
+      Set.unmodifiable(_userDeselectedTypes);
 
   List<int> get availableYears => _trips?.years ?? const [];
   List<VehicleType> get availableTypes => _trips?.vehicleTypes ?? const [];
-  List<VehicleType> get availableTypesWithoutPoi => _trips?.vehicleTypesWithoutPoi ?? const [];
+  List<VehicleType> get availableTypesWithoutPoi =>
+      _trips?.vehicleTypesWithoutPoi ?? const [];
 
   DateTime get _nowUtc => DateTime.now().toUtc();
 
@@ -211,9 +216,14 @@ class PolylineProvider extends ChangeNotifier {
   /// This is important after trip reloads:
   /// - if new types appear, they should be auto-selected unless explicitly deselected
   /// - if selected years disappear, the filter should fall back safely
-  void _reconcileFiltersWithTrips() {
+  ///
+  /// Returns whether the year/type universe the filter depends on changed since
+  /// the last reconcile. Callers that are not already rebuilding the rendered
+  /// list (a plain trips notify without a revision bump) use the result to know
+  /// they must re-filter the in-memory polylines in place.
+  bool _reconcileFiltersWithTrips() {
     final trips = _trips;
-    if (trips == null) return;
+    if (trips == null) return false;
 
     final availableYears = trips.years.toSet();
     final availableTypes = trips.vehicleTypes.toSet();
@@ -246,7 +256,12 @@ class PolylineProvider extends ChangeNotifier {
       _selectedTypes.addAll(newlyAdded.difference(_userDeselectedTypes));
     }
 
+    final inputsChanged =
+        !setEquals(_lastAvailableYears, availableYears) ||
+        !setEquals(_lastAvailableTypes, availableTypes);
+    _lastAvailableYears = availableYears;
     _lastAvailableTypes = availableTypes;
+    return inputsChanged;
   }
 
   // ============================================================================
@@ -396,7 +411,10 @@ class PolylineProvider extends ChangeNotifier {
     final trips = _trips;
     if (trips == null) return;
 
-    if (trips.isLoading || trips.repository == null) {
+    // Wait for the repository: the trips provider exposes it as soon as it is
+    // open (and complete), so the first polyline load can start in parallel
+    // with the rest of the trips load, without the user having to open the map.
+    if (trips.repository == null) {
       // Trips finished loading but failed (no repository) – nothing to show.
       if (!trips.isLoading && _isLoading) {
         _isLoading = false;
@@ -407,13 +425,16 @@ class PolylineProvider extends ChangeNotifier {
 
     final newRevision = trips.polylineRevision;
 
-    // First load
+    // First load (started once, guarded so the trips provider's finishing
+    // notify cannot kick off a duplicate load).
     if (_polylines.isEmpty) {
-      final ignoreCache =
-          (_lastTripsPolylineRevision != -1 && newRevision != _lastTripsPolylineRevision);
-
-      unawaited(reload(ignoreCache: ignoreCache));
-      _lastTripsPolylineRevision = newRevision;
+      if (!_firstLoadStarted) {
+        _firstLoadStarted = true;
+        final ignoreCache =
+            (_lastTripsPolylineRevision != -1 &&
+            newRevision != _lastTripsPolylineRevision);
+        unawaited(_loadFirstPolylines(ignoreCache: ignoreCache));
+      }
       return;
     }
 
@@ -421,7 +442,24 @@ class PolylineProvider extends ChangeNotifier {
     if (newRevision != _lastTripsPolylineRevision) {
       _lastTripsPolylineRevision = newRevision;
       unawaited(reload(ignoreCache: true));
+    } else if (_reconcileFiltersWithTrips()) {
+      // The source paths are already in memory but the year/type universe the
+      // filter reads changed without a path revision — the classic case is the
+      // derived year/type lists finishing after the first polyline load. A full
+      // reload is unnecessary (and a path-only notify would miss it): just
+      // re-filter the loaded polylines in place so the map does not stay empty.
+      _rebuildRenderedPolylines(notify: true);
     }
+  }
+
+  /// Runs the initial polyline load, then records the trips revision it now
+  /// matches. The repository already carried the complete path data when the
+  /// load started, so the trips provider's finishing notify (which bumps the
+  /// revision) must not re-trigger a duplicate reload of the same data.
+  Future<void> _loadFirstPolylines({required bool ignoreCache}) async {
+    await reload(ignoreCache: ignoreCache);
+    final t = _trips;
+    if (t != null) _lastTripsPolylineRevision = t.polylineRevision;
   }
 
   /// Rebuild the full source polyline list.
@@ -443,7 +481,10 @@ class PolylineProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final palette = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
+      final palette = MapColorPaletteHelper.getPalette(
+        settings.mapColorPalette,
+      );
+      debugLog('PolylineProvider: reload (ignoreCache=$ignoreCache)');
 
       // -----------------------------------------------------------------------
       // 1) Try file cache first
@@ -458,7 +499,7 @@ class PolylineProvider extends ChangeNotifier {
             _reconcileFiltersWithTrips();
             _rebuildRenderedPolylines(notify: false);
 
-            debugPrint('✅ Loaded ${_polylines.length} polylines from cache');
+            debugLog('Loaded ${_polylines.length} polylines from cache');
 
             _isLoading = false;
             _scheduleNextFlip();
@@ -480,13 +521,14 @@ class PolylineProvider extends ChangeNotifier {
       final decoded = await PolylineLoader.loadFromDb(repo, palette);
 
       if (myToken != _loadToken) return;
+      debugLog('PolylineProvider: DB loaded ${decoded.length} raw entries');
 
       final styled = PolylineStyling.restyleAll(decoded, palette, _nowUtc);
       _polylines = styled;
       _reconcileFiltersWithTrips();
       _rebuildRenderedPolylines(notify: false);
 
-      debugPrint('✅ Loaded ${_polylines.length} polylines from DB');
+      debugLog('Loaded ${_polylines.length} polylines from DB');
 
       _isLoading = false;
       _scheduleNextFlip();
@@ -534,18 +576,26 @@ class PolylineProvider extends ChangeNotifier {
     if (repo == null) return;
 
     try {
-      final palette = MapColorPaletteHelper.getPalette(settings.mapColorPalette);
+      final palette = MapColorPaletteHelper.getPalette(
+        settings.mapColorPalette,
+      );
       final loadedIds = _polylines.map((e) => e.tripId).toSet();
 
       // Fetch + decode only the trips missing from the in-memory list.
-      final decoded = await PolylineLoader.loadMissing(repo, loadedIds, palette);
+      final decoded = await PolylineLoader.loadMissing(
+        repo,
+        loadedIds,
+        palette,
+      );
 
       if (decoded.isEmpty) return;
-      if (_loadToken != loadToken) return; // Check after the heavy compute step.
+      if (_loadToken != loadToken)
+        return; // Check after the heavy compute step.
 
-      debugPrint(
-        '⚠️ Polyline integrity: ${decoded.length} trip(s) have a path in the DB '
+      debugLog(
+        'Polyline integrity: ${decoded.length} trip(s) have a path in the DB '
         'but no polyline loaded — recovering...',
+        level: LogLevel.warning,
       );
 
       final styled = PolylineStyling.restyleAll(decoded, palette, _nowUtc);
@@ -559,7 +609,9 @@ class PolylineProvider extends ChangeNotifier {
         }
       }
 
-      debugPrint('✅ Polyline integrity: recovered ${styled.length} missing polyline(s)');
+      debugLog(
+        'Polyline integrity: recovered ${styled.length} missing polyline(s)',
+      );
 
       _reconcileFiltersWithTrips();
       _rebuildRenderedPolylines(notify: true);
@@ -569,7 +621,7 @@ class PolylineProvider extends ChangeNotifier {
         unawaited(PolylineCache.write(_polylines));
       }
     } catch (e) {
-      debugPrint('⚠️ Polyline integrity check failed: $e');
+      debugLog('Polyline integrity check failed: $e', level: LogLevel.warning);
     }
   }
 
@@ -614,7 +666,10 @@ class PolylineProvider extends ChangeNotifier {
     unawaited(saveToCache());
   }
 
-  void upsertPolylinesFromTrips(List<Trips> trips, {List<List<LatLng>>? paths}) {
+  void upsertPolylinesFromTrips(
+    List<Trips> trips, {
+    List<List<LatLng>>? paths,
+  }) {
     final settings = _settings;
     if (settings == null) return;
 
@@ -631,7 +686,9 @@ class PolylineProvider extends ChangeNotifier {
       final polyline = PolylineStyling.createPolyline(path, trip, palette);
       final entry = PolylineStyling.createPolylineEntry(polyline, trip);
 
-      final index = _polylines.indexWhere((e) => e.tripId == int.parse(trip.uid));
+      final index = _polylines.indexWhere(
+        (e) => e.tripId == int.parse(trip.uid),
+      );
       if (index >= 0) {
         _polylines[index] = entry;
       } else {
@@ -669,10 +726,12 @@ class PolylineProvider extends ChangeNotifier {
 
     // Refresh whether unknown past/future trips exist so the filter UI can
     // show/hide their dedicated buttons in step with the loaded data.
-    _hasUnknownPast =
-        _polylines.any((e) => e.startDate?.year == unknownPast.year);
-    _hasUnknownFuture =
-        _polylines.any((e) => e.startDate?.year == unknownFuture.year);
+    _hasUnknownPast = _polylines.any(
+      (e) => e.startDate?.year == unknownPast.year,
+    );
+    _hasUnknownFuture = _polylines.any(
+      (e) => e.startDate?.year == unknownFuture.year,
+    );
 
     final filtered = PolylineStyling.filterBySelection(
       _polylines,
@@ -766,12 +825,12 @@ class PolylineProvider extends ChangeNotifier {
 
   Future<void> saveToCache() async {
     if (_polylines.isEmpty) {
-      debugPrint('⚠️ No polylines to cache');
+      debugLog('No polylines to cache', level: LogLevel.warning);
       return;
     }
 
     await PolylineCache.write(_polylines);
-    debugPrint('💾 Saved ${_polylines.length} polylines to cache');
+    debugLog('Saved ${_polylines.length} polylines to cache');
   }
 
   // ============================================================================
@@ -785,7 +844,9 @@ class PolylineProvider extends ChangeNotifier {
     // Consume both signals up front (the getters clear themselves on read).
     final deleted = trips.deletedTripIds;
     final partialUpdate = trips.modificatedTrips;
-    debugPrint('Trips changed (upserts=${partialUpdate?.length ?? -1}, deletes=${deleted?.length ?? 0})');
+    debugPrint(
+      'Trips changed (upserts=${partialUpdate?.length ?? -1}, deletes=${deleted?.length ?? 0})',
+    );
 
     // Drop polylines for trips removed server-side. Done first so any rebuild
     // below already reflects the removals.

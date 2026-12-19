@@ -98,11 +98,14 @@ void main() {
     await t.pump();
     expect(find.byType(CupertinoMapSearch), findsOneWidget);
 
+    // Non-blocking loading: the map stays mounted, only the loading pill
+    // shows, and the place search is closed.
     polylines.loading = true;
     await t.pump();
-    expect(find.byType(MapCupertinoView), findsNothing);
+    expect(find.byType(MapCupertinoView), findsOneWidget);
+    expect(find.byType(CupertinoMapSearch), findsNothing);
 
-    // Loaded again: the map is back without the search.
+    // Loaded again: still the map, still no search.
     polylines.loading = false;
     await t.pump();
     expect(find.byType(MapCupertinoView), findsOneWidget);

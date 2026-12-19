@@ -22,7 +22,10 @@ class InboxPage extends StatelessWidget {
     final settings = context.read<SettingsProvider>();
     final trainlog = context.read<TrainlogProvider>();
     return ChangeNotifierProvider(
-      create: (_) => InboxController(() => trainlog.fetchNews(settings)),
+      create: (_) => InboxController(
+        () => trainlog.fetchNews(settings),
+        auth: trainlog,
+      ),
       child: PlatformView(
         material: (_) => const InboxMaterialView(),
         cupertino: (_) => const InboxCupertinoView(),

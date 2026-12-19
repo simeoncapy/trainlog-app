@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/services/api/session_expiry.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Outcome of [AccountApi.deleteAccount].
 enum DeleteAccountResult {
@@ -46,7 +47,7 @@ class AccountApi {
       });
       return out;
     } catch (e) {
-      debugPrint('🛑 fetchAccountSettings failed: $e');
+      debugLog('fetchAccountSettings failed: $e', level: LogLevel.error);
       return {};
     }
   }
@@ -110,10 +111,10 @@ class AccountApi {
         case 'confirm_mismatch':
           return DeleteAccountResult.confirmMismatch;
       }
-      debugPrint('🛑 deleteAccount unexpected answer: ${res.statusCode} $data');
+      debugLog('deleteAccount unexpected answer: ${res.statusCode} $data', level: LogLevel.error);
       return DeleteAccountResult.failed;
     } catch (e) {
-      debugPrint('🛑 deleteAccount failed: $e');
+      debugLog('deleteAccount failed: $e', level: LogLevel.error);
       return DeleteAccountResult.failed;
     }
   }
@@ -143,7 +144,7 @@ class AccountApi {
 
       return out;
     } catch (e) {
-      debugPrint('🛑 fetchAvailableCurrencies failed: $e');
+      debugLog('fetchAvailableCurrencies failed: $e', level: LogLevel.error);
       return const [];
     }
   }

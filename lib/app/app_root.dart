@@ -12,6 +12,7 @@ import 'package:trainlog_app/app/home_gate.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/ui/design.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 /// Wraps [CountryLocalizations.delegate] and falls back to English for any
@@ -38,6 +39,7 @@ class _FallbackCountryLocalizationsDelegate
 class CrashlyticsNavigationObserver extends NavigatorObserver {
   @override
   void didPush(Route route, Route? previousRoute) {
+    debugLog('Navigated to ${route.settings.name}', level: LogLevel.info);
     FirebaseCrashlytics.instance.log(
       'Navigated to ${route.settings.name}',
     );
@@ -45,6 +47,7 @@ class CrashlyticsNavigationObserver extends NavigatorObserver {
 
   @override
   void didPop(Route route, Route? previousRoute) {
+    debugLog('Popped ${route.settings.name}', level: LogLevel.info);
     FirebaseCrashlytics.instance.log(
       'Popped ${route.settings.name}',
     );
@@ -64,6 +67,7 @@ class AppRoot extends StatelessWidget {
     return Consumer<SettingsProvider>(
       builder: (_, settings, __) {
         final design = AppPlatform.design;
+        debugLog('AppRoot: building app (design=$design, locale=${settings.locale})', level: LogLevel.info);
         return AppDesign(
           language: design,
           child: switch (design) {

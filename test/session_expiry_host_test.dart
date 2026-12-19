@@ -88,7 +88,7 @@ Future<_App> _expiredApp(
 Future<void> _submitPassword(WidgetTester tester, String password) async {
   await tester.enterText(find.byType(TextFormField).last, password);
   await tester.runAsync(() async {
-    await tester.tap(find.widgetWithText(FilledButton, 'Log in').last);
+    await tester.tap(find.text('Log in').last);
     // Let the fake server answer.
     await Future<void>.delayed(const Duration(milliseconds: 50));
   });

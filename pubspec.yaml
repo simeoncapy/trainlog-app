@@ -1,7 +1,7 @@
 name: trainlog_app
 description: "Your online travel diary"
-publish_to: 'none'
-version: 0.5.1+26
+publish_to: "none"
+version: 6.0.0+3
 
 environment:
   sdk: ^3.8.0
@@ -15,55 +15,53 @@ dependencies:
   provider: ^6.0.0
   shared_preferences: ^2.0.15
   currency_picker: ^2.0.21
-  flutter_map: ^8.2.1
+  flutter_map: ^8.4.0
   csv: ^5.0.2
   http: ^1.4.0
-  fluttertoast: ^8.2.4
+  fluttertoast: ^10.0.3
   sqflite: ^2.3.0
   path_provider: ^2.1.2
   path: ^1.8.3
   sqflite_common_ffi: ^2.3.6
   google_polyline_algorithm: ^3.1.0
-  geodesy: ^0.10.2
-  infinite_scroll_pagination: ^5.1.0
-  dropdown_search: ^5.0.6
+  geodesy: ^0.12.0
+  infinite_scroll_pagination: ^6.0.0
+  dropdown_search: ^6.0.2
   diacritic: ^0.1.3
   country_picker: ^2.0.27
   fl_chart: ^1.0.0
-  geolocator: ^13.0.1
+  geolocator: ^14.1.2
   dio: ^5.4.0
   cookie_jar: ^4.0.6
   dio_cookie_manager: ^3.3.0
-  flutter_secure_storage: ^9.2.2
-  # flutter_html 3.0.0 uses html's internal `matches()`, removed in 0.15.7
-  html: ">=0.15.4 <0.15.7"
+  flutter_secure_storage: ^11.2.0
   material_symbols_icons: ^4.2719.0
   step_progress: ^2.7.0
-  duration: ^3.0.13
+  duration: ^4.0.3
   unorm_dart: ^0.3.2
   lat_lng_to_timezone: ^0.2.0
-  timezone: ^0.10.1
-  flutter_inappwebview: ^6.1.5
+  timezone: ^0.11.2
+  flutter_inappwebview_forge: ^2.1.79
   url_launcher: ^6.2.6
-  flutter_html: ^3.0.0
+  flutter_widget_from_html: ^0.17.4
   markdown: ^7.3.1
   markdown_widget: ^2.3.2
   flutter_svg: ^2.0.9
   jovial_svg: ^1.1.0
   flutter_launcher_icons: ^0.14.4
-  shimmer: ^3.0.0
-  share_plus: ^12.0.1
-  package_info_plus: ^8.0.0
-  device_info_plus: ^11.5.0
+  shimmer: ^4.0.0
+  share_plus: ^13.3.1
+  package_info_plus: ^10.2.2
+  device_info_plus: ^13.3.0
   liquid_glass_widgets: ^1.20.0
   const_date_time: ^1.2.1
-  cupertino_icons: ^1.0.6
+  cupertino_icons: ^1.0.9
   lottie: ^3.0.0
-  in_app_update: ^4.2.5
-  firebase_core: ^4.8.0
-  firebase_crashlytics: ^5.2.1
-  firebase_analytics: ^12.4.0
-  google_fonts: ^6.2.1
+  in_app_update: ^5.0.0
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
+  firebase_analytics: ^13.1.0
+  google_fonts: ^9.0.0
   country_codes_plus: ^5.1.1
   country_coder: ^1.2.0
   yaml: ^3.1.3
@@ -72,7 +70,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
@@ -90,7 +88,10 @@ flutter:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
+  # Generic image used for Android + Windows launcher icons.
   image_path: "assets/icon/trainlog_icon.png"
+  # iOS requires an opaque (no-alpha) icon, so use a separate flattened copy.
+  image_path_ios: "assets/icon/trainlog_icon_ios.png"
   adaptive_icon_background: "assets/icon/trainlog_icon_background.png"
   adaptive_icon_foreground: "assets/icon/trainlog_icon_foreground.png"
   min_sdk_android: 21

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,11 +9,43 @@ import 'package:trainlog_app/ui/tokens/app_tab_theme.dart';
 
 /// Trainlog design-system themes and typography.
 abstract final class AppTheme {
+  // ── Font families ─────────────────────────────────────────────────────────
+
+  /// Google Fonts family names, kept in one place so the 9.x `GoogleFontsLite`
+  /// API (which takes a case-sensitive family string) can't drift from the
+  /// docs and design tokens.
+  static const fontFamilyHankenGrotesk = 'Hanken Grotesk';
+  static const fontFamilySpaceGrotesk = 'Space Grotesk';
+  static const fontFamilySpaceMono = 'Space Mono';
+
   // ── Typography ────────────────────────────────────────────────────────────
 
   /// "Hanken Grotesk" — interface & body copy, on every platform (iOS
   /// included: the app does not use San Francisco).
-  static TextTheme get _baseTextTheme => GoogleFonts.hankenGroteskTextTheme();
+  static TextTheme get _baseTextTheme {
+    final base = Typography.material2021(platform: defaultTargetPlatform)
+        .black
+        .merge(Typography.englishLike2021);
+    TextStyle? hg(TextStyle? s) =>
+        GoogleFontsLite.getFont(fontFamilyHankenGrotesk, textStyle: s);
+    return base.copyWith(
+      displayLarge: hg(base.displayLarge),
+      displayMedium: hg(base.displayMedium),
+      displaySmall: hg(base.displaySmall),
+      headlineLarge: hg(base.headlineLarge),
+      headlineMedium: hg(base.headlineMedium),
+      headlineSmall: hg(base.headlineSmall),
+      titleLarge: hg(base.titleLarge),
+      titleMedium: hg(base.titleMedium),
+      titleSmall: hg(base.titleSmall),
+      bodyLarge: hg(base.bodyLarge),
+      bodyMedium: hg(base.bodyMedium),
+      bodySmall: hg(base.bodySmall),
+      labelLarge: hg(base.labelLarge),
+      labelMedium: hg(base.labelMedium),
+      labelSmall: hg(base.labelSmall),
+    );
+  }
 
   // ── Cupertino theme (Apple) ───────────────────────────────────────────────
 

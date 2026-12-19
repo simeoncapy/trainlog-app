@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// One suggested operator with the number of local trips backing it.
 typedef OperatorSuggestion = ({String name, int tripCount});
@@ -75,7 +76,7 @@ class OperatorSuggestionService {
         final code = CountryCoder.instance.iso1A2Code(lat: lat, lon: long);
         if (code != null && code.isNotEmpty) return {code};
       } catch (e) {
-        debugPrint('⚠️ Country lookup from coordinates failed: $e');
+        debugLog('Country lookup from coordinates failed: $e', level: LogLevel.warning);
       }
     }
 

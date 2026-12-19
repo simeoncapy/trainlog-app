@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +11,7 @@ import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_sheet.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Handles an expired session around the signed-in app, without ever
 /// deleting local data:
@@ -58,9 +60,11 @@ class _SessionExpiryHostState extends State<SessionExpiryHost>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugLog('Lifecycle: $state', level: LogLevel.info);
     if (state != AppLifecycleState.resumed) return;
     final trips = context.read<TripsProvider>();
     context.read<TrainlogProvider>().revalidateSession().then((confirmed) {
+      debugLog('Session revalidate on resume → confirmed=$confirmed', level: LogLevel.info);
       if (confirmed) trips.syncInBackground();
     });
   }

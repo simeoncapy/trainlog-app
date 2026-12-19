@@ -57,6 +57,13 @@ void main() {
       expect(s.auth.username, isNull);
     });
 
+    test('confirmed session without a recoverable username is treated as expired', () async {
+      final s = await _restore(handler: fakeServer(signedIn: () => true));
+      expect(s.auth.isAuthenticated, isTrue);
+      expect(s.auth.username, isNull);
+      expect(s.auth.sessionExpired, isTrue);
+    });
+
     test('unreachable server keeps the saved session', () async {
       final s = await _restore(handler: null, savedUsername: 'alice');
       expect(s.auth.isAuthenticated, isTrue);

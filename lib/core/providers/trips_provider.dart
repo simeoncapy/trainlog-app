@@ -11,6 +11,7 @@ import 'package:trainlog_app/core/services/api/session_expiry.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/core/services/api/trips_api.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Outcome of [TripsProvider.loadNecessaryTripsData].
 enum TripsSyncResult {
@@ -140,11 +141,11 @@ class TripsProvider extends ChangeNotifier {
 
     if (isFirstLoad) {
       // No prior data: fetch everything from the server (full hard refresh).
-      debugPrint("🚀 TripsProvider: first load for $_username → hard refresh");
+      debugLog("TripsProvider: first load for $_username → hard refresh");
       await loadNecessaryTripsData(locale: _locale, hardRefresh: true);
     } else {
       // Returning user: show local DB data immediately, then sync in background.
-      debugPrint("🚀 TripsProvider: returning user $_username → local DB + background sync");
+      debugLog("TripsProvider: returning user $_username → local DB + background sync");
       await _loadFromLocalDb();
       unawaited(_backgroundSync());
     }
@@ -157,13 +158,17 @@ class TripsProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _repository = await TripsRepository.loadFromDatabase();
+      // Expose the repository as soon as it is open so the polyline load can
+      // start in parallel with the derived-list aggregation below, instead of
+      // waiting for it as a separate step.
+      notifyListeners();
       await _refreshDerivedLists();
       _revision++;
       _polylineRevision++;
       final count = await _repository!.count();
-      debugPrint("✅ Loaded $count trips from local DB");
+      debugLog("Loaded $count trips from local DB");
     } catch (e, stack) {
-      debugPrint("🛑 _loadFromLocalDb failed: $e");
+      debugLog("_loadFromLocalDb failed: $e", level: LogLevel.error);
       debugPrintStack(stackTrace: stack);
       _vehicleTypes = const [VehicleType.unknown];
       _years = const [];
@@ -218,6 +223,20 @@ class TripsProvider extends ChangeNotifier {
       notifyListeners();
     }
     if (locale != null) _locale = locale;
+    debugLog('TripsProvider: sync start (hardRefresh=$hardRefresh, silent=$silentSync)');
+
+    // A user-scoped fetch needs a username (e.g. `/u/<user>/export`). If the
+    // session came back authenticated but without a recoverable username, do
+    // not hammer the server with an empty-user request — fall back on whatever
+    // the local database already holds so the UI is never left empty.
+    final username = _username;
+    if (username == null || username.isEmpty) {
+      debugPrint('🛑 loadNecessaryTripsData: no username — skipping server sync');
+      _loading = false;
+      notifyListeners();
+      if (_repository == null) await _loadLocalDbAfterFailedSync();
+      return TripsSyncResult.failed;
+    }
 
     DateTime? lastRefresh = hardRefresh ? null : _settings!.lastFetchingTrips;
     if(lastRefresh == forceRefreshDate.toUtc()) lastRefresh = null; // treat forceRefreshDate as hard refresh
@@ -225,7 +244,7 @@ class TripsProvider extends ChangeNotifier {
     // If doing incremental refresh, check if new DB columns were added - force hard refresh to fill them
     DateTime? originalLastRefresh = lastRefresh;
     if (lastRefresh != null && await TripsRepository.needsSchemaUpdate()) {
-      debugPrint("🔄 Schema update detected, forcing hard refresh to fill new columns");
+      debugLog("Schema update detected, forcing hard refresh to fill new columns");
       // Persisted before the download so an interrupted refresh is picked up
       // again on the next launch instead of leaving the new column empty.
       _settings!.setLastFetchingTrips(forceRefreshDate.toUtc());
@@ -238,7 +257,7 @@ class TripsProvider extends ChangeNotifier {
       DateTime cursorToPersist = DateTime.now().toUtc();
 
       if (lastRefresh == null) {
-        debugPrint("🔄 Hard refreshing all trips data");
+        debugLog("Hard refreshing all trips data");
         final content = await _service!.fetchAllTripsData(_username ?? "");
         _settings!.setShouldLoadTripsFromApi(false);
         _repository = await TripsRepository.loadFromCsv(
@@ -249,11 +268,16 @@ class TripsProvider extends ChangeNotifier {
         // Every row has just been rewritten, so any column added this run now
         // holds whatever the export carries for it.
         TripsRepository.schemaUpdateHandled();
+        // The repository is complete and exposes all paths: let the polyline
+        // load run alongside the derived-list aggregation below.
+        notifyListeners();
       } else {
-        debugPrint("🔄 Refreshing only necessary $_username's trips from ${lastRefresh.toIso8601String()}");
+        debugLog("Refreshing only necessary $_username's trips from ${lastRefresh.toIso8601String()}");
         final result = await _service!.fetchLastUpdatedTripsData(_username??"", lastRefresh);
 
+        final hadRepo = _repository != null;
         _repository ??= await TripsRepository.loadFromDatabase();
+        if (!hadRepo) notifyListeners();
 
         // Merge the getTripsPaths payload onto existing rows, writing only the
         // fields it actually carried so omitted fields keep their values.
@@ -270,7 +294,7 @@ class TripsProvider extends ChangeNotifier {
           deleted = await _repository!.deleteTripsNotIn(result.serverTripIds.toSet());
           if (deleted.isNotEmpty) {
             _deletedTripIds = [...?_deletedTripIds, ...deleted];
-            debugPrint("🗑️ Removed ${deleted.length} trip(s) deleted server-side");
+            debugLog("Removed ${deleted.length} trip(s) deleted server-side");
           }
         }
 
@@ -278,12 +302,12 @@ class TripsProvider extends ChangeNotifier {
         if (result.lastLocal != null) cursorToPersist = result.lastLocal!;
 
         if (result.updates.isEmpty && deleted.isEmpty) {
-          debugPrint("✅ Nothing to update.");
+          debugLog("Nothing to update.");
           _settings!.setLastFetchingTrips(cursorToPersist);
           return TripsSyncResult.success; // finally block handles notifyListeners
         }
 
-        debugPrint("✅ Finished updating ${result.updates.length} trip(s), removed ${deleted.length}");
+        debugLog("Finished updating ${result.updates.length} trip(s), removed ${deleted.length}");
       }
 
       await _refreshDerivedLists();
@@ -295,12 +319,13 @@ class TripsProvider extends ChangeNotifier {
       if (hadModifications) _polylineRevision++;
       _revision++;
       final count = await _repository!.count();
-      debugPrint("✅ Finished loading trips. Total $count rows");
+      debugLog("Finished loading trips. Total $count rows");
       _settings!.setLastFetchingTrips(cursorToPersist);
       return TripsSyncResult.success;
     } catch (e, stack) {
-      debugPrint("🛑 loadTrips failed: $e");
+      debugLog("loadTrips failed: $e", level: LogLevel.error);
       debugPrintStack(stackTrace: stack);
+      debugLog('TripsProvider: sync failed → ${_syncFailure(e).name}');
       // A failed full refresh (first load, schema update) leaves no
       // repository: show what the local database has rather than nothing.
       if (_repository == null) await _loadLocalDbAfterFailedSync();
@@ -320,7 +345,7 @@ class TripsProvider extends ChangeNotifier {
       _revision++;
       _polylineRevision++;
     } catch (e) {
-      debugPrint("🛑 _loadLocalDbAfterFailedSync failed: $e");
+      debugLog("_loadLocalDbAfterFailedSync failed: $e", level: LogLevel.error);
       _vehicleTypes = const [VehicleType.unknown];
       _years = const [];
       _operators = const [];
@@ -349,6 +374,7 @@ class TripsProvider extends ChangeNotifier {
 
   Future<void> insertTrip(Trips trip, {bool setLoading = false}) async {
     if(_repository == null) return;
+    debugLog('TripsProvider: inserting trip ${trip.uid}');
     await _repository!.insertTrip(trip);
     await _refreshDerivedLists();
 
@@ -377,6 +403,7 @@ class TripsProvider extends ChangeNotifier {
 
   Future<void> deleteTrip(int tripId) async {
     if(_repository == null) return;
+    debugLog('TripsProvider: deleting trip $tripId');
     await _repository!.deleteTripById(tripId.toString());
     await _refreshDerivedLists();
 
@@ -446,31 +473,27 @@ class TripsProvider extends ChangeNotifier {
     if (repo == null) return;
 
     try {
-      _vehicleTypes = await repo.fetchListOfTypes();
-      debugPrint("✅ fetchListOfTypes OK");
-    } catch (e) { debugPrint("🛑 fetchListOfTypes: $e"); }
-
-    try {
-      final yrs = await repo.fetchListOfYears();
-      yrs.sort((a, b) => b.compareTo(a));
+      // All four lists are built in one pass on a background isolate (see
+      // TripsRepository.fetchAllDerivedLists) so the per-row scan does not
+      // block the UI thread at startup.
+      final derived = await repo.fetchAllDerivedLists();
+      _vehicleTypes = derived.types;
+      final yrs = derived.years;
+      yrs.sort((a, b) => b.compareTo(a)); // descending
       _years = yrs;
-      debugPrint("✅ fetchListOfYears OK");
-    } catch (e) { debugPrint("🛑 fetchListOfYears: $e"); }
-
-    try {
-      _operators = await repo.fetchListOfOperators();
-      debugPrint("✅ fetchListOfOperators OK");
-    } catch (e) { debugPrint("🛑 fetchListOfOperators: $e"); }
-
-    try {
-      _countryCodes = await repo.fetchListOfCountryCode();
-      debugPrint("✅ fetchListOfCountryCode OK");
-    } catch (e) { debugPrint("🛑 fetchListOfCountryCode: $e"); }
+      _operators = derived.operators;
+      _countryCodes = derived.countryCodes;
+      debugLog(
+        "Derived lists loaded (${derived.types.length} types, "
+        "${derived.years.length} years, ${derived.operators.length} "
+        "operators, ${derived.countryCodes.length} countries)",
+      );
+    } catch (e) { debugLog("_refreshDerivedLists failed: $e", level: LogLevel.error); }
 
     try {
       await _refreshCountryNames();
-      debugPrint("✅ _refreshCountryNames OK");
-    } catch (e) { debugPrint("🛑 _refreshCountryNames: $e"); }
+      debugLog("_refreshCountryNames OK");
+    } catch (e) { debugLog("_refreshCountryNames failed: $e", level: LogLevel.error); }
   }
 
   Future<void> _refreshCountryNames() async {
