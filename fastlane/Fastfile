@@ -30,14 +30,7 @@ platform :ios do
       readonly: is_ci,
     )
 
-    # 2. Install CocoaPods dependencies for the Runner workspace before building.
-    #    `use_bundle_exec` keeps pod install consistent with the Gemfile.
-    cocoapods(
-      use_bundle_exec: true,
-      podfile: "ios/Podfile",
-    )
-
-    # 3. Build the signed Release .ipa and export it for App Store distribution.
+    # 2. Build the signed Release .ipa and export it for App Store distribution.
     #    Runs the full Flutter framework build + archive here (no separate
     #    pre-warm step). The Runner Release config is Manual signing with the
     #    appstore profile (see project.pbxproj).
@@ -51,7 +44,7 @@ platform :ios do
       export_team_id: CredentialsManager::AppfileConfig.try_fetch_value(:team_id),
     )
 
-    # 4. Upload to TestFlight. The changelog comes from the manual trigger's
+    # 3. Upload to TestFlight. The changelog comes from the manual trigger's
     #    "notes" input (passed in as the CI_RELEASE_NOTES environment variable).
     pilot(
       ipa: lane_context[SharedValues::IPA_OUTPUT_PATH],

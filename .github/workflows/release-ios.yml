@@ -88,8 +88,8 @@ jobs:
           fi
 
       # ---- Build signed .ipa and upload to TestFlight ----
-      # The release_ios lane runs match, cocoapods, and gym internally, so no
-      # separate match/pod/pre-warm steps are needed here.
+      # The release_ios lane runs match and gym internally, so no separate
+      # match/pre-warm steps are needed here.
       - name: Build & upload to TestFlight
         working-directory: fastlane
         run: bundle exec fastlane release_ios

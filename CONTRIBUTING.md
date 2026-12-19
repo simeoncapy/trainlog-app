@@ -25,7 +25,6 @@ installed, running `mise install` inside the repo installs the pinned tools
   CI builds match.
 - **Xcode** (macOS only, for iOS builds). The project has been built with
   Xcode 27.2 locally. CI pins its own Xcode version on the macOS runner.
-- **CocoaPods** — `sudo gem install cocoapods`.
 - **Ruby + Bundler** — required for fastlane. Install fastlane dependencies inside
   the `fastlane/` directory:
   ```bash
@@ -47,7 +46,7 @@ flutter run        # run on the connected device or simulator
 ```
 
 - **iOS simulator**: `open -a Simulator`, then run `flutter run`.
-- **Release build check** (framework + pods, without signing):
+- **Release build check** (framework + Swift Packages, without signing):
   ```bash
   flutter build ios --release --no-codesign
   ```
