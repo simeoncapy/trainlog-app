@@ -91,7 +91,6 @@ Every screen follows this layout (see "Migration status"). Keep it that way: a n
 - **Map theme**: the map has its own light / dark / same-as-app setting; on iOS the map page chrome and its sheets follow it (`MapThemeScope`).
 - **Android must not change by accident.** A refactor moves Material code without editing it; compare Android screenshots before and after when a Material file is touched.
 - `PastFutureSelector`, `VehicleEnergySelector` and `TripVisibilitySelector` (`lib/widgets/`) are unused but kept on purpose for now.
-- In-app account deletion stays disabled until the Trainlog website supports it.
 
 ## Adding or migrating a screen
 
