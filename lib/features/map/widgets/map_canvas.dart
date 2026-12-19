@@ -59,7 +59,13 @@ class MapCanvas extends StatelessWidget {
             ? AppColors.darkMapBackground
             : AppColors.lightMapBackground,
         interactionOptions: const InteractionOptions(
-          rotationThreshold: 20.0,
+          rotationThreshold: 15.0,
+          pinchZoomThreshold: 0.3,
+          pinchMoveThreshold: 25.0,
+          scrollZoomOptions: ScrollZoomOptions.smooth(
+            wheelZoomRate: 1 / 90,
+            trackpadZoomRate: 1 / 50,
+          ),
           enableMultiFingerGestureRace: true,
         ),
         onPositionChanged: (pos, hasGesture) {
