@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
 
 typedef StationResult = ({
@@ -176,7 +177,7 @@ class StationsApi {
       if (features is! List) return [];
       return features.whereType<Map<String, dynamic>>().toList();
     } on Exception catch (e) {
-      debugPrint('🛑 fetchAutocompleteFeatures failed: $e');
+      debugLog('fetchAutocompleteFeatures failed: $e', level: LogLevel.error);
       return [];
     }
   }
@@ -192,7 +193,7 @@ class StationsApi {
           .whereType<Map<String, dynamic>>()
           .toList();
     } on Exception catch (e) {
-      debugPrint('🛑 fetchAirports failed: $e');
+      debugLog('fetchAirports failed: $e', level: LogLevel.error);
       return [];
     }
   }
@@ -212,7 +213,7 @@ class StationsApi {
       );
       return _stationListGenerator({'features': features});
     } on Exception catch (e) {
-      debugPrint('🛑 fetchStations failed: $e');
+      debugLog('fetchStations failed: $e', level: LogLevel.error);
       return [];
     }
   }

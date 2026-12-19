@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// State of the login page: logging in, and why the last try failed.
 class LoginController extends ChangeNotifier {
@@ -38,6 +39,7 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     var success = false;
+    debugLog('LoginController: submitting for $username', level: LogLevel.info);
     try {
       success = await auth.login(
         username: username,
@@ -51,6 +53,7 @@ class LoginController extends ChangeNotifier {
     if (!success) {
       _failed = true;
       _errorDetail = auth.error;
+      debugLog('LoginController: failed — ${auth.error}', level: LogLevel.error);
     }
     _loggingIn = false;
     if (!_disposed) notifyListeners();

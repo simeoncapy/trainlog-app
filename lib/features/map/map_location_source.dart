@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/services/geo_permission_service.dart';
 import 'package:trainlog_app/features/map/map_page_controller.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/location_utils.dart';
 
 /// The device's position for the map page: permission through
@@ -43,6 +44,7 @@ class DeviceMapLocationSource implements MapLocationSource {
     // Poll single fixes instead on Windows.
     if (!kIsWeb && Platform.isWindows) return _pollOnWindows();
 
+    debugLog('Starting position stream (distance filter 10m)', level: LogLevel.info);
     return Geolocator.getPositionStream(
       locationSettings: platformLocationSettings().copyWith(distanceFilter: 10),
     ).map((pos) => LatLng(pos.latitude, pos.longitude));

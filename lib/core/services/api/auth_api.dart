@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:trainlog_app/core/services/api/session_expiry.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:altcha_lib/altcha_lib.dart' show Challenge;
 
 class TrainlogLoginResult {
@@ -58,6 +59,7 @@ class AuthApi {
   String get _baseUrl => _client.baseUrl;
 
   Future<void> clearSession() async {
+    debugLog('Auth: clearing session cookies');
     _client.cookieJar.deleteAll();
   }
 
@@ -82,6 +84,7 @@ class AuthApi {
         validateStatus: (s) => s == 200 || s == 302,
       ),
     );
+    debugLog('checkAuthenticated → ${res.statusCode}');
     if (res.statusCode == 302) {
       final loc = res.headers['location']?.first ?? '';
       return !loc.contains('/login');
@@ -117,6 +120,7 @@ class AuthApi {
     );
 
     final success = resp.statusCode == 200;
+    debugLog('login for $username → status ${resp.statusCode} (success=$success)');
 
     // Grab current cookies (session should now be set on success)
     final cookies = await _client.cookieJar.loadForRequest(Uri.parse('$_baseUrl/'));
@@ -186,6 +190,7 @@ class AuthApi {
     );
 
     final status = resp.statusCode ?? 0;
+    debugLog('signup for $username → status $status');
     Object? data = resp.data;
     if (data is String) {
       try {

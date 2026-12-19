@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/news_model.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Miscellaneous endpoints that don't warrant their own domain: per-vehicle
 /// stats, visited stations, operator logos and the news feed.
@@ -88,7 +88,7 @@ class MiscApi {
 
       return count;
     } catch (e) {
-      debugPrint('🛑 fetchNewsCount failed: $e');
+      debugLog('fetchNewsCount failed: $e', level: LogLevel.error);
       return 0;
     }
   }
@@ -106,7 +106,7 @@ class MiscApi {
         .toList();
 
     } catch (e) {
-      debugPrint('🛑 fetchNews failed: $e');
+      debugLog('fetchNews failed: $e', level: LogLevel.error);
       return [];
     }
   }
@@ -157,10 +157,10 @@ class MiscApi {
         }
       }
 
-      debugPrint('🛑 fetchFlagSvg($code) failed: $e');
+      debugLog('fetchFlagSvg($code) failed: $e', level: LogLevel.error);
       return null;
     } catch (e) {
-      debugPrint('🛑 fetchFlagSvg($code) failed: $e');
+      debugLog('fetchFlagSvg($code) failed: $e', level: LogLevel.error);
       return null;
     }
   }

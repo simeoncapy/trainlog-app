@@ -4,6 +4,7 @@ import 'package:yaml/yaml.dart';
 
 import 'package:trainlog_app/core/data/models/changelog.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// The parsed content of a changelog asset file.
 class ChangelogDocument {
@@ -43,7 +44,7 @@ class ChangelogService {
         data = await effectiveBundle.loadString('$_assetDir/changelog_en.yaml');
         isFallback = languageCode != 'en';
       } catch (e) {
-        debugPrint('⚠️ ChangelogService: no changelog asset available: $e');
+        debugLog('ChangelogService: no changelog asset available: $e', level: LogLevel.warning);
         return const ChangelogDocument(entries: [], isFallback: false);
       }
     }
@@ -123,7 +124,7 @@ class ChangelogService {
         ..sort((a, b) => ChangelogEntry.compareVersions(b.version, a.version));
       return entries;
     } catch (e) {
-      debugPrint('⚠️ ChangelogService: failed to parse changelog: $e');
+      debugLog('ChangelogService: failed to parse changelog: $e', level: LogLevel.warning);
       return const [];
     }
   }

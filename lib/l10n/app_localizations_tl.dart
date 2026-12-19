@@ -659,6 +659,51 @@ class AppLocalizationsTl extends AppLocalizations {
   String get menuYouTitle => 'Ikaw';
 
   @override
+  String get settingsSupportCategory => 'Support';
+
+  @override
+  String get settingsLogsTitle => 'Debug logging';
+
+  @override
+  String get settingsLogsSubtitle => 'Write app logs to a file on this device';
+
+  @override
+  String get settingsLogsSendTitle => 'Send logs by email';
+
+  @override
+  String get settingsLogsSendSubtitle => 'Attach the debug log file';
+
+  @override
+  String get settingsLogsSendButton => 'Send';
+
+  @override
+  String get settingsLogsEmailSubject => 'Trainlog debug log';
+
+  @override
+  String get settingsLogsSendFailed => 'Could not open the share sheet.';
+
+  @override
+  String get settingsLogsNone => 'No logs recorded yet.';
+
+  @override
+  String get settingsLogsCopyTitle => 'Copy logs';
+
+  @override
+  String get settingsLogsCopyButton => 'Copy';
+
+  @override
+  String get settingsLogsCopied => 'Logs copied to clipboard.';
+
+  @override
+  String get settingsLogsClearTitle => 'Clear logs';
+
+  @override
+  String get settingsLogsClearButton => 'Clear';
+
+  @override
+  String get settingsLogsCleared => 'Logs cleared.';
+
+  @override
   String get menuExploreSectionTitle => 'Tuklasin';
 
   @override

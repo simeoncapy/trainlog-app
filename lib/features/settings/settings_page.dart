@@ -2,7 +2,9 @@ import 'package:currency_picker/currency_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:trainlog_app/app/app_globals.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
@@ -18,6 +20,7 @@ import 'package:trainlog_app/features/settings/widgets/settings_group.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/core/services/debug_log_service.dart';
 import 'package:trainlog_app/core/services/geo_permission_service.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
@@ -171,6 +174,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _buildDangerSection(ctx, l10n, settings, tripsProvider),
               SettingsSectionHeader(l10n.menuAboutTitle),
               _buildAboutSection(ctx, l10n, settings, trainlog, tripsProvider),
+              SettingsSectionHeader(l10n.settingsSupportCategory),
+              _buildSupportSection(ctx, l10n, settings),
               if (kDebugMode) ...[
                 SettingsSectionHeader('Debug'),
                 _buildDebugSection(
@@ -595,6 +600,92 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             );
           },
+        ),
+      ],
+    );
+  }
+
+  Future<void> _sendLogsByEmail() async {
+    final l10n = AppLocalizations.of(context)!;
+    final path = await DebugLogService.instance.logFilePath();
+    if (path == null) {
+      AdaptiveInformationMessage.showInfo(l10n.settingsLogsNone);
+      return;
+    }
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(path)],
+          subject: l10n.settingsLogsEmailSubject,
+        ),
+      );
+    } catch (_) {
+      AdaptiveInformationMessage.showInfo(l10n.settingsLogsSendFailed);
+    }
+  }
+
+  Future<void> _copyLogsToClipboard() async {
+    final l10n = AppLocalizations.of(context)!;
+    final text = await DebugLogService.instance.readLog();
+    if (text == null || text.isEmpty) {
+      AdaptiveInformationMessage.showInfo(l10n.settingsLogsNone);
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+    AdaptiveInformationMessage.showInfo(l10n.settingsLogsCopied);
+  }
+
+  Widget _buildSupportSection(
+    BuildContext ctx,
+    AppLocalizations l10n,
+    SettingsProvider settings,
+  ) {
+    final icon = AdaptiveIcons.debug;
+
+    return SettingsGroup(
+      children: [
+        SettingsTile(
+          icon: icon,
+          title: l10n.settingsLogsTitle,
+          subtitle: l10n.settingsLogsSubtitle,
+          trailing: AdaptiveSwitch(
+            value: settings.debugLogEnabled,
+            onChanged: settings.setDebugLogEnabled,
+          ),
+        ),
+        SettingsTile(
+          icon: icon,
+          title: l10n.settingsLogsSendTitle,
+          subtitle: l10n.settingsLogsSendSubtitle,
+          trailing: AdaptiveButton.build(
+            context: ctx,
+            label: Text(l10n.settingsLogsSendButton),
+            size: AdaptiveButton.small,
+            onPressed: _sendLogsByEmail,
+          ),
+        ),
+        SettingsTile(
+          icon: icon,
+          title: l10n.settingsLogsCopyTitle,
+          trailing: AdaptiveButton.build(
+            context: ctx,
+            label: Text(l10n.settingsLogsCopyButton),
+            size: AdaptiveButton.small,
+            onPressed: _copyLogsToClipboard,
+          ),
+        ),
+        SettingsTile(
+          icon: icon,
+          title: l10n.settingsLogsClearTitle,
+          trailing: AdaptiveButton.build(
+            context: ctx,
+            label: Text(l10n.settingsLogsClearButton),
+            size: AdaptiveButton.small,
+            onPressed: () async {
+              await DebugLogService.instance.clear();
+              AdaptiveInformationMessage.showInfo(l10n.settingsLogsCleared);
+            },
+          ),
         ),
       ],
     );

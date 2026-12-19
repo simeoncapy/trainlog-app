@@ -10,6 +10,7 @@ import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/geolog_note_merger.dart';
 import 'package:trainlog_app/core/services/pre_record_service.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/location_utils.dart';
 
 /// Validation problems for the current selection. The UI maps these to
@@ -100,6 +101,7 @@ class PreRecordProvider with ChangeNotifier {
 
   Future<void> loadRecords() async {
     _records = await _service.loadAll();
+    debugLog('PreRecord: loaded ${_records.length} record(s)');
     final ids = {for (final r in _records) r.id};
     _selectedIds.removeWhere((id) => !ids.contains(id));
     _sortRecords();
@@ -365,6 +367,7 @@ class PreRecordProvider with ChangeNotifier {
     required StationPicker pickStation,
   }) async {
     final id = DateTime.now().millisecondsSinceEpoch;
+    debugLog('PreRecord: recordNewLog start (id=$id)');
 
     try {
       // Show the pending tile immediately.
@@ -433,9 +436,10 @@ class PreRecordProvider with ChangeNotifier {
         ),
       );
       await _service.saveAll(_records);
+      debugLog('PreRecord: recorded $name ($type)');
       return RecordOutcome.success;
     } catch (e) {
-      debugPrint('🛑 recordNewLog failed: $e');
+      debugLog('recordNewLog failed: $e', level: LogLevel.error);
       _removeRecordsWhere((r) => !r.loaded);
       notifyListeners();
       await _service.saveAll(_records);

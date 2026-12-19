@@ -12,6 +12,7 @@ import 'package:trainlog_app/core/data/polyline_loader.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/polyline_styling.dart';
 
@@ -483,6 +484,7 @@ class PolylineProvider extends ChangeNotifier {
       final palette = MapColorPaletteHelper.getPalette(
         settings.mapColorPalette,
       );
+      debugLog('PolylineProvider: reload (ignoreCache=$ignoreCache)');
 
       // -----------------------------------------------------------------------
       // 1) Try file cache first
@@ -497,7 +499,7 @@ class PolylineProvider extends ChangeNotifier {
             _reconcileFiltersWithTrips();
             _rebuildRenderedPolylines(notify: false);
 
-            debugPrint('✅ Loaded ${_polylines.length} polylines from cache');
+            debugLog('Loaded ${_polylines.length} polylines from cache');
 
             _isLoading = false;
             _scheduleNextFlip();
@@ -519,13 +521,14 @@ class PolylineProvider extends ChangeNotifier {
       final decoded = await PolylineLoader.loadFromDb(repo, palette);
 
       if (myToken != _loadToken) return;
+      debugLog('PolylineProvider: DB loaded ${decoded.length} raw entries');
 
       final styled = PolylineStyling.restyleAll(decoded, palette, _nowUtc);
       _polylines = styled;
       _reconcileFiltersWithTrips();
       _rebuildRenderedPolylines(notify: false);
 
-      debugPrint('✅ Loaded ${_polylines.length} polylines from DB');
+      debugLog('Loaded ${_polylines.length} polylines from DB');
 
       _isLoading = false;
       _scheduleNextFlip();
@@ -589,9 +592,10 @@ class PolylineProvider extends ChangeNotifier {
       if (_loadToken != loadToken)
         return; // Check after the heavy compute step.
 
-      debugPrint(
-        '⚠️ Polyline integrity: ${decoded.length} trip(s) have a path in the DB '
+      debugLog(
+        'Polyline integrity: ${decoded.length} trip(s) have a path in the DB '
         'but no polyline loaded — recovering...',
+        level: LogLevel.warning,
       );
 
       final styled = PolylineStyling.restyleAll(decoded, palette, _nowUtc);
@@ -605,8 +609,8 @@ class PolylineProvider extends ChangeNotifier {
         }
       }
 
-      debugPrint(
-        '✅ Polyline integrity: recovered ${styled.length} missing polyline(s)',
+      debugLog(
+        'Polyline integrity: recovered ${styled.length} missing polyline(s)',
       );
 
       _reconcileFiltersWithTrips();
@@ -617,7 +621,7 @@ class PolylineProvider extends ChangeNotifier {
         unawaited(PolylineCache.write(_polylines));
       }
     } catch (e) {
-      debugPrint('⚠️ Polyline integrity check failed: $e');
+      debugLog('Polyline integrity check failed: $e', level: LogLevel.warning);
     }
   }
 
@@ -821,12 +825,12 @@ class PolylineProvider extends ChangeNotifier {
 
   Future<void> saveToCache() async {
     if (_polylines.isEmpty) {
-      debugPrint('⚠️ No polylines to cache');
+      debugLog('No polylines to cache', level: LogLevel.warning);
       return;
     }
 
     await PolylineCache.write(_polylines);
-    debugPrint('💾 Saved ${_polylines.length} polylines to cache');
+    debugLog('Saved ${_polylines.length} polylines to cache');
   }
 
   // ============================================================================

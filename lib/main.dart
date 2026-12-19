@@ -11,6 +11,7 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
+import 'package:trainlog_app/core/services/debug_log_service.dart';
 import 'package:trainlog_app/core/services/secure_cookie_storage.dart';
 import 'package:trainlog_app/utils/app_user_agent.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -57,6 +58,10 @@ bool _isOsmTileNetworkError(Object error) {
 // first frame.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Tee every debugPrint into the on-device debug log file (enabled from
+  // Settings). Installed before any app logging so no early log is missed.
+  DebugLogService.instance.install();
 
   // Starts loading the persisted settings immediately.
   final settings = SettingsProvider(

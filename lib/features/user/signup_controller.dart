@@ -4,6 +4,7 @@ import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/services/api/api_import.dart';
 import 'package:trainlog_app/core/services/signup_captcha.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Why creating the account failed. The views turn it into words.
 enum SignupError {
@@ -64,6 +65,7 @@ class SignupController extends ChangeNotifier {
     _notify();
 
     var ok = false;
+    debugLog('SignupController: submitting for $username', level: LogLevel.info);
     try {
       var res = await _attempt(email, username, password);
       // A refused captcha is usually an expired or already used challenge:

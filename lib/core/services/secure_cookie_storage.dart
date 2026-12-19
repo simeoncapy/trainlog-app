@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:cookie_jar/cookie_jar.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// Cookie storage backed by the platform keychain/keystore
 /// (flutter_secure_storage), so session cookies are encrypted at rest.
@@ -82,7 +82,7 @@ class SecureCookieStorage implements Storage {
         return ok;
       });
     } catch (e) {
-      debugPrint('⚠️ Secure storage unavailable: $e');
+      debugLog('Secure storage unavailable: $e', level: LogLevel.warning);
       return false;
     }
   }
@@ -104,11 +104,11 @@ class SecureCookieStorage implements Storage {
           }
         }
         if (removed > 0) {
-          debugPrint('🔒 Fresh install: removed $removed leftover cookie entrie(s) from secure storage');
+          debugLog('Fresh install: removed $removed leftover cookie entrie(s) from secure storage');
         }
       });
     } catch (e) {
-      debugPrint('⚠️ Could not clear secure cookie storage: $e');
+      debugLog('Could not clear secure cookie storage: $e', level: LogLevel.warning);
     }
   }
 
@@ -134,9 +134,9 @@ class SecureCookieStorage implements Storage {
         migrated++;
       }
       await dir.delete(recursive: true);
-      debugPrint('🔒 Migrated $migrated legacy cookie file(s) to secure storage');
+      debugLog('Migrated $migrated legacy cookie file(s) to secure storage');
     } catch (e) {
-      debugPrint('⚠️ Cookie migration to secure storage failed: $e');
+      debugLog('Cookie migration to secure storage failed: $e', level: LogLevel.warning);
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +13,7 @@ import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/session_expiry.dart';
 import 'package:trainlog_app/core/services/changelog_service.dart';
 import 'package:trainlog_app/core/services/flag_cache.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/changelog_dialog.dart';
 import 'package:trainlog_app/widgets/loading_overlay.dart';
@@ -40,6 +42,7 @@ class _HomeGateState extends State<HomeGate> {
   @override
   void initState() {
     super.initState();
+    debugLog('HomeGate: initState — scheduling changelog check', level: LogLevel.info);
     // Deferred to after the first frame so a Navigator and the localizations
     // are available when the changelog dialogue needs to be shown.
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkChangelog());
@@ -59,6 +62,7 @@ class _HomeGateState extends State<HomeGate> {
       settings: settings,
       os: AppPlatform.isApple ? ChangelogOs.ios : ChangelogOs.android,
     );
+    debugLog('HomeGate: changelog has ${entriesToShow.length} unseen entrie(s)', level: LogLevel.info);
     if (entriesToShow.isEmpty || !mounted) return;
 
     await ChangelogDialog.show(
@@ -77,6 +81,7 @@ class _HomeGateState extends State<HomeGate> {
         }
 
         final signedIn = auth.isAuthenticated;
+        debugLog('HomeGate: build (signedIn=$signedIn, restoring=${auth.isRestoringSession})', level: LogLevel.info);
 
         // Warm the flag cache in the background once signed in, so opening the
         // Ranking → Railway Coverage page doesn't wait on flag downloads. The

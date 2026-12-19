@@ -6,6 +6,7 @@ import 'package:jovial_svg/jovial_svg.dart';
 import 'package:provider/provider.dart';
 
 import 'package:trainlog_app/core/services/flag_cache.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
 
 /// Parsed-image cache, keyed by lowercased area code. Each unique flag is parsed
@@ -86,8 +87,8 @@ class FlagImage extends StatefulWidget {
       return _siCache[key] = ScalableImage.fromSvgString(svg);
     } catch (e) {
       _jovialFailed.add(key);
-      debugPrint('🏳️ FlagImage: jovial_svg failed to parse "$key" '
-          '($e) — falling back to flutter_svg');
+      debugLog('FlagImage: jovial_svg failed to parse "$key" '
+          '($e) — falling back to flutter_svg', level: LogLevel.info);
       return null;
     }
   }
@@ -152,7 +153,7 @@ class FlagImage extends StatefulWidget {
       picture.dispose();
       return image;
     } catch (e) {
-      debugPrint('🏳️ FlagImage: rasterize failed ($e)');
+      debugLog('FlagImage: rasterize failed ($e)', level: LogLevel.info);
       return null;
     }
   }
@@ -222,7 +223,7 @@ class _FlagImageState extends State<FlagImage> {
     _raster = null;
 
     if (svg == null) {
-      debugPrint('🏳️ FlagImage: no SVG available for "$code" (emoji fallback)');
+      debugLog('FlagImage: no SVG available for "$code" (emoji fallback)', level: LogLevel.info);
       return;
     }
 

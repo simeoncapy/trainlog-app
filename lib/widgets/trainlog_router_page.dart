@@ -3,13 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart' hide debugLog;
 import 'package:provider/provider.dart';
 
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 import 'package:trainlog_app/features/user/session_expiry_host.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/utils/app_user_agent.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 
 class TripRoutingData{
@@ -89,6 +90,7 @@ class _TrainlogRouterPageState extends State<TrainlogRouterPage> {
     _cookieWebUri = WebUri(
       '${_uri!.scheme}://${_uri!.host}${_uri!.hasPort ? ':${_uri!.port}' : ''}',
     );
+    debugLog('Router page: uri=$_uri', level: LogLevel.info);
 
     _injectCookies();
     // Opening the router is an action needing the session.
@@ -125,6 +127,7 @@ class _TrainlogRouterPageState extends State<TrainlogRouterPage> {
     try {
       final generation = provider.sessionGeneration;
       final cookies = await provider.getCookiesForWebView();
+      debugLog('Router page: injecting ${cookies.length} cookie(s) for WebView', level: LogLevel.info);
       if (!mounted) return;
 
       final cookieManager = CookieManager.instance();
@@ -226,8 +229,9 @@ class _TrainlogRouterPageState extends State<TrainlogRouterPage> {
         applicationNameForUserAgent: AppUserAgent.token,
         isInspectable: kDebugMode,
       ),
-      onConsoleMessage: (_, msg) => debugPrint('🗺️ JS: ${msg.message}'),
+      onConsoleMessage: (_, msg) => debugLog('JS: ${msg.message}', level: LogLevel.info),
       onLoadStart: (_, __) {
+        debugLog('Router page: load start', level: LogLevel.info);
         _setLoading(true);
         _setRoutingError(false);
       },
@@ -263,13 +267,14 @@ class _TrainlogRouterPageState extends State<TrainlogRouterPage> {
                 _setLoading(false);
 
               case 'saveTripDone':
-                debugPrint('🗺️ Save trip done: ${payload['ok']}, data: ${payload['trip']}');
+                debugLog('Save trip done: ${payload['ok']}, data: ${payload['trip']}', level: LogLevel.info);
                 widget.controller.onSaveTripDone(
                   payload['ok'] == true,
                   payload['trip'],
                 );
 
               case 'saveError':
+                debugLog('Router save error: ${payload['message']}', level: LogLevel.error);
                 widget.controller.onSaveTripDone(false, payload['message']);
             }
 
@@ -279,11 +284,18 @@ class _TrainlogRouterPageState extends State<TrainlogRouterPage> {
       },
       onLoadStop: (controller, loadedUrl) async {
         if (!mounted) return;
+        debugLog('Router page: load stop → ${loadedUrl?.path}', level: LogLevel.info);
         if (loadedUrl?.path == '/login') provider.reportSessionExpired();
         widget.controller.markReady();
       },
-      onReceivedError: (_, __, ___) => _setLoading(false),
-      onReceivedHttpError: (_, __, ___) => _setLoading(false),
+      onReceivedError: (_, __, ___) {
+        debugLog('Router page: received error', level: LogLevel.error);
+        _setLoading(false);
+      },
+      onReceivedHttpError: (_, __, ___) {
+        debugLog('Router page: received HTTP error', level: LogLevel.error);
+        _setLoading(false);
+      },
       shouldOverrideUrlLoading: (_, action) async {
         if (!mounted) return NavigationActionPolicy.CANCEL;
         final uri = action.request.url;

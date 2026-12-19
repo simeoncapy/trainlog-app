@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// State of the "Session expired" sheet: logging the same user back in,
 /// and why it failed.
@@ -28,6 +29,7 @@ class ReLoginController extends ChangeNotifier {
     _failure = null;
     notifyListeners();
     final failure = await auth.reLogin(password);
+    debugLog('ReLogin: result=${failure ?? 'success'}', level: LogLevel.info);
     _busy = false;
     _failure = failure;
     if (!_disposed) notifyListeners();

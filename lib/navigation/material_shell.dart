@@ -1,4 +1,5 @@
 // material_shell.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:trainlog_app/features/settings/settings_page.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_app_bar.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_bottom_navbar.dart';
 import 'package:trainlog_app/core/services/android_update_service.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 
 import 'package:trainlog_app/features/menu/full_screen_menu_page.dart';
@@ -138,6 +140,7 @@ class _MaterialShellState extends State<MaterialShell> {
             : 0;
     _previousBottomIndex = _selectedIndex;
     _pageController = PageController(initialPage: _selectedIndex);
+    debugLog('MaterialShell: initState, landing index=$_selectedIndex', level: LogLevel.info);
 
     _pages = [
       AppPage(
@@ -255,6 +258,7 @@ class _MaterialShellState extends State<MaterialShell> {
   }
 
   void _onItemTapped(int index) {
+    debugLog('MaterialShell: tab tapped → $index (page ${_pages[index].id})', level: LogLevel.info);
     if (index < 4) _previousBottomIndex = index;
 
     setState(() => _selectedIndex = index);
@@ -299,6 +303,7 @@ class _MaterialShellState extends State<MaterialShell> {
   }
 
   void _openFullScreenMenu(BuildContext context) {
+    debugLog('MaterialShell: opening full-screen menu', level: LogLevel.info);
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: true,

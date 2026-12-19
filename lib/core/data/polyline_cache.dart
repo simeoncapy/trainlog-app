@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:trainlog_app/core/data/models/polyline_entry.dart';
 import 'package:trainlog_app/utils/cached_data_utils.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 
 /// On-disk JSON cache for the decoded polyline list.
 ///
@@ -22,9 +23,11 @@ class PolylineCache {
     if (!await cacheFile.exists()) return null;
 
     final cachedJson = await cacheFile.readAsString();
-    return (json.decode(cachedJson) as List<dynamic>)
+    final list = (json.decode(cachedJson) as List<dynamic>)
         .map((e) => PolylineEntry.fromJson(e as Map<String, dynamic>))
         .toList();
+    debugLog('Polyline cache read: ${list.length} entrie(s)');
+    return list;
   }
 
   /// Encodes and writes [list] to the cache file. Failures are logged and

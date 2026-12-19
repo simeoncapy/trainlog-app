@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/utils/debug_log.dart';
 import 'package:trainlog_app/utils/location_utils.dart';
 
 /// Centralises all device-level location permission and access logic.
@@ -41,6 +42,7 @@ class GeoPermissionService {
   /// Returns `true` if access is granted.
   Future<bool> requestPermission(SettingsProvider settings) async {
     var p = await Geolocator.checkPermission();
+    debugLog('GeoPermission: current=$p');
     if (_isGranted(p)) {
       if (settings.refusedToSharePosition) {
         settings.setRefusedToSharePosition(false);
@@ -52,6 +54,7 @@ class GeoPermissionService {
 
     p = await Geolocator.requestPermission();
     final granted = _isGranted(p);
+    debugLog('GeoPermission: after prompt=$p (granted=$granted)');
     settings.setRefusedToSharePosition(!granted);
     return granted;
   }
@@ -77,7 +80,10 @@ class GeoPermissionService {
   /// Returns the current position if location services are enabled and a fix
   /// can be obtained, otherwise `null`. Does not request permission.
   Future<LatLng?> getCurrentPositionOrNull() async {
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      debugLog('Location services disabled');
+      return null;
+    }
     try {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: platformLocationSettings().copyWith(
@@ -85,7 +91,8 @@ class GeoPermissionService {
         ),
       );
       return LatLng(pos.latitude, pos.longitude);
-    } catch (_) {
+    } catch (e) {
+      debugLog('getCurrentPosition failed ($e) — falling back to last known');
       final lastKnown = await Geolocator.getLastKnownPosition();
       if (lastKnown == null) return null;
       return LatLng(lastKnown.latitude, lastKnown.longitude);
