@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +95,16 @@ EditCopyController _controller(_Server server, EditCopy mode) {
   );
 }
 
+/// A Trainlog whose web view cookies never come, so the path editor's
+/// routing page keeps its spinner: a test has no web view platform.
+class _NoWebViewTrainlog extends TrainlogProvider {
+  _NoWebViewTrainlog({super.client});
+
+  @override
+  Future<List<Cookie>> getCookiesForWebView() =>
+      Completer<List<Cookie>>().future;
+}
+
 /// Pushes the view of [design] around a loaded [controller] over a blank
 /// home, so closing it can be checked.
 Future<void> _pump(
@@ -113,7 +125,7 @@ Future<void> _pump(
     await settings.ready;
     final client = TrainlogHttpClient()
       ..dio.httpClientAdapter = FakeAdapter(fakeServer(signedIn: () => true));
-    trainlog = TrainlogProvider(client: client);
+    trainlog = _NoWebViewTrainlog(client: client);
     await controller.load();
   });
 
