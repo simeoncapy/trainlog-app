@@ -88,6 +88,15 @@ abstract final class AppColors {
   /// Tab on surface  --tab-on-surface (dark)
   static const Color darkOnTabSurface = Color(0xFFEEEEF0);
 
+  /// Map background behind tiles still loading, in the light map theme:
+  /// flutter_map's own default.
+  static const Color lightMapBackground = Color(0xFFE0E0E0);
+
+  /// Map background behind tiles still loading, in the dark map theme:
+  /// flutter_map's light grey default (0xFFE0E0E0) passed through its
+  /// `darkModeTileBuilder` filter, so the placeholders match the tiles.
+  static const Color darkMapBackground = Color(0xFF1F1F1F);
+
   // ── Semantic ─────────────────────────────────────────────────────────────
 
   /// Success / early — light  #1E9E5A
