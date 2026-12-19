@@ -72,14 +72,8 @@ TripActionCallbacks tripActionCallbacks(
 
   return TripActionCallbacks(
     onEdit: () => _openEditCopy(context, actions, EditCopy.edit, inSheet),
-    // TODO(backend): restore `_openEditCopy(context, actions,
-    // EditCopy.copy, inSheet)` once the backend PR for duplicating a trip is
-    // approved.
-    onDuplicate: () => inSheet
-        ? AdaptiveInformationMessage.showInfoAboveModal(
-            l10n.editTripComingSoon,
-          )
-        : AdaptiveInformationMessage.showInfo(l10n.editTripComingSoon),
+    onDuplicate: () =>
+        _openEditCopy(context, actions, EditCopy.copy, inSheet),
     onShare: () => SharePlus.instance.share(ShareParams(uri: actions.shareUrl)),
     onDelete: (confirm) => _delete(actions, l10n, confirm, inSheet),
   );

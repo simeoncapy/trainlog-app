@@ -13,6 +13,7 @@ import 'package:trainlog_app/features/trips_add/cupertino/steps/vehicle_type_ste
 import 'package:trainlog_app/features/trips_add/cupertino/steps/when_step_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_copy_controller.dart';
 import 'package:trainlog_app/features/trips_edit_copy/cupertino/trip_form_rows_cupertino.dart';
+import 'package:trainlog_app/features/trips_edit_copy/edit_trip_path_page.dart';
 import 'package:trainlog_app/features/trips_edit_copy/edit_trip_section.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/cupertino/edit_trip_app_bar_cupertino.dart';
 import 'package:trainlog_app/features/trips_edit_copy/widgets/edit_trip_section_bar.dart';
@@ -136,6 +137,29 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView>
         (_) => ChangeNotifierProvider<TripFormModel>.value(
           value: form,
           child: const TripFormSubPageCupertino(child: WhenStepCupertino()),
+        ),
+      ),
+    );
+  }
+
+  /// Opens the path editor. The path drawn there is kept in the form and only
+  /// sent when the whole edit is saved (see [_save]).
+  void _openPathEditor() {
+    final form = _controller.form;
+    if (form == null) return;
+    _closeKeyboard();
+
+    // A point of interest is a single marker: there is no path to draw.
+    if (form.vehicleType == VehicleType.poi) {
+      _showComingSoon();
+      return;
+    }
+
+    Navigator.of(context).push(
+      AdaptivePageRoute.route<bool>(
+        (_) => ChangeNotifierProvider<TripFormModel>.value(
+          value: form,
+          child: const EditTripPathPage(),
         ),
       ),
     );
@@ -270,6 +294,7 @@ class _EditCopyCupertinoViewState extends State<EditCopyCupertinoView>
                       canChangeVehicleType: controller.canChangeVehicleType,
                       onChangeVehicleType: _changeVehicleType,
                       onEditWhen: _openWhenEditor,
+                      onModifyPath: _openPathEditor,
                       onComingSoon: _showComingSoon,
                     ),
                   ),
@@ -363,6 +388,7 @@ class _Form extends StatelessWidget {
     required this.canChangeVehicleType,
     required this.onChangeVehicleType,
     required this.onEditWhen,
+    required this.onModifyPath,
     required this.onComingSoon,
   });
 
@@ -373,6 +399,7 @@ class _Form extends StatelessWidget {
   final bool canChangeVehicleType;
   final VoidCallback onChangeVehicleType;
   final VoidCallback onEditWhen;
+  final VoidCallback onModifyPath;
   final VoidCallback onComingSoon;
 
   @override
@@ -457,10 +484,19 @@ class _Form extends StatelessWidget {
             AppGroupedSection(
               dividerIndent: 52,
               children: [
-                _ComingSoonRow(
-                  icon: CupertinoIcons.scribble,
+                AppListTile.form(
+                  key: const ValueKey('edit-trip-modify-path'),
+                  leading: SizedBox(
+                    width: 24,
+                    child: Icon(
+                      CupertinoIcons.scribble,
+                      size: 20,
+                      color: CupertinoTheme.of(context).primaryColor,
+                    ),
+                  ),
                   title: loc.editTripModifyPathButton,
-                  onTap: onComingSoon,
+                  trailing: const AppDisclosure(),
+                  onTap: onModifyPath,
                 ),
                 _ComingSoonRow(
                   icon: CupertinoIcons.square_arrow_up,
