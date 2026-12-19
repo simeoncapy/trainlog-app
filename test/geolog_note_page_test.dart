@@ -242,7 +242,7 @@ void main() {
     // Confirming closes the page with the note removed.
     await tester.tap(find.byTooltip('Delete note'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(closed, isTrue);
     expect(result, isNotNull);

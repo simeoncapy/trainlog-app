@@ -17,7 +17,7 @@ class SecureCookieStorage implements Storage {
   static const _keyPrefix = 'cookies.';
 
   static const FlutterSecureStorage _defaultStorage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(),
   );
 
   final FlutterSecureStorage _storage;
