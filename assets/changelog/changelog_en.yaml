@@ -1,4 +1,15 @@
 changelog_en:
+  - version: 0.5.2
+    date: 2026-12-20
+    changes:
+      - type: feature
+        text: "You can now duplicate a trip: open it and tap Duplicate to create a copy you can edit."
+      - type: feature
+        text: "Dark map: choose light, dark or Auto for the map in Settings > Map theme."
+      - type: minor
+        text: "General improvements throughout the app."
+      - type: fix
+        text: "Various bug fixes."
   - version: 0.5.1
     date: 2026-11-01
     changes:

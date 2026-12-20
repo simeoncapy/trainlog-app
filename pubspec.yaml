@@ -1,7 +1,7 @@
 name: trainlog_app
 description: "Your online travel diary"
 publish_to: 'none'
-version: 0.5.1+26
+version: 0.5.2+27
 
 environment:
   sdk: ^3.8.0

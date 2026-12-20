@@ -1,4 +1,15 @@
 changelog_fr:
+  - version: 0.5.2
+    date: 2026-12-20
+    changes:
+      - type: feature
+        text: "Vous pouvez désormais dupliquer un trajet : ouvrez-le et touchez Dupliquer pour en créer une copie modifiable."
+      - type: feature
+        text: "Carte sombre : choisissez clair, sombre ou Auto pour la carte dans Paramètres > Thème de la carte."
+      - type: minor
+        text: "Améliorations générales de l'application."
+      - type: fix
+        text: "Corrections de bugs diverses."
   - version: 0.5.1
     date: 2026-11-01
     changes:
