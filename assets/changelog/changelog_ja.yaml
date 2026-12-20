@@ -1,4 +1,15 @@
 changelog_ja:
+  - version: 0.5.2
+    date: 2026-12-20
+    changes:
+      - type: feature
+        text: "旅程を複製できるようになりました。旅程を開いて「複製」をタップすると、編集できるコピーが作成されます。"
+      - type: feature
+        text: "地図のダークモード：設定の「地図のテーマ」で、ライト、ダーク、自動から選べるようになりました。"
+      - type: minor
+        text: "アプリ全体の改善。"
+      - type: fix
+        text: "さまざまな不具合を修正しました。"
   - version: 0.5.1
     date: 2026-11-01
     changes:

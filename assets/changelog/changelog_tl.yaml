@@ -1,4 +1,15 @@
 changelog_tl:
+  - version: 0.5.2
+    date: 2026-12-20
+    changes:
+      - type: feature
+        text: "Maaari mo nang i-duplicate ang isang biyahe: buksan ito at i-tap ang Idoble para gumawa ng kopyang maaari mong i-edit."
+      - type: feature
+        text: "Madilim na mapa: piliin ang maliwanag, madilim o Auto sa Settings > Tema ng mapa."
+      - type: minor
+        text: "Pangkalahatang mga pagpapabuti sa app."
+      - type: fix
+        text: "Iba't ibang pag-aayos ng bug."
   - version: 0.5.1
     date: 2026-11-01
     changes:
