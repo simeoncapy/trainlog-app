@@ -210,8 +210,23 @@ class AuthApi {
     );
   }
 
+  /// The session's cookies, for the pages the app shows in a web view.
+  ///
+  /// The server marks its session cookie `Secure`, which a web view does not
+  /// send over http: a local instance would then show its login page.
   Future<List<Cookie>> getCookiesForWebView() async {
-    return _client.cookieJar.loadForRequest(Uri.parse(_baseUrl));
+    final uri = Uri.parse(_baseUrl);
+    final cookies = await _client.cookieJar.loadForRequest(uri);
+    if (uri.isScheme('https')) return cookies;
+    return [
+      for (final c in cookies)
+        Cookie(c.name, c.value)
+          ..domain = c.domain
+          ..path = c.path
+          ..expires = c.expires
+          ..httpOnly = c.httpOnly
+          ..secure = false,
+    ];
   }
 
   // (Optional) replace when you have a real endpoint

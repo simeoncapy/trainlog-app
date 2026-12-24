@@ -11,40 +11,54 @@ import 'package:trainlog_app/core/data/trips_repository.dart';
 import 'package:trainlog_app/utils/cached_data_utils.dart';
 
 class DatabaseManager {
-  static Database? _db;
+  static Future<Database>? _db;
 
-  static Future<Database> get database async {
-    if (_db != null) return _db!;
+  /// The database, opened once: several providers ask for it as the app
+  /// starts, and must not each run the migrations. A failed opening is tried
+  /// again by the next call.
+  static Future<Database> get database => _db ??= _openOnce();
 
+  static Future<Database> _openOnce() async {
+    // Not at once: `_db` is assigned before this can reset it.
+    await Future<void>.value();
+    try {
+      return await _open();
+    } catch (_) {
+      _db = null;
+      rethrow;
+    }
+  }
+
+  static Future<Database> _open() async {
     // Desktop: use sqflite_common_ffi
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
 
       final path = AppCacheFilePath.database; // must be a valid filesystem path on desktop
-      _db = await databaseFactory.openDatabase(
+      final db = await databaseFactory.openDatabase(
         path,
         options: OpenDatabaseOptions(
           version: 1,
           onCreate: (db, version) async => _createTables(db),
         ),
       );
-      await _runMigrations(_db!);
-      return _db!;
+      await _runMigrations(db);
+      return db;
     }
 
     // Mobile (Android/iOS): use sqflite (no FFI)
     final dbPath = await getDatabasesPath();
     final path = p.join(dbPath, 'trainlog.db'); // choose a fixed filename
 
-    _db = await openDatabase(
+    final db = await openDatabase(
       path,
       version: 1,
       onCreate: (db, version) async => _createTables(db),
     );
 
-    await _runMigrations(_db!);
-    return _db!;
+    await _runMigrations(db);
+    return db;
   }
 
   static Future<void> _createTables(Database db) async {
