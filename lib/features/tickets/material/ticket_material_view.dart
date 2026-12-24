@@ -11,6 +11,7 @@ import 'package:trainlog_app/ui/models/country_view.dart';
 import 'package:trainlog_app/ui/models/ticket_view.dart';
 import 'package:trainlog_app/ui/models/user_list_view.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
+import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/ticket_logo.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/user_lists/material/form_save_page.dart';
@@ -139,22 +140,20 @@ class TicketMaterialView extends StatelessWidget {
         onBack: back,
         materialActions: [
           IconButton(
-            icon: const Icon(Icons.autorenew),
-            tooltip: loc.ticketRenew,
-            onPressed: () => showTicketForm(
-              context,
-              mode: TicketFormMode.renew,
-              ticket: latest,
-            ),
+            icon: Icon(AdaptiveIcons.edit),
+            tooltip: several ? loc.ticketEditAll : loc.tripsDetailsEditButton,
+            onPressed: edit,
           ),
           PopupMenuButton<VoidCallback>(
             onSelected: (action) => action(),
             itemBuilder: (_) => [
               PopupMenuItem(
-                value: edit,
-                child: Text(
-                  several ? loc.ticketEditAll : loc.tripsDetailsEditButton,
+                value: () => showTicketForm(
+                  context,
+                  mode: TicketFormMode.renew,
+                  ticket: latest,
                 ),
+                child: Text(loc.ticketRenew),
               ),
               if (latest.hasManualSwitch)
                 PopupMenuItem(

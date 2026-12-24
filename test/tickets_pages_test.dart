@@ -213,6 +213,32 @@ void main() {
         expect(t.takeException(), isNull);
       });
 
+      Future<void> openTicket(WidgetTester t) async {
+        final h = UserListHarness(tickets: _tickets());
+        await h.pump(t, design, const TicketPage(ticketId: 2));
+      }
+
+      testWidgets('a ticket: the pencil edits it', (t) async {
+        await openTicket(t);
+        await t.tap(find.byIcon(AdaptiveIcons.edit).first);
+        await t.pumpAndSettle();
+        expect(find.text('Edit All'), findsWidgets);
+      });
+
+      testWidgets('a ticket: its menu renews it', (t) async {
+        await openTicket(t);
+        await t.tap(
+          isIos
+              ? find.byIcon(AdaptiveIcons.other).first
+              // The first ones are those of the renewals.
+              : find.byTooltip('Show menu').last,
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.text('Renew'));
+        await t.pumpAndSettle();
+        expect(find.text('Renew Ticket'), findsOneWidget);
+      });
+
       testWidgets('the form: each kind has its own fields', (t) async {
         final h = UserListHarness(tickets: _tickets());
         int? saved;

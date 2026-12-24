@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/ticket.dart';
 import 'package:trainlog_app/features/tickets/ticket_actions.dart';
@@ -71,25 +72,25 @@ class TicketCupertinoView extends StatelessWidget {
       trailing: GlassButtonGroup(
         children: [
           GlassGroupItem(
-            icon: AdaptiveIcons.refresh,
-            semanticLabel: loc.ticketRenew,
-            onPressed: () => showTicketForm(
-              context,
-              mode: TicketFormMode.renew,
-              ticket: latest,
-            ),
+            icon: AdaptiveIcons.edit,
+            semanticLabel: several
+                ? loc.ticketEditAll
+                : loc.tripsDetailsEditButton,
+            onPressed: edit,
           ),
           GlassMenuGroupItem(
             icon: AdaptiveIcons.other,
-            semanticLabel: loc.tripsDetailsEditButton,
+            semanticLabel: MaterialLocalizations.of(context).showMenuTooltip,
             sections: [
               AppMenuSection(
                 entries: [
                   AppMenuEntry(
-                    label: several
-                        ? loc.ticketEditAll
-                        : loc.tripsDetailsEditButton,
-                    onTap: edit,
+                    label: loc.ticketRenew,
+                    onTap: () => showTicketForm(
+                      context,
+                      mode: TicketFormMode.renew,
+                      ticket: latest,
+                    ),
                   ),
                   if (latest.hasManualSwitch)
                     AppMenuEntry(
