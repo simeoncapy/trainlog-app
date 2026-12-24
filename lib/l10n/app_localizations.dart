@@ -4239,6 +4239,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will no longer see the trips you each share with friends only.'**
   String get friendRemoveMessage;
+
+  /// Friends page: question before a request is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Send a friend request to {name}?'**
+  String friendRequestConfirm(String name);
+
+  /// Friends page: button sending the request
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get friendRequestSend;
 }
 
 class _AppLocalizationsDelegate

@@ -954,5 +954,7 @@
   "friendNotFound": "Wala na ang account na ito.",
   "friendRequestGone": "Wala na ang request o pagkakaibigang ito.",
   "friendRemoveTitle": "Alisin si {name}?",
-  "friendRemoveMessage": "Hindi na ninyo makikita ang mga biyaheng para lang sa mga kaibigan ng isa't isa."
+  "friendRemoveMessage": "Hindi na ninyo makikita ang mga biyaheng para lang sa mga kaibigan ng isa't isa.",
+  "friendRequestConfirm": "Magpadala ng friend request kay {name}?",
+  "friendRequestSend": "Ipadala"
 }

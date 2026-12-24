@@ -1916,5 +1916,18 @@
   "friendRemoveMessage": "You will no longer see the trips you each share with friends only.",
   "@friendRemoveMessage": {
     "description": "Friends page: confirmation"
+  },
+  "friendRequestConfirm": "Send a friend request to {name}?",
+  "@friendRequestConfirm": {
+    "description": "Friends page: question before a request is sent",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRequestSend": "Send",
+  "@friendRequestSend": {
+    "description": "Friends page: button sending the request"
   }
 }

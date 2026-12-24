@@ -726,5 +726,7 @@
   "friendNotFound": "Ce compte n'existe plus.",
   "friendRequestGone": "Cette demande ou cette amitié n'existe plus.",
   "friendRemoveTitle": "Retirer {name} ?",
-  "friendRemoveMessage": "Vous ne verrez plus, l'un et l'autre, les trajets réservés à vos amis."
+  "friendRemoveMessage": "Vous ne verrez plus, l'un et l'autre, les trajets réservés à vos amis.",
+  "friendRequestConfirm": "Envoyer une demande d'ami à {name} ?",
+  "friendRequestSend": "Envoyer"
 }

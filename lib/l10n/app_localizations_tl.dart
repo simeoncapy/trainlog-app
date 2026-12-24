@@ -2534,4 +2534,12 @@ class AppLocalizationsTl extends AppLocalizations {
   @override
   String get friendRemoveMessage =>
       'Hindi na ninyo makikita ang mga biyaheng para lang sa mga kaibigan ng isa\'t isa.';
+
+  @override
+  String friendRequestConfirm(String name) {
+    return 'Magpadala ng friend request kay $name?';
+  }
+
+  @override
+  String get friendRequestSend => 'Ipadala';
 }

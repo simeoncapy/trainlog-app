@@ -120,8 +120,14 @@ void main() {
 
       testWidgets('the friends, and the requests both ways', (t) async {
         final h = await open(t, _friends());
-        expect(find.text(isIos ? 'Friend Requests' : 'FRIEND REQUESTS'), findsOneWidget);
-        expect(find.text(isIos ? 'Sent Requests' : 'SENT REQUESTS'), findsOneWidget);
+        expect(
+          find.text(isIos ? 'Friend Requests' : 'FRIEND REQUESTS'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(isIos ? 'Sent Requests' : 'SENT REQUESTS'),
+          findsOneWidget,
+        );
         expect(find.textContaining('On a trip'), findsOneWidget);
         expect(find.text('12 trips · 3,400 km'), findsOneWidget);
         expect(find.text('Friends since March 2026'), findsNWidgets(2));
@@ -170,6 +176,10 @@ void main() {
         await t.pump(const Duration(milliseconds: 500));
         await UserListHarness.settle(t);
         await t.tap(find.text('frank'));
+        await UserListHarness.settle(t);
+        expect(find.text('Send a friend request to frank?'), findsOneWidget);
+        expect(h.sent, isEmpty);
+        await t.tap(find.text('Send'));
         await UserListHarness.settle(t);
         expect(h.sent.single.path, '/u/alice/requestFriend/9');
         expect(find.text('Friend request sent to frank'), findsOneWidget);

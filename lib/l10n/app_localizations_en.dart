@@ -2548,4 +2548,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get friendRemoveMessage =>
       'You will no longer see the trips you each share with friends only.';
+
+  @override
+  String friendRequestConfirm(String name) {
+    return 'Send a friend request to $name?';
+  }
+
+  @override
+  String get friendRequestSend => 'Send';
 }

@@ -10,7 +10,8 @@ import 'package:trainlog_app/widgets/monogram.dart';
 
 // What both designs of the friends page do.
 
-/// Searches for someone, and sends them a friend request.
+/// Searches for someone, and sends them a friend request once confirmed: the
+/// results are only names, which do not say what a tap does.
 Future<void> addFriend(BuildContext context, FriendsPageController page) async {
   final loc = AppLocalizations.of(context)!;
   final picked = await showAdaptiveSearchPick<FoundUser>(
@@ -27,10 +28,17 @@ Future<void> addFriend(BuildContext context, FriendsPageController page) async {
     leading: (user) =>
         Monogram(username: user.username, highlight: false, size: 36),
     emptyHint: loc.friendSearchHelp,
-    // Return must not send a request to whoever comes first.
+    // Return must not pick whoever comes first.
     pickOnSubmit: false,
   );
   if (picked == null || !context.mounted) return;
+  final confirmed = await AdaptiveDialog.confirm(
+    context: context,
+    title: picked.username,
+    message: loc.friendRequestConfirm(picked.username),
+    confirmLabel: loc.friendRequestSend,
+  );
+  if (!confirmed || !context.mounted) return;
   final outcome = await page.request(picked);
   if (!context.mounted) return;
   if (page.failure != null) return showUserListFailure(context, page);

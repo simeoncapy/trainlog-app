@@ -2465,4 +2465,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get friendRemoveMessage => 'お互いに、友達にだけ公開しているトリップが見られなくなります。';
+
+  @override
+  String friendRequestConfirm(String name) {
+    return '$nameさんに友達リクエストを送信しますか？';
+  }
+
+  @override
+  String get friendRequestSend => '送信';
 }

@@ -2578,4 +2578,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get friendRemoveMessage =>
       'Vous ne verrez plus, l\'un et l\'autre, les trajets réservés à vos amis.';
+
+  @override
+  String friendRequestConfirm(String name) {
+    return 'Envoyer une demande d\'ami à $name ?';
+  }
+
+  @override
+  String get friendRequestSend => 'Envoyer';
 }

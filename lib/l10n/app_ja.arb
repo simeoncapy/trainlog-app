@@ -727,5 +727,7 @@
   "friendNotFound": "このアカウントは存在しません。",
   "friendRequestGone": "このリクエストまたは友達関係はもう存在しません。",
   "friendRemoveTitle": "{name}さんを友達から外しますか？",
-  "friendRemoveMessage": "お互いに、友達にだけ公開しているトリップが見られなくなります。"
+  "friendRemoveMessage": "お互いに、友達にだけ公開しているトリップが見られなくなります。",
+  "friendRequestConfirm": "{name}さんに友達リクエストを送信しますか？",
+  "friendRequestSend": "送信"
 }
