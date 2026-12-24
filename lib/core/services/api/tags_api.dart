@@ -1,0 +1,55 @@
+import 'package:trainlog_app/core/data/models/tag.dart';
+import 'package:trainlog_app/core/services/api/user_list_api.dart';
+import 'package:trainlog_app/utils/json_utils.dart';
+
+/// The user's tags, and those shared with them.
+class TagsApi extends UserListApi {
+  TagsApi(super.client);
+
+  Future<Map<String, dynamic>> fetch(String username) =>
+      readPage('/u/$username/tag_list');
+
+  /// Creates a tag and returns its id.
+  Future<int> create(
+    String username, {
+    required String name,
+    required String colour,
+    required TagType type,
+  }) async {
+    final answer = await act(
+      '/u/$username/submit_tag',
+      _form(name, colour, type),
+    );
+    return jsonInt(answer['uid'])!;
+  }
+
+  Future<void> update(
+    String username,
+    int tagId, {
+    required String name,
+    required String colour,
+    required TagType type,
+  }) => act('/u/$username/update_tag/$tagId', _form(name, colour, type));
+
+  /// The tag's trips are kept, without it.
+  Future<void> delete(String username, int tagId) =>
+      act('/u/$username/delete_tag/$tagId');
+
+  Future<void> invite(String username, int tagId, List<String> friends) =>
+      act('/u/$username/tag/$tagId/invite', {'friend_username': friends});
+
+  Future<void> respond(String username, int tagId, {required bool accept}) =>
+      act('/u/$username/tag/$tagId/respond', {
+        'action': accept ? 'accept' : 'decline',
+      });
+
+  /// Takes the user's trips off a tag shared with them.
+  Future<void> leave(String username, int tagId) =>
+      act('/u/$username/tag/$tagId/leave');
+
+  Future<void> removeMember(String username, int tagId, String member) =>
+      act('/u/$username/tag/$tagId/remove_member', {'member_username': member});
+
+  static Map<String, dynamic> _form(String name, String colour, TagType type) =>
+      {'name': name, 'colour': colour, 'type': type.name};
+}

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/app/app_root.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
+import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/flag_cache.dart';
@@ -57,6 +59,30 @@ class AppProviders extends StatelessWidget {
             instance.updateDependencies(trips: trips, settings: settings);
             return instance;
           },
+        ),
+
+        // Not lazy: their local copy and first refresh are ready by the time
+        // a trip's details or the tags and tickets pages need them.
+        ChangeNotifierProxyProvider2<TrainlogProvider, TripsProvider, TagsProvider>(
+          lazy: false,
+          create: (_) => TagsProvider(),
+          update: (_, auth, trips, tags) => (tags ?? TagsProvider())
+            ..updateDeps(
+              api: auth.tagsApi,
+              username: auth.username,
+              tripsRevision: trips.revision,
+            ),
+        ),
+
+        ChangeNotifierProxyProvider2<TrainlogProvider, TripsProvider, TicketsProvider>(
+          lazy: false,
+          create: (_) => TicketsProvider(),
+          update: (_, auth, trips, tickets) => (tickets ?? TicketsProvider())
+            ..updateDeps(
+              api: auth.ticketsApi,
+              username: auth.username,
+              tripsRevision: trips.revision,
+            ),
         ),
       ],
       child: AppRoot(signedInBuilder: signedInBuilder),

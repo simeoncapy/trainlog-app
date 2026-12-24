@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS user_lists (
+  name TEXT PRIMARY KEY,
+  username TEXT NOT NULL,
+  json TEXT NOT NULL
+)

@@ -47,6 +47,8 @@ class TrainlogProvider extends ChangeNotifier {
   late AccountApi _account;
   late MiscApi _misc;
   late RankingApi _ranking;
+  late TagsApi _tags;
+  late TicketsApi _tickets;
 
   /// Hard cap on the whole startup session check (connect + response), as a
   /// safety net on top of the Dio timeouts.
@@ -93,6 +95,8 @@ class TrainlogProvider extends ChangeNotifier {
     _account = AccountApi(_client);
     _misc = MiscApi(_client);
     _ranking = RankingApi(_client);
+    _tags = TagsApi(_client);
+    _tickets = TicketsApi(_client);
   }
 
   bool get loading => _loading;
@@ -152,6 +156,10 @@ class TrainlogProvider extends ChangeNotifier {
 
   /// The trips data API, handed to [TripsProvider] so it shares this session.
   TripsApi get tripsApi => _tripsApi;
+
+  /// The tags and tickets APIs, handed to [TagsProvider] and [TicketsProvider].
+  TagsApi get tagsApi => _tags;
+  TicketsApi get ticketsApi => _tickets;
 
   /// The leaderboard / ranking API.
   RankingApi get rankingApi => _ranking;
