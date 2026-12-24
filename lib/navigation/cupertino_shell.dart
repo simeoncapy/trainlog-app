@@ -118,12 +118,24 @@ class _CupertinoShellState extends State<CupertinoShell> {
             (_, __) => const CoveragePage());
         break;
       case AppPageId.tags:
-        _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuTagsTitle,
-            (_, setActions) => TagsPage(onPrimaryActionsReady: setActions));
+        // Draws its own header.
+        Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => _ShellBareSubPage(
+              child: TagsPage(onPrimaryActionsReady: (_) {}),
+            ),
+          ),
+        );
         break;
       case AppPageId.tickets:
-        _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuTicketsTitle,
-            (_, setActions) => TicketsPage(onPrimaryActionsReady: setActions));
+        // Draws its own header.
+        Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => _ShellBareSubPage(
+              child: TicketsPage(onPrimaryActionsReady: (_) {}),
+            ),
+          ),
+        );
         break;
       case AppPageId.friends:
         _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuFriendsTitle,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/features/menu/menu_explore_card.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/navigation/nav_models.dart';
@@ -66,6 +68,8 @@ class ExploreGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final invitations =
+        context.watch<TagsProvider?>()?.list.invitations.length ?? 0;
     final items = [
       ExploreCardData(
         id: AppPageId.dashboard,
@@ -80,6 +84,7 @@ class ExploreGrid extends StatelessWidget {
         label: loc.menuTagsTitle,
         color: AppColors.blue,
         subtitle: null,
+        badge: invitations,
       ),
       ExploreCardData(
         id: AppPageId.tickets,

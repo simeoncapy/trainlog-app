@@ -66,6 +66,40 @@ class TicketDraft {
   });
 }
 
+/// What "Edit all" sets on every ticket of a group.
+class TicketGroupDraft {
+  const TicketGroupDraft({
+    this.name,
+    this.changed = const {},
+    this.product,
+    this.operator,
+    this.secondaryOperators = const [],
+    this.countryCodes = const [],
+  });
+
+  /// Null leaves each ticket its own name.
+  final String? name;
+
+  /// The columns to set, among `product`, `operator`, `secondary_operators`
+  /// and `active_countries`; each ticket keeps the others as it has them.
+  final Set<String> changed;
+  final String? product;
+  final String? operator;
+  final List<String> secondaryOperators;
+  final List<String> countryCodes;
+
+  Map<String, dynamic> toForm() => formFields({
+    'name': name,
+    'changed[]': changed.isEmpty ? null : changed.toList(),
+    'product': product,
+    'operator': operator,
+    'secondary_operators': secondaryOperators.isEmpty
+        ? null
+        : secondaryOperators.join(', '),
+    'active_countries[]': countryCodes.isEmpty ? null : countryCodes,
+  });
+}
+
 class TicketsApi extends UserListApi {
   TicketsApi(super.client);
 
@@ -84,4 +118,19 @@ class TicketsApi extends UserListApi {
 
   Future<void> toggleActive(String username, int ticketId) =>
       act('/u/$username/toggle_ticket_active/$ticketId');
+
+  /// Edits all the tickets of the group [ticketId] is in.
+  Future<void> saveGroup(
+    String username,
+    int ticketId,
+    TicketGroupDraft draft,
+  ) => act('/u/$username/ticket/$ticketId/edit_group', draft.toForm());
+
+  /// The brands the server knows, by the name it gives them.
+  Future<List<String>> fetchBrands(String username) async {
+    final json = await readPage('/u/$username/ticket_products');
+    final names = json['operatorCanonical'];
+    if (names is! Map) return const [];
+    return {for (final name in names.values) name as String}.toList()..sort();
+  }
 }

@@ -191,6 +191,9 @@ class TrainlogProvider extends ChangeNotifier {
 
   String get instanceUrl => _client.baseUrl;
 
+  /// A file of the server's static folder, such as a ticket's logo.
+  String staticUrl(String path) => '${_client.logoPath}$path';
+
   /// Cookies for the authenticated session, used by the embedded WebView shells.
   Future<List<Cookie>> getCookiesForWebView() => _auth.getCookiesForWebView();
   

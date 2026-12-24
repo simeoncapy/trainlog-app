@@ -14,12 +14,16 @@ class ExploreCardData {
   /// Pass [null] to hide the subtitle row.
   final ExploreCardSubtitle? subtitle;
 
+  /// What waits for the user there (invitations); hidden at 0.
+  final int badge;
+
   const ExploreCardData({
     required this.id,
     required this.icon,
     required this.label,
     required this.color,
     this.subtitle,
+    this.badge = 0,
   });
 }
 
@@ -139,6 +143,12 @@ class ExploreCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (data.badge > 0)
+                Badge.count(
+                  count: data.badge,
+                  backgroundColor: cs.error,
+                  textColor: cs.onError,
+                ),
               Icon(
                 AdaptiveIcons.chevronForward,
                 size: 18,

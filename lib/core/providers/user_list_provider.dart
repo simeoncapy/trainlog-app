@@ -17,6 +17,15 @@ enum UserListError {
   failed,
 }
 
+UserListError userListErrorOf(Object e) {
+  if (e is ServerTooOldException) return UserListError.serverTooOld;
+  if (e is DioException && e.error is SessionExpiredException) {
+    return UserListError.sessionExpired;
+  }
+  if (isServerUnreachable(e)) return UserListError.offline;
+  return UserListError.failed;
+}
+
 /// A list of the user that is always fetched whole (tags, tickets): shown from
 /// the local copy at once, then refreshed from the server.
 abstract class UserListProvider<L, A extends UserListApi>
@@ -137,17 +146,8 @@ abstract class UserListProvider<L, A extends UserListApi>
     } catch (e) {
       if (_username != username) return;
       debugPrint('⚠️ $storeName refresh failed: $e');
-      _error = _errorOf(e);
+      _error = userListErrorOf(e);
     }
-  }
-
-  static UserListError _errorOf(Object e) {
-    if (e is ServerTooOldException) return UserListError.serverTooOld;
-    if (e is DioException && e.error is SessionExpiredException) {
-      return UserListError.sessionExpired;
-    }
-    if (isServerUnreachable(e)) return UserListError.offline;
-    return UserListError.failed;
   }
 
   /// Runs a change on the server, then reads the list again: the change may
@@ -163,6 +163,20 @@ abstract class UserListProvider<L, A extends UserListApi>
     final result = await action(api, username);
     await refresh();
     return result;
+  }
+
+  /// Reads something else from the server; null when it cannot be had.
+  @protected
+  Future<T?> read<T>(Future<T> Function(A api, String username) request) async {
+    final api = _api;
+    final username = _username;
+    if (api == null || username == null) return null;
+    try {
+      return await request(api, username);
+    } catch (e) {
+      debugPrint('⚠️ $storeName: request failed: $e');
+      return null;
+    }
   }
 
   void _notify() {

@@ -2048,4 +2048,349 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => '近日公開';
+
+  @override
+  String get userListOffline => 'この変更には接続が必要です。保存されていません。';
+
+  @override
+  String get userListChangeFailed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get userListShowingSaved => '更新できませんでした。この端末に保存された内容を表示しています。';
+
+  @override
+  String get userListLoadFailed => '一覧を読み込めませんでした。';
+
+  @override
+  String get userListOldServer => 'このサーバーはまだアプリ版に対応していないため、ウェブページを表示しています。';
+
+  @override
+  String get tagsEmpty => 'タグはまだありません。旅やテーマごとにトリップをまとめられます。';
+
+  @override
+  String get tagTypeVoyage => '旅程';
+
+  @override
+  String get tagTypeCollection => 'コレクション';
+
+  @override
+  String get tagTypeVoyageHelp => 'ひとつの旅の連続したトリップです。地図上で順番につながります。';
+
+  @override
+  String get tagTypeCollectionHelp => '共通点のあるトリップを、順番に関係なくまとめます。';
+
+  @override
+  String get tagTypeLabel => '種類';
+
+  @override
+  String get tagColourLabel => '色';
+
+  @override
+  String get tagColourCustom => 'カスタムカラー';
+
+  @override
+  String get tagColourHue => '色相';
+
+  @override
+  String get tagColourLightness => '明るさ';
+
+  @override
+  String get tagEditTitle => 'タグを編集';
+
+  @override
+  String tagDeleteTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String tagDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のトリップからこのタグが外れます。トリップは削除されません。',
+      zero: 'このタグの付いたトリップはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagInvitationsTitle => '招待';
+
+  @override
+  String tagInvitedBy(String owner) {
+    return '$ownerさんからの招待';
+  }
+
+  @override
+  String get tagInviteAccept => '承認';
+
+  @override
+  String get tagInviteDecline => '拒否';
+
+  @override
+  String tagSharedBy(String owner) {
+    return '$ownerさんが共有';
+  }
+
+  @override
+  String get tagMembersTitle => 'メンバー';
+
+  @override
+  String get tagOwnerLabel => 'オーナー';
+
+  @override
+  String get tagInvitePending => '保留中';
+
+  @override
+  String get tagInviteFriends => '友達を招待';
+
+  @override
+  String get tagNoFriendsToInvite => '招待できる友達がいません。';
+
+  @override
+  String get tagLeave => 'タグから退出';
+
+  @override
+  String get tagLeaveMessage => 'あなたのトリップがこのタグから外れます。トリップは削除されません。';
+
+  @override
+  String get tagRemoveMember => '削除';
+
+  @override
+  String tagRemoveMemberMessage(String name) {
+    return '$nameさんをこのタグから外しますか？そのトリップも外れます。';
+  }
+
+  @override
+  String get tagInviteSent => '招待を送信しました';
+
+  @override
+  String get tagInviteExists => 'このユーザーはすでに招待されています。';
+
+  @override
+  String get tagInviteNotFriend => '招待できるのは友達のみです。';
+
+  @override
+  String get tagInviteNotFound => 'この招待はもう存在しません。';
+
+  @override
+  String tagOtherTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他のメンバーのトリップ$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagSearchHint => 'タグを検索または作成';
+
+  @override
+  String tagCreateNamed(String name) {
+    return '「$name」を作成';
+  }
+
+  @override
+  String get tripAddTag => 'タグを追加';
+
+  @override
+  String get ticketsEmpty => '切符はまだありません。定期券・回数券・普通券を追加すると、価格がトリップごとに割り当てられます。';
+
+  @override
+  String get ticketsCurrentTitle => '有効';
+
+  @override
+  String get ticketsPastTitle => '過去';
+
+  @override
+  String get ticketKindLabel => '種類';
+
+  @override
+  String get ticketKindSingle => '普通券';
+
+  @override
+  String get ticketKindPass => '定期券';
+
+  @override
+  String get ticketKindCard => '回数券';
+
+  @override
+  String get ticketStateValid => '有効';
+
+  @override
+  String get ticketStateUpcoming => '開始前';
+
+  @override
+  String get ticketStateInactive => '無効';
+
+  @override
+  String get ticketStateExpired => '期限切れ';
+
+  @override
+  String get ticketStateUsed => '使用済み';
+
+  @override
+  String ticketUntilDate(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String ticketFromDate(String date) {
+    return '$dateから';
+  }
+
+  @override
+  String ticketUsesCount(int used, int uses) {
+    return '$uses回中$used回使用';
+  }
+
+  @override
+  String get ticketRenew => '更新';
+
+  @override
+  String get ticketEditTitle => '切符を編集';
+
+  @override
+  String get ticketRenewTitle => '切符を更新';
+
+  @override
+  String get ticketEditAll => 'すべて編集';
+
+  @override
+  String get ticketEditAllHelp => '空欄の項目は切符ごとに異なります。入力しない限り、それぞれの値が残ります。';
+
+  @override
+  String ticketDeleteTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String ticketDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のトリップからこの切符が外れます。トリップは削除されません。',
+      zero: 'この切符を使ったトリップはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ticketSwitchOn => '有効にする';
+
+  @override
+  String get ticketSwitchOff => '無効にする';
+
+  @override
+  String get ticketSpent => '支出';
+
+  @override
+  String get ticketPerTrip => '1回あたり';
+
+  @override
+  String get ticketPerKm => '1kmあたり';
+
+  @override
+  String get ticketHistoryTitle => '切符';
+
+  @override
+  String get ticketNoTrips => 'トリップはまだありません。';
+
+  @override
+  String get ticketValidityTitle => '有効期間';
+
+  @override
+  String get ticketValidOn => '有効日';
+
+  @override
+  String get ticketValidFrom => '有効開始日';
+
+  @override
+  String get ticketValidUntil => '有効期限';
+
+  @override
+  String get ticketUses => '利用回数';
+
+  @override
+  String get ticketUseMinutes => '1回の有効時間（分）';
+
+  @override
+  String get ticketUseMinutesHelp => 'この時間内に出発した乗車は、乗り継ぎとして1回に数えます。';
+
+  @override
+  String get ticketAutoRenew => '自動更新';
+
+  @override
+  String get ticketAutoRenewHelp => '毎期間、同じ日に同じ価格で更新されます。最新の切符でオフにすると停止します。';
+
+  @override
+  String get ticketAutoRenewTooShort => '1か月以上の定期券のみ。';
+
+  @override
+  String ticketNextPeriod(String period) {
+    return '次回：$period';
+  }
+
+  @override
+  String get ticketLength1Day => '1日';
+
+  @override
+  String get ticketLength7Days => '7日';
+
+  @override
+  String get ticketLength1Month => '1か月';
+
+  @override
+  String get ticketLength1Year => '1年';
+
+  @override
+  String get ticketBrand => 'ブランド';
+
+  @override
+  String get ticketBrandHelp => 'Interrailなどのブランド。名前が違っても切符がまとめて表示されます。';
+
+  @override
+  String get ticketAlsoValidWith => '他の利用可能な事業者';
+
+  @override
+  String get ticketNone => 'なし';
+
+  @override
+  String get ticketErrorName => '名前を入力してください。';
+
+  @override
+  String get ticketErrorPrice => '価格を入力してください（無料の場合は0）。';
+
+  @override
+  String get ticketErrorPeriod => '日付を入力してください。終了日は開始日以降にしてください。';
+
+  @override
+  String get ticketErrorUses => '利用回数を入力してください。';
+
+  @override
+  String get ticketSearchHint => '切符を検索';
+
+  @override
+  String get ticketPickerThatDay => 'その日に有効';
+
+  @override
+  String get ticketPickerOthers => 'その他';
+
+  @override
+  String get ticketPickerShowPast => '過去の切符を表示';
+
+  @override
+  String get ticketPickerSuggested => 'おすすめ';
+
+  @override
+  String get tripAddTicket => '切符を追加';
+
+  @override
+  String get tripTicketsTitle => '切符';
+
+  @override
+  String tripTicketShare(String amount) {
+    return 'このトリップ分：$amount';
+  }
 }

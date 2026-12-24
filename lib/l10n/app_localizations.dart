@@ -3513,6 +3513,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soon'**
   String get editTripSoonBadge;
+
+  /// Tags and tickets: a change needs a connection
+  ///
+  /// In en, this message translates to:
+  /// **'This change needs a connection. Nothing was saved.'**
+  String get userListOffline;
+
+  /// Tags and tickets: the server refused a change
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved. Please try again.'**
+  String get userListChangeFailed;
+
+  /// Tags and tickets: the list shown is the copy on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. Showing what is saved on this phone.'**
+  String get userListShowingSaved;
+
+  /// Tags and tickets: nothing could be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be loaded.'**
+  String get userListLoadFailed;
+
+  /// Tags and tickets: the server has no native data yet, its web page is shown
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not offer the app version of this page yet: here is the web page.'**
+  String get userListOldServer;
+
+  /// Tags page, no tag
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet. Use them to gather the trips of a journey, or around a theme.'**
+  String get tagsEmpty;
+
+  /// Type of tag: one journey
+  ///
+  /// In en, this message translates to:
+  /// **'Voyage'**
+  String get tagTypeVoyage;
+
+  /// Type of tag: a theme
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get tagTypeCollection;
+
+  /// Explains the voyage type
+  ///
+  /// In en, this message translates to:
+  /// **'The successive trips of one journey, linked in order on the map.'**
+  String get tagTypeVoyageHelp;
+
+  /// Explains the collection type
+  ///
+  /// In en, this message translates to:
+  /// **'Trips with something in common, in no particular order.'**
+  String get tagTypeCollectionHelp;
+
+  /// Tag form: field
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get tagTypeLabel;
+
+  /// Tag form: field
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get tagColourLabel;
+
+  /// Tag form: a colour of one's own
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get tagColourCustom;
+
+  /// Tag form: hue slider
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get tagColourHue;
+
+  /// Tag form: lightness slider
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get tagColourLightness;
+
+  /// Title of the form of an existing tag
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tag'**
+  String get tagEditTitle;
+
+  /// Confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String tagDeleteTitle(String name);
+
+  /// Confirmation: how many trips lose the tag
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No trip has this tag.} =1 {1 trip loses this tag. The trip is kept.} other {{count} trips lose this tag. The trips are kept.}}'**
+  String tagDeleteMessage(int count);
+
+  /// Tags page: section of pending invitations
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get tagInvitationsTitle;
+
+  /// Tags page: who invites
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} invites you'**
+  String tagInvitedBy(String owner);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get tagInviteAccept;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get tagInviteDecline;
+
+  /// Tag of someone else
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {owner}'**
+  String tagSharedBy(String owner);
+
+  /// Tag page: section
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get tagMembersTitle;
+
+  /// Tag page: the member who owns the tag
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get tagOwnerLabel;
+
+  /// Tag page: a member who has not answered
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get tagInvitePending;
+
+  /// Tag page: button and sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Friends'**
+  String get tagInviteFriends;
+
+  /// Tag page: no friend left to invite
+  ///
+  /// In en, this message translates to:
+  /// **'No friends left to invite.'**
+  String get tagNoFriendsToInvite;
+
+  /// Button: leave a shared tag
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Tag'**
+  String get tagLeave;
+
+  /// Confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Your trips are taken off this tag. They are kept in your trips.'**
+  String get tagLeaveMessage;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get tagRemoveMember;
+
+  /// Confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this tag? Their trips are taken off it too.'**
+  String tagRemoveMemberMessage(String name);
+
+  /// Message
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent'**
+  String get tagInviteSent;
+
+  /// Message
+  ///
+  /// In en, this message translates to:
+  /// **'This user is already invited to this tag.'**
+  String get tagInviteExists;
+
+  /// Message
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite your friends.'**
+  String get tagInviteNotFriend;
+
+  /// Message
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation no longer exists.'**
+  String get tagInviteNotFound;
+
+  /// Tag page: trips not listed (those of other members)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {And 1 trip from other members} other {And {count} trips from other members}}'**
+  String tagOtherTrips(int count);
+
+  /// Tag picker: search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search or create a tag'**
+  String get tagSearchHint;
+
+  /// Tag picker: creates a tag with the text typed
+  ///
+  /// In en, this message translates to:
+  /// **'Create “{name}”'**
+  String tagCreateNamed(String name);
+
+  /// Adds a tag to a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tag'**
+  String get tripAddTag;
+
+  /// Tickets page, no ticket
+  ///
+  /// In en, this message translates to:
+  /// **'No tickets yet. Add a pass, a clipping card or a single ticket to share its price between your trips.'**
+  String get ticketsEmpty;
+
+  /// Tickets page: section
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get ticketsCurrentTitle;
+
+  /// Tickets page: section
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get ticketsPastTitle;
+
+  /// Ticket form: field
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get ticketKindLabel;
+
+  /// Kind of ticket: one journey
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get ticketKindSingle;
+
+  /// Kind of ticket: a period
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get ticketKindPass;
+
+  /// Kind of ticket: a number of uses
+  ///
+  /// In en, this message translates to:
+  /// **'Clipping card'**
+  String get ticketKindCard;
+
+  /// State of a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get ticketStateValid;
+
+  /// State of a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get ticketStateUpcoming;
+
+  /// State of a ticket switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get ticketStateInactive;
+
+  /// State of a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get ticketStateExpired;
+
+  /// State of a clipping card
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get ticketStateUsed;
+
+  /// Validity of a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String ticketUntilDate(String date);
+
+  /// Validity of a ticket
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String ticketFromDate(String date);
+
+  /// Uses of a clipping card
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {uses} used'**
+  String ticketUsesCount(int used, int uses);
+
+  /// Button: buy the same ticket again
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get ticketRenew;
+
+  /// Title of the form of an existing ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Ticket'**
+  String get ticketEditTitle;
+
+  /// Title of the renewal form
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Ticket'**
+  String get ticketRenewTitle;
+
+  /// Button and form title: edit all the tickets of a group
+  ///
+  /// In en, this message translates to:
+  /// **'Edit All'**
+  String get ticketEditAll;
+
+  /// Form of a group whose tickets differ
+  ///
+  /// In en, this message translates to:
+  /// **'The fields left empty differ between the tickets: each keeps its own, unless you fill them in.'**
+  String get ticketEditAllHelp;
+
+  /// Confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String ticketDeleteTitle(String name);
+
+  /// Confirmation: how many trips lose the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No trip uses this ticket.} =1 {1 trip loses this ticket. The trip is kept.} other {{count} trips lose this ticket. The trips are kept.}}'**
+  String ticketDeleteMessage(int count);
+
+  /// Action on a ticket without dates
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as active'**
+  String get ticketSwitchOn;
+
+  /// Action on a ticket without dates
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as inactive'**
+  String get ticketSwitchOff;
+
+  /// Ticket page: total price
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get ticketSpent;
+
+  /// Ticket page: price per trip
+  ///
+  /// In en, this message translates to:
+  /// **'Per trip'**
+  String get ticketPerTrip;
+
+  /// Ticket page: price per kilometre
+  ///
+  /// In en, this message translates to:
+  /// **'Per km'**
+  String get ticketPerKm;
+
+  /// Ticket page: the ticket and its renewals
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get ticketHistoryTitle;
+
+  /// Ticket or tag page: no trip
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet.'**
+  String get ticketNoTrips;
+
+  /// Ticket form: section
+  ///
+  /// In en, this message translates to:
+  /// **'Validity'**
+  String get ticketValidityTitle;
+
+  /// Ticket form: the day of a single ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Valid on'**
+  String get ticketValidOn;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Valid from'**
+  String get ticketValidFrom;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get ticketValidUntil;
+
+  /// Ticket form: number of uses of a clipping card
+  ///
+  /// In en, this message translates to:
+  /// **'Number of uses'**
+  String get ticketUses;
+
+  /// Ticket form: how long a use lasts
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes per use'**
+  String get ticketUseMinutes;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Trips leaving within this time of a use count as the same use, like a transfer.'**
+  String get ticketUseMinutesHelp;
+
+  /// Ticket form: switch
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically'**
+  String get ticketAutoRenew;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'A new pass on the same day of each period, at the same price, until you switch it off on the latest one.'**
+  String get ticketAutoRenewHelp;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Only for passes of a month or more.'**
+  String get ticketAutoRenewTooShort;
+
+  /// Ticket form: dates of the next renewal
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {period}'**
+  String ticketNextPeriod(String period);
+
+  /// Ticket form: length of a pass
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get ticketLength1Day;
+
+  /// Ticket form: length of a pass
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get ticketLength7Days;
+
+  /// Ticket form: length of a pass
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get ticketLength1Month;
+
+  /// Ticket form: length of a pass
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get ticketLength1Year;
+
+  /// Ticket form: product (Interrail…)
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get ticketBrand;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'A brand such as Interrail: its tickets are grouped, whatever their names.'**
+  String get ticketBrandHelp;
+
+  /// Ticket form: other operators
+  ///
+  /// In en, this message translates to:
+  /// **'Also valid with'**
+  String get ticketAlsoValidWith;
+
+  /// Ticket form: nothing chosen in a field
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get ticketNone;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name.'**
+  String get ticketErrorName;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price (0 if it was free).'**
+  String get ticketErrorPrice;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Enter its dates, the last one not before the first.'**
+  String get ticketErrorPeriod;
+
+  /// Ticket form
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of uses.'**
+  String get ticketErrorUses;
+
+  /// Ticket picker: search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search a ticket'**
+  String get ticketSearchHint;
+
+  /// Ticket picker: section
+  ///
+  /// In en, this message translates to:
+  /// **'Valid That Day'**
+  String get ticketPickerThatDay;
+
+  /// Ticket picker: section
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get ticketPickerOthers;
+
+  /// Ticket picker: button
+  ///
+  /// In en, this message translates to:
+  /// **'Show past tickets'**
+  String get ticketPickerShowPast;
+
+  /// Ticket picker: the ticket that matches the trip
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get ticketPickerSuggested;
+
+  /// Adds a ticket to a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Ticket'**
+  String get tripAddTicket;
+
+  /// Trip forms and details: section of the tickets
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get tripTicketsTitle;
+
+  /// Trip details: part of the ticket's price
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for this trip'**
+  String tripTicketShare(String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -2092,4 +2092,368 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => 'Malapit na';
+
+  @override
+  String get userListOffline =>
+      'Kailangan ng koneksyon para sa pagbabagong ito. Walang nai-save.';
+
+  @override
+  String get userListChangeFailed =>
+      'Hindi nai-save ang pagbabago. Pakisubukang muli.';
+
+  @override
+  String get userListShowingSaved =>
+      'Hindi na-refresh. Ipinapakita ang naka-save sa teleponong ito.';
+
+  @override
+  String get userListLoadFailed => 'Hindi ma-load ang listahan.';
+
+  @override
+  String get userListOldServer =>
+      'Hindi pa sinusuportahan ng server ang bersyong ito sa app: narito ang web page.';
+
+  @override
+  String get tagsEmpty =>
+      'Wala pang tag. Gamitin ang mga ito para pagsama-samahin ang mga biyahe ng isang paglalakbay o tema.';
+
+  @override
+  String get tagTypeVoyage => 'Paglalakbay';
+
+  @override
+  String get tagTypeCollection => 'Koleksyon';
+
+  @override
+  String get tagTypeVoyageHelp =>
+      'Ang magkakasunod na biyahe ng iisang paglalakbay, magkakaugnay ayon sa pagkakasunod sa mapa.';
+
+  @override
+  String get tagTypeCollectionHelp =>
+      'Mga biyaheng may pagkakatulad, walang partikular na ayos.';
+
+  @override
+  String get tagTypeLabel => 'Uri';
+
+  @override
+  String get tagColourLabel => 'Kulay';
+
+  @override
+  String get tagColourCustom => 'Sariling kulay';
+
+  @override
+  String get tagColourHue => 'Hue';
+
+  @override
+  String get tagColourLightness => 'Liwanag';
+
+  @override
+  String get tagEditTitle => 'I-edit ang Tag';
+
+  @override
+  String tagDeleteTitle(String name) {
+    return 'Burahin ang “$name”?';
+  }
+
+  @override
+  String tagDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count biyahe ang mawawalan ng tag. Mananatili ang mga biyahe.',
+      one: '1 biyahe ang mawawalan ng tag. Mananatili ang biyahe.',
+      zero: 'Walang biyaheng may tag na ito.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagInvitationsTitle => 'Mga imbitasyon';
+
+  @override
+  String tagInvitedBy(String owner) {
+    return 'Iniimbitahan ka ni $owner';
+  }
+
+  @override
+  String get tagInviteAccept => 'Tanggapin';
+
+  @override
+  String get tagInviteDecline => 'Tanggihan';
+
+  @override
+  String tagSharedBy(String owner) {
+    return 'Ibinahagi ni $owner';
+  }
+
+  @override
+  String get tagMembersTitle => 'Mga miyembro';
+
+  @override
+  String get tagOwnerLabel => 'May-ari';
+
+  @override
+  String get tagInvitePending => 'Nakabinbin';
+
+  @override
+  String get tagInviteFriends => 'Mag-imbita ng mga Kaibigan';
+
+  @override
+  String get tagNoFriendsToInvite => 'Wala nang kaibigang maiimbita.';
+
+  @override
+  String get tagLeave => 'Umalis sa Tag';
+
+  @override
+  String get tagLeaveMessage =>
+      'Aalisin ang iyong mga biyahe sa tag na ito. Mananatili ang mga ito sa iyong mga biyahe.';
+
+  @override
+  String get tagRemoveMember => 'Alisin';
+
+  @override
+  String tagRemoveMemberMessage(String name) {
+    return 'Alisin si $name sa tag na ito? Aalisin din ang kanyang mga biyahe.';
+  }
+
+  @override
+  String get tagInviteSent => 'Naipadala ang imbitasyon';
+
+  @override
+  String get tagInviteExists => 'Naimbita na ang user na ito sa tag.';
+
+  @override
+  String get tagInviteNotFriend =>
+      'Mga kaibigan mo lamang ang maaari mong imbitahan.';
+
+  @override
+  String get tagInviteNotFound => 'Wala na ang imbitasyong ito.';
+
+  @override
+  String tagOtherTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At $count biyahe ng ibang miyembro',
+      one: 'At 1 biyahe ng ibang miyembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagSearchHint => 'Maghanap o gumawa ng tag';
+
+  @override
+  String tagCreateNamed(String name) {
+    return 'Gawin ang “$name”';
+  }
+
+  @override
+  String get tripAddTag => 'Magdagdag ng Tag';
+
+  @override
+  String get ticketsEmpty =>
+      'Wala pang tiket. Magdagdag ng pass, clipping card o single ticket para hatiin ang presyo sa iyong mga biyahe.';
+
+  @override
+  String get ticketsCurrentTitle => 'Kasalukuyan';
+
+  @override
+  String get ticketsPastTitle => 'Nakaraan';
+
+  @override
+  String get ticketKindLabel => 'Uri';
+
+  @override
+  String get ticketKindSingle => 'Single';
+
+  @override
+  String get ticketKindPass => 'Pass';
+
+  @override
+  String get ticketKindCard => 'Clipping card';
+
+  @override
+  String get ticketStateValid => 'May bisa';
+
+  @override
+  String get ticketStateUpcoming => 'Paparating';
+
+  @override
+  String get ticketStateInactive => 'Hindi aktibo';
+
+  @override
+  String get ticketStateExpired => 'Nag-expire';
+
+  @override
+  String get ticketStateUsed => 'Ubos na';
+
+  @override
+  String ticketUntilDate(String date) {
+    return 'Hanggang $date';
+  }
+
+  @override
+  String ticketFromDate(String date) {
+    return 'Mula $date';
+  }
+
+  @override
+  String ticketUsesCount(int used, int uses) {
+    return '$used sa $uses nagamit';
+  }
+
+  @override
+  String get ticketRenew => 'I-renew';
+
+  @override
+  String get ticketEditTitle => 'I-edit ang Tiket';
+
+  @override
+  String get ticketRenewTitle => 'I-renew ang Tiket';
+
+  @override
+  String get ticketEditAll => 'I-edit Lahat';
+
+  @override
+  String get ticketEditAllHelp =>
+      'Magkakaiba ang mga blangkong field sa bawat tiket: mananatili ang sa bawat isa maliban kung punan mo.';
+
+  @override
+  String ticketDeleteTitle(String name) {
+    return 'Burahin ang “$name”?';
+  }
+
+  @override
+  String ticketDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count biyahe ang mawawalan ng tiket. Mananatili ang mga biyahe.',
+      one: '1 biyahe ang mawawalan ng tiket. Mananatili ang biyahe.',
+      zero: 'Walang biyaheng gumagamit ng tiket na ito.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ticketSwitchOn => 'Markahang aktibo';
+
+  @override
+  String get ticketSwitchOff => 'Markahang hindi aktibo';
+
+  @override
+  String get ticketSpent => 'Nagastos';
+
+  @override
+  String get ticketPerTrip => 'Bawat biyahe';
+
+  @override
+  String get ticketPerKm => 'Bawat km';
+
+  @override
+  String get ticketHistoryTitle => 'Mga tiket';
+
+  @override
+  String get ticketNoTrips => 'Wala pang biyahe.';
+
+  @override
+  String get ticketValidityTitle => 'Bisa';
+
+  @override
+  String get ticketValidOn => 'May bisa sa';
+
+  @override
+  String get ticketValidFrom => 'May bisa mula';
+
+  @override
+  String get ticketValidUntil => 'May bisa hanggang';
+
+  @override
+  String get ticketUses => 'Bilang ng gamit';
+
+  @override
+  String get ticketUseMinutes => 'Minuto bawat gamit';
+
+  @override
+  String get ticketUseMinutesHelp =>
+      'Ang mga biyaheng aalis sa loob ng oras na ito ay binibilang na iisang gamit, tulad ng paglipat.';
+
+  @override
+  String get ticketAutoRenew => 'Awtomatikong nagre-renew';
+
+  @override
+  String get ticketAutoRenewHelp =>
+      'Bagong pass sa parehong araw ng bawat panahon, sa parehong presyo, hanggang i-off mo ito sa pinakabago.';
+
+  @override
+  String get ticketAutoRenewTooShort =>
+      'Para lamang sa mga pass na isang buwan o higit pa.';
+
+  @override
+  String ticketNextPeriod(String period) {
+    return 'Susunod: $period';
+  }
+
+  @override
+  String get ticketLength1Day => '1 araw';
+
+  @override
+  String get ticketLength7Days => '7 araw';
+
+  @override
+  String get ticketLength1Month => '1 buwan';
+
+  @override
+  String get ticketLength1Year => '1 taon';
+
+  @override
+  String get ticketBrand => 'Brand';
+
+  @override
+  String get ticketBrandHelp =>
+      'Isang brand tulad ng Interrail: pinagsasama ang mga tiket nito, anuman ang pangalan.';
+
+  @override
+  String get ticketAlsoValidWith => 'May bisa rin sa';
+
+  @override
+  String get ticketNone => 'Wala';
+
+  @override
+  String get ticketErrorName => 'Bigyan ito ng pangalan.';
+
+  @override
+  String get ticketErrorPrice => 'Maglagay ng presyo (0 kung libre).';
+
+  @override
+  String get ticketErrorPeriod =>
+      'Ilagay ang mga petsa; hindi dapat mauna ang huli sa una.';
+
+  @override
+  String get ticketErrorUses => 'Maglagay ng bilang ng gamit.';
+
+  @override
+  String get ticketSearchHint => 'Maghanap ng tiket';
+
+  @override
+  String get ticketPickerThatDay => 'May Bisa sa Araw na Iyon';
+
+  @override
+  String get ticketPickerOthers => 'Iba pa';
+
+  @override
+  String get ticketPickerShowPast => 'Ipakita ang mga nakaraang tiket';
+
+  @override
+  String get ticketPickerSuggested => 'Iminumungkahi';
+
+  @override
+  String get tripAddTicket => 'Magdagdag ng Tiket';
+
+  @override
+  String get tripTicketsTitle => 'Mga Tiket';
+
+  @override
+  String tripTicketShare(String amount) {
+    return '$amount para sa biyaheng ito';
+  }
 }

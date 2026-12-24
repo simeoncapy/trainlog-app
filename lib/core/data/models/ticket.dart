@@ -274,6 +274,22 @@ class TicketList {
     for (final share in shares[tripId] ?? const <TicketShare>[])
       ?byId(share.ticketId),
   ];
+
+  /// The ticket that stands for [group]: the newest one that can be used, or
+  /// else the newest.
+  Ticket? latestOf(TicketGroup group) {
+    final tickets = [for (final id in group.ticketIds) ?byId(id)];
+    // A renewal bought ahead does not hide the ticket in use.
+    for (final wanted in const [
+      {TicketState.valid, TicketState.active},
+      {TicketState.upcoming},
+    ]) {
+      for (final t in tickets) {
+        if (wanted.contains(t.state)) return t;
+      }
+    }
+    return tickets.firstOrNull;
+  }
 }
 
 List<String> _names(Object? text) => [

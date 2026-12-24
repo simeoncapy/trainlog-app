@@ -2107,4 +2107,366 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => 'Soon';
+
+  @override
+  String get userListOffline =>
+      'This change needs a connection. Nothing was saved.';
+
+  @override
+  String get userListChangeFailed =>
+      'The change could not be saved. Please try again.';
+
+  @override
+  String get userListShowingSaved =>
+      'Couldn\'t refresh. Showing what is saved on this phone.';
+
+  @override
+  String get userListLoadFailed => 'The list could not be loaded.';
+
+  @override
+  String get userListOldServer =>
+      'This server does not offer the app version of this page yet: here is the web page.';
+
+  @override
+  String get tagsEmpty =>
+      'No tags yet. Use them to gather the trips of a journey, or around a theme.';
+
+  @override
+  String get tagTypeVoyage => 'Voyage';
+
+  @override
+  String get tagTypeCollection => 'Collection';
+
+  @override
+  String get tagTypeVoyageHelp =>
+      'The successive trips of one journey, linked in order on the map.';
+
+  @override
+  String get tagTypeCollectionHelp =>
+      'Trips with something in common, in no particular order.';
+
+  @override
+  String get tagTypeLabel => 'Type';
+
+  @override
+  String get tagColourLabel => 'Colour';
+
+  @override
+  String get tagColourCustom => 'Custom colour';
+
+  @override
+  String get tagColourHue => 'Hue';
+
+  @override
+  String get tagColourLightness => 'Lightness';
+
+  @override
+  String get tagEditTitle => 'Edit Tag';
+
+  @override
+  String tagDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String tagDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips lose this tag. The trips are kept.',
+      one: '1 trip loses this tag. The trip is kept.',
+      zero: 'No trip has this tag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagInvitationsTitle => 'Invitations';
+
+  @override
+  String tagInvitedBy(String owner) {
+    return '$owner invites you';
+  }
+
+  @override
+  String get tagInviteAccept => 'Accept';
+
+  @override
+  String get tagInviteDecline => 'Decline';
+
+  @override
+  String tagSharedBy(String owner) {
+    return 'Shared by $owner';
+  }
+
+  @override
+  String get tagMembersTitle => 'Members';
+
+  @override
+  String get tagOwnerLabel => 'Owner';
+
+  @override
+  String get tagInvitePending => 'Pending';
+
+  @override
+  String get tagInviteFriends => 'Invite Friends';
+
+  @override
+  String get tagNoFriendsToInvite => 'No friends left to invite.';
+
+  @override
+  String get tagLeave => 'Leave Tag';
+
+  @override
+  String get tagLeaveMessage =>
+      'Your trips are taken off this tag. They are kept in your trips.';
+
+  @override
+  String get tagRemoveMember => 'Remove';
+
+  @override
+  String tagRemoveMemberMessage(String name) {
+    return 'Remove $name from this tag? Their trips are taken off it too.';
+  }
+
+  @override
+  String get tagInviteSent => 'Invitation sent';
+
+  @override
+  String get tagInviteExists => 'This user is already invited to this tag.';
+
+  @override
+  String get tagInviteNotFriend => 'You can only invite your friends.';
+
+  @override
+  String get tagInviteNotFound => 'This invitation no longer exists.';
+
+  @override
+  String tagOtherTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'And $count trips from other members',
+      one: 'And 1 trip from other members',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagSearchHint => 'Search or create a tag';
+
+  @override
+  String tagCreateNamed(String name) {
+    return 'Create “$name”';
+  }
+
+  @override
+  String get tripAddTag => 'Add Tag';
+
+  @override
+  String get ticketsEmpty =>
+      'No tickets yet. Add a pass, a clipping card or a single ticket to share its price between your trips.';
+
+  @override
+  String get ticketsCurrentTitle => 'Current';
+
+  @override
+  String get ticketsPastTitle => 'Past';
+
+  @override
+  String get ticketKindLabel => 'Kind';
+
+  @override
+  String get ticketKindSingle => 'Single';
+
+  @override
+  String get ticketKindPass => 'Pass';
+
+  @override
+  String get ticketKindCard => 'Clipping card';
+
+  @override
+  String get ticketStateValid => 'Valid';
+
+  @override
+  String get ticketStateUpcoming => 'Upcoming';
+
+  @override
+  String get ticketStateInactive => 'Inactive';
+
+  @override
+  String get ticketStateExpired => 'Expired';
+
+  @override
+  String get ticketStateUsed => 'Used up';
+
+  @override
+  String ticketUntilDate(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String ticketFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String ticketUsesCount(int used, int uses) {
+    return '$used of $uses used';
+  }
+
+  @override
+  String get ticketRenew => 'Renew';
+
+  @override
+  String get ticketEditTitle => 'Edit Ticket';
+
+  @override
+  String get ticketRenewTitle => 'Renew Ticket';
+
+  @override
+  String get ticketEditAll => 'Edit All';
+
+  @override
+  String get ticketEditAllHelp =>
+      'The fields left empty differ between the tickets: each keeps its own, unless you fill them in.';
+
+  @override
+  String ticketDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String ticketDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips lose this ticket. The trips are kept.',
+      one: '1 trip loses this ticket. The trip is kept.',
+      zero: 'No trip uses this ticket.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ticketSwitchOn => 'Mark as active';
+
+  @override
+  String get ticketSwitchOff => 'Mark as inactive';
+
+  @override
+  String get ticketSpent => 'Spent';
+
+  @override
+  String get ticketPerTrip => 'Per trip';
+
+  @override
+  String get ticketPerKm => 'Per km';
+
+  @override
+  String get ticketHistoryTitle => 'Tickets';
+
+  @override
+  String get ticketNoTrips => 'No trips yet.';
+
+  @override
+  String get ticketValidityTitle => 'Validity';
+
+  @override
+  String get ticketValidOn => 'Valid on';
+
+  @override
+  String get ticketValidFrom => 'Valid from';
+
+  @override
+  String get ticketValidUntil => 'Valid until';
+
+  @override
+  String get ticketUses => 'Number of uses';
+
+  @override
+  String get ticketUseMinutes => 'Minutes per use';
+
+  @override
+  String get ticketUseMinutesHelp =>
+      'Trips leaving within this time of a use count as the same use, like a transfer.';
+
+  @override
+  String get ticketAutoRenew => 'Renews automatically';
+
+  @override
+  String get ticketAutoRenewHelp =>
+      'A new pass on the same day of each period, at the same price, until you switch it off on the latest one.';
+
+  @override
+  String get ticketAutoRenewTooShort => 'Only for passes of a month or more.';
+
+  @override
+  String ticketNextPeriod(String period) {
+    return 'Next: $period';
+  }
+
+  @override
+  String get ticketLength1Day => '1 day';
+
+  @override
+  String get ticketLength7Days => '7 days';
+
+  @override
+  String get ticketLength1Month => '1 month';
+
+  @override
+  String get ticketLength1Year => '1 year';
+
+  @override
+  String get ticketBrand => 'Brand';
+
+  @override
+  String get ticketBrandHelp =>
+      'A brand such as Interrail: its tickets are grouped, whatever their names.';
+
+  @override
+  String get ticketAlsoValidWith => 'Also valid with';
+
+  @override
+  String get ticketNone => 'None';
+
+  @override
+  String get ticketErrorName => 'Give it a name.';
+
+  @override
+  String get ticketErrorPrice => 'Enter a price (0 if it was free).';
+
+  @override
+  String get ticketErrorPeriod =>
+      'Enter its dates, the last one not before the first.';
+
+  @override
+  String get ticketErrorUses => 'Enter a number of uses.';
+
+  @override
+  String get ticketSearchHint => 'Search a ticket';
+
+  @override
+  String get ticketPickerThatDay => 'Valid That Day';
+
+  @override
+  String get ticketPickerOthers => 'Others';
+
+  @override
+  String get ticketPickerShowPast => 'Show past tickets';
+
+  @override
+  String get ticketPickerSuggested => 'Suggested';
+
+  @override
+  String get tripAddTicket => 'Add Ticket';
+
+  @override
+  String get tripTicketsTitle => 'Tickets';
+
+  @override
+  String tripTicketShare(String amount) {
+    return '$amount for this trip';
+  }
 }

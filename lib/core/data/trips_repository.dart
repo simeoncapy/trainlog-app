@@ -120,6 +120,23 @@ class TripsRepository {
     }
   }
 
+  /// The trips among [ids] that are on this device, the latest first.
+  Future<List<Trips>> getTripsByIds(Iterable<int> ids) async {
+    final all = [for (final id in ids) id.toString()];
+    final trips = <Trips>[];
+    // SQLite limits the number of parameters of a query.
+    for (var i = 0; i < all.length; i += 500) {
+      final chunk = all.skip(i).take(500).toList();
+      final maps = await _db.query(
+        TripsTable.tableName,
+        where: 'uid IN (${List.filled(chunk.length, '?').join(',')})',
+        whereArgs: chunk,
+      );
+      trips.addAll(maps.map(Trips.fromJson));
+    }
+    return trips..sort((a, b) => b.startDatetime.compareTo(a.startDatetime));
+  }
+
   Future<List<Trips>> getAllTrips({int? limit, int? offset, String? orderBy}) async {
     final maps = await _db.query(
       TripsTable.tableName,

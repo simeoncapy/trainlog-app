@@ -2136,4 +2136,367 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => 'Bientôt';
+
+  @override
+  String get userListOffline =>
+      'Cette modification nécessite une connexion. Rien n\'a été enregistré.';
+
+  @override
+  String get userListChangeFailed =>
+      'La modification n\'a pas pu être enregistrée. Veuillez réessayer.';
+
+  @override
+  String get userListShowingSaved =>
+      'Actualisation impossible. Affichage des données enregistrées sur ce téléphone.';
+
+  @override
+  String get userListLoadFailed => 'La liste n\'a pas pu être chargée.';
+
+  @override
+  String get userListOldServer =>
+      'Ce serveur ne propose pas encore cette page dans l\'application : voici la page web.';
+
+  @override
+  String get tagsEmpty =>
+      'Aucun tag pour l\'instant. Utilisez-les pour regrouper les trajets d\'un voyage, ou autour d\'un thème.';
+
+  @override
+  String get tagTypeVoyage => 'Voyage';
+
+  @override
+  String get tagTypeCollection => 'Collection';
+
+  @override
+  String get tagTypeVoyageHelp =>
+      'Les trajets successifs d\'un même voyage, reliés dans l\'ordre sur la carte.';
+
+  @override
+  String get tagTypeCollectionHelp =>
+      'Des trajets ayant un point commun, sans ordre particulier.';
+
+  @override
+  String get tagTypeLabel => 'Type';
+
+  @override
+  String get tagColourLabel => 'Couleur';
+
+  @override
+  String get tagColourCustom => 'Couleur personnalisée';
+
+  @override
+  String get tagColourHue => 'Teinte';
+
+  @override
+  String get tagColourLightness => 'Luminosité';
+
+  @override
+  String get tagEditTitle => 'Modifier le tag';
+
+  @override
+  String tagDeleteTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String tagDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trajets perdent ce tag. Les trajets sont conservés.',
+      one: '1 trajet perd ce tag. Le trajet est conservé.',
+      zero: 'Aucun trajet n\'a ce tag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagInvitationsTitle => 'Invitations';
+
+  @override
+  String tagInvitedBy(String owner) {
+    return '$owner vous invite';
+  }
+
+  @override
+  String get tagInviteAccept => 'Accepter';
+
+  @override
+  String get tagInviteDecline => 'Refuser';
+
+  @override
+  String tagSharedBy(String owner) {
+    return 'Partagé par $owner';
+  }
+
+  @override
+  String get tagMembersTitle => 'Membres';
+
+  @override
+  String get tagOwnerLabel => 'Propriétaire';
+
+  @override
+  String get tagInvitePending => 'En attente';
+
+  @override
+  String get tagInviteFriends => 'Inviter des amis';
+
+  @override
+  String get tagNoFriendsToInvite => 'Aucun ami restant à inviter.';
+
+  @override
+  String get tagLeave => 'Quitter le tag';
+
+  @override
+  String get tagLeaveMessage =>
+      'Vos trajets sont retirés de ce tag. Ils restent dans vos trajets.';
+
+  @override
+  String get tagRemoveMember => 'Retirer';
+
+  @override
+  String tagRemoveMemberMessage(String name) {
+    return 'Retirer $name de ce tag ? Ses trajets en sont retirés aussi.';
+  }
+
+  @override
+  String get tagInviteSent => 'Invitation envoyée';
+
+  @override
+  String get tagInviteExists => 'Cet utilisateur a déjà été invité à ce tag.';
+
+  @override
+  String get tagInviteNotFriend => 'Vous ne pouvez inviter que vos amis.';
+
+  @override
+  String get tagInviteNotFound => 'Cette invitation n\'existe plus.';
+
+  @override
+  String tagOtherTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Et $count trajets d\'autres membres',
+      one: 'Et 1 trajet d\'autres membres',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagSearchHint => 'Rechercher ou créer un tag';
+
+  @override
+  String tagCreateNamed(String name) {
+    return 'Créer « $name »';
+  }
+
+  @override
+  String get tripAddTag => 'Ajouter un tag';
+
+  @override
+  String get ticketsEmpty =>
+      'Aucun billet pour l\'instant. Ajoutez un abonnement, un carnet ou un billet pour répartir son prix entre vos trajets.';
+
+  @override
+  String get ticketsCurrentTitle => 'En cours';
+
+  @override
+  String get ticketsPastTitle => 'Passés';
+
+  @override
+  String get ticketKindLabel => 'Type';
+
+  @override
+  String get ticketKindSingle => 'Billet';
+
+  @override
+  String get ticketKindPass => 'Abonnement';
+
+  @override
+  String get ticketKindCard => 'Carnet';
+
+  @override
+  String get ticketStateValid => 'Valable';
+
+  @override
+  String get ticketStateUpcoming => 'À venir';
+
+  @override
+  String get ticketStateInactive => 'Inactif';
+
+  @override
+  String get ticketStateExpired => 'Expiré';
+
+  @override
+  String get ticketStateUsed => 'Épuisé';
+
+  @override
+  String ticketUntilDate(String date) {
+    return 'Jusqu\'au $date';
+  }
+
+  @override
+  String ticketFromDate(String date) {
+    return 'À partir du $date';
+  }
+
+  @override
+  String ticketUsesCount(int used, int uses) {
+    return '$used sur $uses utilisés';
+  }
+
+  @override
+  String get ticketRenew => 'Renouveler';
+
+  @override
+  String get ticketEditTitle => 'Modifier le billet';
+
+  @override
+  String get ticketRenewTitle => 'Renouveler le billet';
+
+  @override
+  String get ticketEditAll => 'Tout modifier';
+
+  @override
+  String get ticketEditAllHelp =>
+      'Les champs laissés vides diffèrent selon les billets : chacun garde le sien, sauf si vous les remplissez.';
+
+  @override
+  String ticketDeleteTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String ticketDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trajets perdent ce billet. Les trajets sont conservés.',
+      one: '1 trajet perd ce billet. Le trajet est conservé.',
+      zero: 'Aucun trajet n\'utilise ce billet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ticketSwitchOn => 'Marquer comme actif';
+
+  @override
+  String get ticketSwitchOff => 'Marquer comme inactif';
+
+  @override
+  String get ticketSpent => 'Dépensé';
+
+  @override
+  String get ticketPerTrip => 'Par trajet';
+
+  @override
+  String get ticketPerKm => 'Par km';
+
+  @override
+  String get ticketHistoryTitle => 'Billets';
+
+  @override
+  String get ticketNoTrips => 'Aucun trajet pour l\'instant.';
+
+  @override
+  String get ticketValidityTitle => 'Validité';
+
+  @override
+  String get ticketValidOn => 'Valable le';
+
+  @override
+  String get ticketValidFrom => 'Valable du';
+
+  @override
+  String get ticketValidUntil => 'Valable jusqu\'au';
+
+  @override
+  String get ticketUses => 'Nombre de validations';
+
+  @override
+  String get ticketUseMinutes => 'Minutes par validation';
+
+  @override
+  String get ticketUseMinutesHelp =>
+      'Les trajets partis dans ce délai après une validation comptent comme une seule, comme une correspondance.';
+
+  @override
+  String get ticketAutoRenew => 'Renouvellement automatique';
+
+  @override
+  String get ticketAutoRenewHelp =>
+      'Un nouvel abonnement le même jour à chaque période, au même prix, jusqu\'à ce que vous le désactiviez sur le dernier.';
+
+  @override
+  String get ticketAutoRenewTooShort =>
+      'Seulement pour les abonnements d\'un mois ou plus.';
+
+  @override
+  String ticketNextPeriod(String period) {
+    return 'Suivant : $period';
+  }
+
+  @override
+  String get ticketLength1Day => '1 jour';
+
+  @override
+  String get ticketLength7Days => '7 jours';
+
+  @override
+  String get ticketLength1Month => '1 mois';
+
+  @override
+  String get ticketLength1Year => '1 an';
+
+  @override
+  String get ticketBrand => 'Marque';
+
+  @override
+  String get ticketBrandHelp =>
+      'Une marque comme Interrail : ses billets sont regroupés, quel que soit leur nom.';
+
+  @override
+  String get ticketAlsoValidWith => 'Aussi valable avec';
+
+  @override
+  String get ticketNone => 'Aucun';
+
+  @override
+  String get ticketErrorName => 'Donnez-lui un nom.';
+
+  @override
+  String get ticketErrorPrice => 'Indiquez un prix (0 s\'il était gratuit).';
+
+  @override
+  String get ticketErrorPeriod =>
+      'Indiquez ses dates, la fin n\'étant pas avant le début.';
+
+  @override
+  String get ticketErrorUses => 'Indiquez un nombre de validations.';
+
+  @override
+  String get ticketSearchHint => 'Rechercher un billet';
+
+  @override
+  String get ticketPickerThatDay => 'Valables ce jour-là';
+
+  @override
+  String get ticketPickerOthers => 'Autres';
+
+  @override
+  String get ticketPickerShowPast => 'Afficher les billets passés';
+
+  @override
+  String get ticketPickerSuggested => 'Suggéré';
+
+  @override
+  String get tripAddTicket => 'Ajouter un billet';
+
+  @override
+  String get tripTicketsTitle => 'Billets';
+
+  @override
+  String tripTicketShare(String amount) {
+    return '$amount pour ce trajet';
+  }
 }

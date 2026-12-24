@@ -1,58 +1,28 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/tickets_provider.dart';
+import 'package:trainlog_app/features/tickets/cupertino/tickets_cupertino_view.dart';
+import 'package:trainlog_app/features/tickets/material/tickets_material_view.dart';
+import 'package:trainlog_app/features/tickets/tickets_page_controller.dart';
 import 'package:trainlog_app/navigation/nav_models.dart';
-import 'package:trainlog_app/features/tickets/add_ticket_page.dart';
-import 'package:trainlog_app/utils/platform_utils.dart';
-import 'package:trainlog_app/widgets/dismissible_error_banner_block.dart';
-import 'package:trainlog_app/widgets/error_banner.dart';
-import 'package:trainlog_app/widgets/trainlog_web_page.dart';
-import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/design.dart';
 
-class TicketsPage extends StatefulWidget {
-  final SetPrimaryActions onPrimaryActionsReady;
+/// The user's tickets: a row per ticket and its renewals, the current ones
+/// first.
+class TicketsPage extends StatelessWidget {
   const TicketsPage({super.key, required this.onPrimaryActionsReady});
 
+  /// Gives the Material shell its FAB; the iOS view has its own button.
+  final SetPrimaryActions onPrimaryActionsReady;
+
   @override
-  State<TicketsPage> createState() => _TicketsPageState();
-}
-
-class _TicketsPageState extends State<TicketsPage> {
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.onPrimaryActionsReady([_buildPrimaryAction(context)]);
-      });
-    
-    return Column(
-      children: [
-        DismissibleErrorBannerBlock(
-          message: loc.pageNotImplementedYet,
-          severity: ErrorSeverity.warning,
-        ),
-        Expanded(
-          child: TrainlogWebPage(
-            trainlogPage: "ticket_list",
-          ),
-        ),
-      ],
-    );
-  }
-
-  AppPrimaryAction _buildPrimaryAction(BuildContext context) {
-    return AppPrimaryAction(
-      onPressed: () {
-        Navigator.of(context).push(PageRouteBuilder(
-          pageBuilder: (_, __, ___) => ChangeNotifierProvider(
-            create: (_) => null,
-            child: const AddTicketPage(),
-          ),
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-        ));
-      },
-      icon: AdaptiveIcons.add,
-    );
-  }
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (context) =>
+        TicketsPageController(context.read<TicketsProvider>())..refresh(),
+    child: PlatformView(
+      material: (_) =>
+          TicketsMaterialView(onPrimaryActionsReady: onPrimaryActionsReady),
+      cupertino: (_) => const TicketsCupertinoView(),
+    ),
+  );
 }

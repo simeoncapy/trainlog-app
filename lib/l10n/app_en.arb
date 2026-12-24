@@ -1339,5 +1339,478 @@
   "editTripSoonBadge": "Soon",
   "@editTripSoonBadge": {
     "description": "iOS edit page: short badge on an action not available yet"
+  },
+  "userListOffline": "This change needs a connection. Nothing was saved.",
+  "@userListOffline": {
+    "description": "Tags and tickets: a change needs a connection"
+  },
+  "userListChangeFailed": "The change could not be saved. Please try again.",
+  "@userListChangeFailed": {
+    "description": "Tags and tickets: the server refused a change"
+  },
+  "userListShowingSaved": "Couldn't refresh. Showing what is saved on this phone.",
+  "@userListShowingSaved": {
+    "description": "Tags and tickets: the list shown is the copy on the phone"
+  },
+  "userListLoadFailed": "The list could not be loaded.",
+  "@userListLoadFailed": {
+    "description": "Tags and tickets: nothing could be loaded"
+  },
+  "userListOldServer": "This server does not offer the app version of this page yet: here is the web page.",
+  "@userListOldServer": {
+    "description": "Tags and tickets: the server has no native data yet, its web page is shown"
+  },
+  "tagsEmpty": "No tags yet. Use them to gather the trips of a journey, or around a theme.",
+  "@tagsEmpty": {
+    "description": "Tags page, no tag"
+  },
+  "tagTypeVoyage": "Voyage",
+  "@tagTypeVoyage": {
+    "description": "Type of tag: one journey"
+  },
+  "tagTypeCollection": "Collection",
+  "@tagTypeCollection": {
+    "description": "Type of tag: a theme"
+  },
+  "tagTypeVoyageHelp": "The successive trips of one journey, linked in order on the map.",
+  "@tagTypeVoyageHelp": {
+    "description": "Explains the voyage type"
+  },
+  "tagTypeCollectionHelp": "Trips with something in common, in no particular order.",
+  "@tagTypeCollectionHelp": {
+    "description": "Explains the collection type"
+  },
+  "tagTypeLabel": "Type",
+  "@tagTypeLabel": {
+    "description": "Tag form: field"
+  },
+  "tagColourLabel": "Colour",
+  "@tagColourLabel": {
+    "description": "Tag form: field"
+  },
+  "tagColourCustom": "Custom colour",
+  "@tagColourCustom": {
+    "description": "Tag form: a colour of one's own"
+  },
+  "tagColourHue": "Hue",
+  "@tagColourHue": {
+    "description": "Tag form: hue slider"
+  },
+  "tagColourLightness": "Lightness",
+  "@tagColourLightness": {
+    "description": "Tag form: lightness slider"
+  },
+  "tagEditTitle": "Edit Tag",
+  "@tagEditTitle": {
+    "description": "Title of the form of an existing tag"
+  },
+  "tagDeleteTitle": "Delete “{name}”?",
+  "@tagDeleteTitle": {
+    "description": "Confirmation title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagDeleteMessage": "{count, plural, =0 {No trip has this tag.} =1 {1 trip loses this tag. The trip is kept.} other {{count} trips lose this tag. The trips are kept.}}",
+  "@tagDeleteMessage": {
+    "description": "Confirmation: how many trips lose the tag",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagInvitationsTitle": "Invitations",
+  "@tagInvitationsTitle": {
+    "description": "Tags page: section of pending invitations"
+  },
+  "tagInvitedBy": "{owner} invites you",
+  "@tagInvitedBy": {
+    "description": "Tags page: who invites",
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "tagInviteAccept": "Accept",
+  "@tagInviteAccept": {
+    "description": "Button"
+  },
+  "tagInviteDecline": "Decline",
+  "@tagInviteDecline": {
+    "description": "Button"
+  },
+  "tagSharedBy": "Shared by {owner}",
+  "@tagSharedBy": {
+    "description": "Tag of someone else",
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "tagMembersTitle": "Members",
+  "@tagMembersTitle": {
+    "description": "Tag page: section"
+  },
+  "tagOwnerLabel": "Owner",
+  "@tagOwnerLabel": {
+    "description": "Tag page: the member who owns the tag"
+  },
+  "tagInvitePending": "Pending",
+  "@tagInvitePending": {
+    "description": "Tag page: a member who has not answered"
+  },
+  "tagInviteFriends": "Invite Friends",
+  "@tagInviteFriends": {
+    "description": "Tag page: button and sheet title"
+  },
+  "tagNoFriendsToInvite": "No friends left to invite.",
+  "@tagNoFriendsToInvite": {
+    "description": "Tag page: no friend left to invite"
+  },
+  "tagLeave": "Leave Tag",
+  "@tagLeave": {
+    "description": "Button: leave a shared tag"
+  },
+  "tagLeaveMessage": "Your trips are taken off this tag. They are kept in your trips.",
+  "@tagLeaveMessage": {
+    "description": "Confirmation"
+  },
+  "tagRemoveMember": "Remove",
+  "@tagRemoveMember": {
+    "description": "Button"
+  },
+  "tagRemoveMemberMessage": "Remove {name} from this tag? Their trips are taken off it too.",
+  "@tagRemoveMemberMessage": {
+    "description": "Confirmation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagInviteSent": "Invitation sent",
+  "@tagInviteSent": {
+    "description": "Message"
+  },
+  "tagInviteExists": "This user is already invited to this tag.",
+  "@tagInviteExists": {
+    "description": "Message"
+  },
+  "tagInviteNotFriend": "You can only invite your friends.",
+  "@tagInviteNotFriend": {
+    "description": "Message"
+  },
+  "tagInviteNotFound": "This invitation no longer exists.",
+  "@tagInviteNotFound": {
+    "description": "Message"
+  },
+  "tagOtherTrips": "{count, plural, =1 {And 1 trip from other members} other {And {count} trips from other members}}",
+  "@tagOtherTrips": {
+    "description": "Tag page: trips not listed (those of other members)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagSearchHint": "Search or create a tag",
+  "@tagSearchHint": {
+    "description": "Tag picker: search field"
+  },
+  "tagCreateNamed": "Create “{name}”",
+  "@tagCreateNamed": {
+    "description": "Tag picker: creates a tag with the text typed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripAddTag": "Add Tag",
+  "@tripAddTag": {
+    "description": "Adds a tag to a trip"
+  },
+  "ticketsEmpty": "No tickets yet. Add a pass, a clipping card or a single ticket to share its price between your trips.",
+  "@ticketsEmpty": {
+    "description": "Tickets page, no ticket"
+  },
+  "ticketsCurrentTitle": "Current",
+  "@ticketsCurrentTitle": {
+    "description": "Tickets page: section"
+  },
+  "ticketsPastTitle": "Past",
+  "@ticketsPastTitle": {
+    "description": "Tickets page: section"
+  },
+  "ticketKindLabel": "Kind",
+  "@ticketKindLabel": {
+    "description": "Ticket form: field"
+  },
+  "ticketKindSingle": "Single",
+  "@ticketKindSingle": {
+    "description": "Kind of ticket: one journey"
+  },
+  "ticketKindPass": "Pass",
+  "@ticketKindPass": {
+    "description": "Kind of ticket: a period"
+  },
+  "ticketKindCard": "Clipping card",
+  "@ticketKindCard": {
+    "description": "Kind of ticket: a number of uses"
+  },
+  "ticketStateValid": "Valid",
+  "@ticketStateValid": {
+    "description": "State of a ticket"
+  },
+  "ticketStateUpcoming": "Upcoming",
+  "@ticketStateUpcoming": {
+    "description": "State of a ticket"
+  },
+  "ticketStateInactive": "Inactive",
+  "@ticketStateInactive": {
+    "description": "State of a ticket switched off"
+  },
+  "ticketStateExpired": "Expired",
+  "@ticketStateExpired": {
+    "description": "State of a ticket"
+  },
+  "ticketStateUsed": "Used up",
+  "@ticketStateUsed": {
+    "description": "State of a clipping card"
+  },
+  "ticketUntilDate": "Until {date}",
+  "@ticketUntilDate": {
+    "description": "Validity of a ticket",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFromDate": "From {date}",
+  "@ticketFromDate": {
+    "description": "Validity of a ticket",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketUsesCount": "{used} of {uses} used",
+  "@ticketUsesCount": {
+    "description": "Uses of a clipping card",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "uses": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketRenew": "Renew",
+  "@ticketRenew": {
+    "description": "Button: buy the same ticket again"
+  },
+  "ticketEditTitle": "Edit Ticket",
+  "@ticketEditTitle": {
+    "description": "Title of the form of an existing ticket"
+  },
+  "ticketRenewTitle": "Renew Ticket",
+  "@ticketRenewTitle": {
+    "description": "Title of the renewal form"
+  },
+  "ticketEditAll": "Edit All",
+  "@ticketEditAll": {
+    "description": "Button and form title: edit all the tickets of a group"
+  },
+  "ticketEditAllHelp": "The fields left empty differ between the tickets: each keeps its own, unless you fill them in.",
+  "@ticketEditAllHelp": {
+    "description": "Form of a group whose tickets differ"
+  },
+  "ticketDeleteTitle": "Delete “{name}”?",
+  "@ticketDeleteTitle": {
+    "description": "Confirmation title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDeleteMessage": "{count, plural, =0 {No trip uses this ticket.} =1 {1 trip loses this ticket. The trip is kept.} other {{count} trips lose this ticket. The trips are kept.}}",
+  "@ticketDeleteMessage": {
+    "description": "Confirmation: how many trips lose the ticket",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketSwitchOn": "Mark as active",
+  "@ticketSwitchOn": {
+    "description": "Action on a ticket without dates"
+  },
+  "ticketSwitchOff": "Mark as inactive",
+  "@ticketSwitchOff": {
+    "description": "Action on a ticket without dates"
+  },
+  "ticketSpent": "Spent",
+  "@ticketSpent": {
+    "description": "Ticket page: total price"
+  },
+  "ticketPerTrip": "Per trip",
+  "@ticketPerTrip": {
+    "description": "Ticket page: price per trip"
+  },
+  "ticketPerKm": "Per km",
+  "@ticketPerKm": {
+    "description": "Ticket page: price per kilometre"
+  },
+  "ticketHistoryTitle": "Tickets",
+  "@ticketHistoryTitle": {
+    "description": "Ticket page: the ticket and its renewals"
+  },
+  "ticketNoTrips": "No trips yet.",
+  "@ticketNoTrips": {
+    "description": "Ticket or tag page: no trip"
+  },
+  "ticketValidityTitle": "Validity",
+  "@ticketValidityTitle": {
+    "description": "Ticket form: section"
+  },
+  "ticketValidOn": "Valid on",
+  "@ticketValidOn": {
+    "description": "Ticket form: the day of a single ticket"
+  },
+  "ticketValidFrom": "Valid from",
+  "@ticketValidFrom": {
+    "description": "Ticket form"
+  },
+  "ticketValidUntil": "Valid until",
+  "@ticketValidUntil": {
+    "description": "Ticket form"
+  },
+  "ticketUses": "Number of uses",
+  "@ticketUses": {
+    "description": "Ticket form: number of uses of a clipping card"
+  },
+  "ticketUseMinutes": "Minutes per use",
+  "@ticketUseMinutes": {
+    "description": "Ticket form: how long a use lasts"
+  },
+  "ticketUseMinutesHelp": "Trips leaving within this time of a use count as the same use, like a transfer.",
+  "@ticketUseMinutesHelp": {
+    "description": "Ticket form"
+  },
+  "ticketAutoRenew": "Renews automatically",
+  "@ticketAutoRenew": {
+    "description": "Ticket form: switch"
+  },
+  "ticketAutoRenewHelp": "A new pass on the same day of each period, at the same price, until you switch it off on the latest one.",
+  "@ticketAutoRenewHelp": {
+    "description": "Ticket form"
+  },
+  "ticketAutoRenewTooShort": "Only for passes of a month or more.",
+  "@ticketAutoRenewTooShort": {
+    "description": "Ticket form"
+  },
+  "ticketNextPeriod": "Next: {period}",
+  "@ticketNextPeriod": {
+    "description": "Ticket form: dates of the next renewal",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketLength1Day": "1 day",
+  "@ticketLength1Day": {
+    "description": "Ticket form: length of a pass"
+  },
+  "ticketLength7Days": "7 days",
+  "@ticketLength7Days": {
+    "description": "Ticket form: length of a pass"
+  },
+  "ticketLength1Month": "1 month",
+  "@ticketLength1Month": {
+    "description": "Ticket form: length of a pass"
+  },
+  "ticketLength1Year": "1 year",
+  "@ticketLength1Year": {
+    "description": "Ticket form: length of a pass"
+  },
+  "ticketBrand": "Brand",
+  "@ticketBrand": {
+    "description": "Ticket form: product (Interrail…)"
+  },
+  "ticketBrandHelp": "A brand such as Interrail: its tickets are grouped, whatever their names.",
+  "@ticketBrandHelp": {
+    "description": "Ticket form"
+  },
+  "ticketAlsoValidWith": "Also valid with",
+  "@ticketAlsoValidWith": {
+    "description": "Ticket form: other operators"
+  },
+  "ticketNone": "None",
+  "@ticketNone": {
+    "description": "Ticket form: nothing chosen in a field"
+  },
+  "ticketErrorName": "Give it a name.",
+  "@ticketErrorName": {
+    "description": "Ticket form"
+  },
+  "ticketErrorPrice": "Enter a price (0 if it was free).",
+  "@ticketErrorPrice": {
+    "description": "Ticket form"
+  },
+  "ticketErrorPeriod": "Enter its dates, the last one not before the first.",
+  "@ticketErrorPeriod": {
+    "description": "Ticket form"
+  },
+  "ticketErrorUses": "Enter a number of uses.",
+  "@ticketErrorUses": {
+    "description": "Ticket form"
+  },
+  "ticketSearchHint": "Search a ticket",
+  "@ticketSearchHint": {
+    "description": "Ticket picker: search field"
+  },
+  "ticketPickerThatDay": "Valid That Day",
+  "@ticketPickerThatDay": {
+    "description": "Ticket picker: section"
+  },
+  "ticketPickerOthers": "Others",
+  "@ticketPickerOthers": {
+    "description": "Ticket picker: section"
+  },
+  "ticketPickerShowPast": "Show past tickets",
+  "@ticketPickerShowPast": {
+    "description": "Ticket picker: button"
+  },
+  "ticketPickerSuggested": "Suggested",
+  "@ticketPickerSuggested": {
+    "description": "Ticket picker: the ticket that matches the trip"
+  },
+  "tripAddTicket": "Add Ticket",
+  "@tripAddTicket": {
+    "description": "Adds a ticket to a trip"
+  },
+  "tripTicketsTitle": "Tickets",
+  "@tripTicketsTitle": {
+    "description": "Trip forms and details: section of the tickets"
+  },
+  "tripTicketShare": "{amount} for this trip",
+  "@tripTicketShare": {
+    "description": "Trip details: part of the ticket's price",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
