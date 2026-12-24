@@ -131,6 +131,7 @@ class TripsFilterController extends ChangeNotifier {
         _types.length < typeOptions.length || !_types.containsAll(typeOptions);
     return TripsFilterResult(
       keyword: _keyword.trim(),
+      keywordTripIds: TripsFilterResult.tripsOfTagsNamed(_keyword, tagOptions),
       quickDateFilter: _quickFilter,
       customStartDate: _fromDate,
       customEndDate: _toDate,

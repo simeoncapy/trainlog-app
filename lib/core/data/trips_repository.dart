@@ -192,6 +192,11 @@ class TripsRepository {
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
+  /// The ids are written in the query: a tag may have more trips than SQLite
+  /// takes arguments.
+  static String _uidIn(Set<int> ids) =>
+      "uid IN (${ids.map((id) => "'$id'").join(',')})";
+
   Map<String, dynamic> _buildWhereClause({
     required bool showFutureTrips,
     TripsFilterResult? filter,
@@ -221,7 +226,8 @@ class TripsRepository {
       args.add(now);
     }
 
-    // Keyword (text search over stations, line, material and operator)
+    // Keyword (text search over stations, line, material, operator and the
+    // names of the tags)
     if (filter?.keyword.trim().isNotEmpty ?? false) {
       final keyword = removeDiacritics(filter!.keyword.trim().toLowerCase());
       clauses.add('('
@@ -229,7 +235,8 @@ class TripsRepository {
           'LOWER(destination_station) LIKE ? OR '
           'LOWER(material_type) LIKE ? OR '
           'LOWER(line_name) LIKE ? OR '
-          'LOWER(operator) LIKE ?'
+          'LOWER(operator) LIKE ? OR '
+          '${_uidIn(filter.keywordTripIds)}'
           ')');
       for (int i = 0; i < 5; i++) {
         args.add('%$keyword%');
@@ -271,11 +278,10 @@ class TripsRepository {
       args.addAll(types);
     }
 
-    // Tags (multi-select, OR'd). The ids are written in the query: a tag may
-    // have more trips than SQLite takes arguments.
+    // Tags (multi-select, OR'd)
     final tagged = filter?.taggedTripIds;
     if (tagged != null) {
-      clauses.add("uid IN (${tagged.map((id) => "'$id'").join(',')})");
+      clauses.add(_uidIn(tagged));
     }
 
     return {

@@ -1,3 +1,4 @@
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
@@ -25,6 +26,10 @@ enum TripsQuickDateFilter {
 class TripsFilterResult {
   final String keyword;
 
+  /// The trips of the tags whose name contains [keyword], which the keyword
+  /// finds too (see [tripsOfTagsNamed]).
+  final Set<int> keywordTripIds;
+
   /// Selected quick chip; null while custom dates are active.
   final TripsQuickDateFilter? quickDateFilter;
 
@@ -50,6 +55,7 @@ class TripsFilterResult {
 
   const TripsFilterResult({
     this.keyword = '',
+    this.keywordTripIds = const {},
     this.quickDateFilter = TripsQuickDateFilter.allTime,
     this.customStartDate,
     this.customEndDate,
@@ -65,14 +71,25 @@ class TripsFilterResult {
 
   /// The same filter once the user's tags changed: with the trips they have
   /// now, and without those that are gone.
-  TripsFilterResult withTagsOf(TagList list) => tags.isEmpty
-      ? this
-      : copyWith(
-          tags: {
-            for (final tag in list.tags)
-              if (tags.containsKey(tag.uid)) tag.uid: tag.tripIds,
-          },
-        );
+  TripsFilterResult withTagsOf(TagList list) => copyWith(
+    keywordTripIds: tripsOfTagsNamed(keyword, list.tags),
+    tags: {
+      for (final tag in list.tags)
+        if (tags.containsKey(tag.uid)) tag.uid: tag.tripIds,
+    },
+  );
+
+  /// The trips of the [tags] whose name contains [keyword], whatever the case
+  /// and the accents; none for a blank keyword.
+  static Set<int> tripsOfTagsNamed(String keyword, Iterable<Tag> tags) {
+    String plain(String text) => removeDiacritics(text.trim().toLowerCase());
+    final query = plain(keyword);
+    if (query.isEmpty) return const {};
+    return {
+      for (final tag in tags)
+        if (plain(tag.name).contains(query)) ...tag.tripIds,
+    };
+  }
 
   /// True when the "From" date acts as an exact-day ("On") filter.
   bool get isExactDate => customStartDate != null && customEndDate == null;
@@ -134,6 +151,7 @@ class TripsFilterResult {
 
   TripsFilterResult copyWith({
     String? keyword,
+    Set<int>? keywordTripIds,
     TripsQuickDateFilter? quickDateFilter,
     bool clearQuickDateFilter = false,
     DateTime? customStartDate,
@@ -147,6 +165,7 @@ class TripsFilterResult {
   }) {
     return TripsFilterResult(
       keyword: keyword ?? this.keyword,
+      keywordTripIds: keywordTripIds ?? this.keywordTripIds,
       quickDateFilter: clearQuickDateFilter
           ? null
           : (quickDateFilter ?? this.quickDateFilter),
@@ -166,6 +185,7 @@ class TripsFilterResult {
     if (identical(this, other)) return true;
     return other is TripsFilterResult &&
         other.keyword == keyword &&
+        setEquals(other.keywordTripIds, keywordTripIds) &&
         other.quickDateFilter == quickDateFilter &&
         other.customStartDate == customStartDate &&
         other.customEndDate == customEndDate &&
@@ -179,6 +199,7 @@ class TripsFilterResult {
   @override
   int get hashCode => Object.hash(
         keyword,
+        Object.hashAllUnordered(keywordTripIds),
         quickDateFilter,
         customStartDate,
         customEndDate,

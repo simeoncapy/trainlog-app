@@ -17,6 +17,7 @@ import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/features/map/filter/map_filter_sheet.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/trips_filter_controller.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/trips_search_filter_sheet.dart';
 import 'package:trainlog_app/features/trips/trips_page_controller.dart';
 import 'package:trainlog_app/ui/design.dart';
@@ -126,12 +127,15 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
       addTearDown(db.close);
       await db.execute(
-        'CREATE TABLE trips (uid TEXT PRIMARY KEY, utc_start_datetime TEXT)',
+        'CREATE TABLE trips (uid TEXT PRIMARY KEY, utc_start_datetime TEXT, '
+        'origin_station TEXT, destination_station TEXT, material_type TEXT, '
+        'line_name TEXT, operator TEXT)',
       );
       for (var id = 1; id <= 4; id++) {
         await db.insert('trips', {
           'uid': '$id',
           'utc_start_datetime': '2025-03-01T10:00:00',
+          'origin_station': id == 4 ? 'Kyoto' : 'Köln',
         });
       }
       final repo = TripsRepository(db);
@@ -156,6 +160,60 @@ void main() {
         }),
         2,
       );
+
+      // The text finds stations and tags alike, within the other filters.
+      Future<int> search(
+        String keyword, [
+        Map<int, Set<int>> tags = const {},
+      ]) => repo.countFilteredTrips(
+        showFutureTrips: false,
+        filter: TripsFilterResult(
+          keyword: keyword,
+          tags: tags,
+        ).withTagsOf(list),
+      );
+      expect(await search('kyoto'), 1);
+      expect(await search('japan'), 2);
+      expect(await search('japan', {2: {}}), 1);
+      expect(await search('nowhere'), 0);
+    });
+
+    test('the text names tags, whatever the case and the accents', () async {
+      final tags = TagList.fromJson(
+        tagListJson([
+          tagJson(uid: 1, name: 'Été 2025', tripIds: [1, 2]),
+          tagJson(uid: 2, name: 'Night trains', tripIds: [3]),
+        ]),
+      );
+      Set<int> trips(String keyword) =>
+          TripsFilterResult.tripsOfTagsNamed(keyword, tags.tags);
+      expect(trips(' ete '), {1, 2});
+      expect(trips('ÉTÉ'), {1, 2});
+      expect(trips('t'), {1, 2, 3});
+      expect(trips('  '), isEmpty);
+      expect(trips('alps'), isEmpty);
+
+      final sheet = TripsFilterController(
+        repo: _FakeRepo(),
+        countryCodes: const [],
+        typeOptions: const [],
+        showFutureTrips: false,
+        tagOptions: tags.tags,
+      )..setKeyword('night');
+      addTearDown(sheet.dispose);
+      expect(sheet.result.keywordTripIds, {3});
+      expect(sheet.result.tags, isEmpty);
+
+      // The active search follows a renamed tag.
+      SharedPreferences.setMockInitialValues({});
+      final page = TripsPageController()..repository = _FakeRepo();
+      addTearDown(page.dispose);
+      page.applyFilter(sheet.result);
+      page.updateTags(list);
+      expect(page.activeFilter!.keywordTripIds, {2, 3, 50});
+      page.updateTags(const TagList());
+      expect(page.activeFilter!.keywordTripIds, isEmpty);
+      expect(page.activeFilter!.keyword, 'night');
     });
   });
 
