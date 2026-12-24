@@ -2393,4 +2393,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String tripTicketShare(String amount) {
     return 'このトリップ分：$amount';
   }
+
+  @override
+  String get filterSearchTags => 'タグを検索...';
+
+  @override
+  String get filterAllTags => 'すべてのタグ';
 }

@@ -2499,4 +2499,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String tripTicketShare(String amount) {
     return '$amount pour ce trajet';
   }
+
+  @override
+  String get filterSearchTags => 'Rechercher des tags...';
+
+  @override
+  String get filterAllTags => 'Tous vos tags';
 }

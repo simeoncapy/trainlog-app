@@ -1812,5 +1812,13 @@
         "type": "String"
       }
     }
+  },
+  "filterSearchTags": "Search tags...",
+  "@filterSearchTags": {
+    "description": "Trips search and map filter: search field of the tags"
+  },
+  "filterAllTags": "All your tags",
+  "@filterAllTags": {
+    "description": "Trips search filter: above the list of tags"
   }
 }

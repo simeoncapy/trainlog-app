@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/filter_group_section.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/trips_filter_controller.dart';
 import 'package:trainlog_app/utils/style_utils.dart';
 import 'package:trainlog_app/utils/text_utils.dart';
 import 'package:trainlog_app/ui/models/operator_logos.dart';
+import 'package:trainlog_app/widgets/tag_chip.dart';
 
 /// The controller's countries as displayable entries (flag + localized
 /// name), ordered by trip count. Shared by both views and the picker.
@@ -42,5 +44,17 @@ List<GroupEntry> operatorEntries(
         trainlog.getOperatorImage(o.value, maxWidth: 32, maxHeight: 32),
       ),
       tripCount: o.count,
+    ),
+];
+
+/// Tags as displayable entries (colour + name), shared with the map filter.
+List<GroupEntry> tagEntries(List<({Tag tag, int count})> choices) => [
+  for (final (:tag, :count) in choices)
+    GroupEntry(
+      value: '${tag.uid}',
+      label: tag.name,
+      leading: TagDot(colour: tag.colour),
+      tripCount: count,
+      isValueSearched: false,
     ),
 ];

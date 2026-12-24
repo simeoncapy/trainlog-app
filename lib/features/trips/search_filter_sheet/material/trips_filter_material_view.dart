@@ -12,12 +12,12 @@ import 'package:trainlog_app/ui/adaptive/adaptive_vehicle_type_filter_chips.dart
 import 'package:trainlog_app/widgets/primary_action_button.dart';
 
 /// Trips search & filter, Material 3 view (Android): grab handle, a header
-/// with a "Reset" text button, the form (search, period, countries and
-/// operators as removable chips, vehicle types) and the "Show N trips"
+/// with a "Reset" text button, the form (search, period, countries, operators
+/// and tags as removable chips, vehicle types) and the "Show N trips"
 /// button pinned at the bottom.
 ///
 /// Reads and changes the shared [TripsFilterController]. When [picker] is
-/// set (country or operator picker), it replaces the form and the footer.
+/// set (country, operator or tag picker), it replaces the form and the footer.
 class TripsFilterMaterialView extends StatelessWidget {
   const TripsFilterMaterialView({
     super.key,
@@ -26,6 +26,7 @@ class TripsFilterMaterialView extends StatelessWidget {
     required this.picker,
     required this.onOpenCountries,
     required this.onOpenOperators,
+    required this.onOpenTags,
   });
 
   final TextEditingController keywordController;
@@ -33,6 +34,7 @@ class TripsFilterMaterialView extends StatelessWidget {
   final Widget? picker;
   final VoidCallback onOpenCountries;
   final VoidCallback onOpenOperators;
+  final VoidCallback onOpenTags;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +80,10 @@ class TripsFilterMaterialView extends StatelessWidget {
       filter,
       trainlog,
     ).where((e) => filter.operators.contains(e.value)).toList();
+    final selectedTagEntries = tagEntries([
+      for (final c in filter.tagChoices)
+        if (filter.tags.contains(c.tag.uid)) c,
+    ]);
 
     return Column(
       children: [
@@ -159,6 +165,19 @@ class TripsFilterMaterialView extends StatelessWidget {
                   onRemove: (value) => filter.setOperatorSelected(value, false),
                 ),
                 const SizedBox(height: 20),
+
+                // Tags, once the user has some
+                if (filter.tagOptions.isNotEmpty) ...[
+                  FilterGroupSection(
+                    title: l10n.menuTagsTitle,
+                    addLabel: l10n.tripsSearchFilterAdd,
+                    selectedEntries: selectedTagEntries,
+                    onAdd: onOpenTags,
+                    onRemove: (id) =>
+                        filter.setTagSelected(int.parse(id), false),
+                  ),
+                  const SizedBox(height: 20),
+                ],
 
                 // Vehicle types
                 SheetSectionTitle(

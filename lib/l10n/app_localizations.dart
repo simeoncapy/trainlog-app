@@ -4113,6 +4113,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} for this trip'**
   String tripTicketShare(String amount);
+
+  /// Trips search and map filter: search field of the tags
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags...'**
+  String get filterSearchTags;
+
+  /// Trips search filter: above the list of tags
+  ///
+  /// In en, this message translates to:
+  /// **'All your tags'**
+  String get filterAllTags;
 }
 
 class _AppLocalizationsDelegate

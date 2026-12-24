@@ -13,13 +13,13 @@ import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 
 /// Trips search & filter, iOS 26 view: glass ✕ / title / ↺ bar, search
 /// field, a grouped list (period menu with optional From / To dates,
-/// countries and operators as summary rows opening the pickers), the
+/// countries, operators and tags as summary rows opening the pickers), the
 /// vehicle capsules. No "Show N trips" button: the trip count is the line
 /// under the title, and closing the sheet (✕ or swipe down) applies the
 /// filter. The Liquid Glass sheet draws its own grab handle.
 ///
 /// Reads and changes the shared [TripsFilterController]. When [picker] is
-/// set (country or operator picker), it replaces the form.
+/// set (country, operator or tag picker), it replaces the form.
 class TripsFilterCupertinoView extends StatelessWidget {
   const TripsFilterCupertinoView({
     super.key,
@@ -28,6 +28,7 @@ class TripsFilterCupertinoView extends StatelessWidget {
     required this.picker,
     required this.onOpenCountries,
     required this.onOpenOperators,
+    required this.onOpenTags,
   });
 
   final TextEditingController keywordController;
@@ -35,6 +36,7 @@ class TripsFilterCupertinoView extends StatelessWidget {
   final Widget? picker;
   final VoidCallback onOpenCountries;
   final VoidCallback onOpenOperators;
+  final VoidCallback onOpenTags;
 
   @override
   Widget build(BuildContext context) {
@@ -45,15 +47,6 @@ class TripsFilterCupertinoView extends StatelessWidget {
     final filter = context.watch<TripsFilterController>();
     final trainlog = Provider.of<TrainlogProvider>(context, listen: false);
 
-    String summary(List<GroupEntry> selected) {
-      // None selected = no restriction ("All"). Every one selected is a
-      // restriction (it leaves out the trips with no operator or country)
-      // and an active filter: it reads as the selection it is.
-      if (selected.isEmpty) return l10n.tripsSearchFilterAny;
-      final shown = selected.take(2).map((e) => e.label).join(', ');
-      return selected.length > 2 ? '$shown +${selected.length - 2}' : shown;
-    }
-
     final countries = countryEntries(context, filter);
     final operators = operatorEntries(context, filter, trainlog);
     final selectedCountryEntries = countries
@@ -62,6 +55,10 @@ class TripsFilterCupertinoView extends StatelessWidget {
     final selectedOperatorEntries = operators
         .where((e) => filter.operators.contains(e.value))
         .toList();
+    final selectedTagEntries = tagEntries([
+      for (final c in filter.tagChoices)
+        if (filter.tags.contains(c.tag.uid)) c,
+    ]);
     final allTypesSelected = filter.allTypesSelected;
 
     return Column(
@@ -103,17 +100,25 @@ class TripsFilterCupertinoView extends StatelessWidget {
                     AppListTile.form(
                       title: l10n.tripsSearchFilterCountries,
                       trailing: AppDisclosure(
-                        value: summary(selectedCountryEntries),
+                        value: groupSummary(l10n, selectedCountryEntries),
                       ),
                       onTap: onOpenCountries,
                     ),
                     AppListTile.form(
                       title: l10n.tripsSearchFilterOperators,
                       trailing: AppDisclosure(
-                        value: summary(selectedOperatorEntries),
+                        value: groupSummary(l10n, selectedOperatorEntries),
                       ),
                       onTap: onOpenOperators,
                     ),
+                    if (filter.tagOptions.isNotEmpty)
+                      AppListTile.form(
+                        title: l10n.menuTagsTitle,
+                        trailing: AppDisclosure(
+                          value: groupSummary(l10n, selectedTagEntries),
+                        ),
+                        onTap: onOpenTags,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 22),

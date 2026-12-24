@@ -11,6 +11,8 @@ import 'package:trainlog_app/features/trips/trips_page_controller.dart';
 import 'package:trainlog_app/features/trips_add/open_add_trip_wizard.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/navigation/nav_models.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
@@ -63,6 +65,7 @@ class _TripsPageState extends State<TripsPage> {
   // alive, and another page may be pushed on top.
   bool _isShown = true;
   int _seenRevision = -1;
+  TagList? _seenTags;
 
   @override
   void initState() {
@@ -154,7 +157,15 @@ class _TripsPageState extends State<TripsPage> {
     final isLoading = context.select((TripsProvider p) => p.isLoading);
     final revision = context.select((TripsProvider p) => p.revision);
 
+    final tags = context.select((TagsProvider? p) => p?.list);
+
     _controller.repository = repo;
+    if (tags != null && !identical(tags, _seenTags)) {
+      _seenTags = tags;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.updateTags(tags);
+      });
+    }
     if (revision != _seenRevision) {
       _seenRevision = revision;
       WidgetsBinding.instance.addPostFrameCallback(

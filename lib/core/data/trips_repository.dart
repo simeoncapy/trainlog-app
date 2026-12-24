@@ -271,10 +271,23 @@ class TripsRepository {
       args.addAll(types);
     }
 
+    // Tags (multi-select, OR'd). The ids are written in the query: a tag may
+    // have more trips than SQLite takes arguments.
+    final tagged = filter?.taggedTripIds;
+    if (tagged != null) {
+      clauses.add("uid IN (${tagged.map((id) => "'$id'").join(',')})");
+    }
+
     return {
       'where': clauses.join(' AND '),
       'args': args,
     };
+  }
+
+  /// The ids of all the user's trips.
+  Future<Set<int>> getTripIds() async {
+    final maps = await _db.query(TripsTable.tableName, columns: ['uid']);
+    return {for (final m in maps) ?int.tryParse(m['uid'].toString())};
   }
 
   Future<List<String>> getPaths() async {

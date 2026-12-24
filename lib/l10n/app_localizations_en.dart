@@ -2469,4 +2469,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String tripTicketShare(String amount) {
     return '$amount for this trip';
   }
+
+  @override
+  String get filterSearchTags => 'Search tags...';
+
+  @override
+  String get filterAllTags => 'All your tags';
 }

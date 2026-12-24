@@ -52,15 +52,6 @@ class AppProviders extends StatelessWidget {
           },
         ),
 
-        ChangeNotifierProxyProvider2<TripsProvider, SettingsProvider, PolylineProvider>(
-          create: (_) => PolylineProvider(),
-          update: (_, trips, settings, poly) {
-            final instance = poly ?? PolylineProvider();
-            instance.updateDependencies(trips: trips, settings: settings);
-            return instance;
-          },
-        ),
-
         // Not lazy: their local copy and first refresh are ready by the time
         // a trip's details or the tags and tickets pages need them.
         ChangeNotifierProxyProvider2<TrainlogProvider, TripsProvider, TagsProvider>(
@@ -74,6 +65,16 @@ class AppProviders extends StatelessWidget {
             ),
         ),
 
+        ChangeNotifierProxyProvider2<TripsProvider, SettingsProvider, PolylineProvider>(
+          create: (ctx) => PolylineProvider(tags: ctx.read<TagsProvider>()),
+          update: (_, trips, settings, poly) {
+            final instance = poly!;
+            instance.updateDependencies(trips: trips, settings: settings);
+            return instance;
+          },
+        ),
+
+        // Not lazy, as the tags.
         ChangeNotifierProxyProvider2<TrainlogProvider, TripsProvider, TicketsProvider>(
           lazy: false,
           create: (_) => TicketsProvider(),

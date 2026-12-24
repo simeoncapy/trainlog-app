@@ -1,0 +1,282 @@
+import 'dart:async';
+import 'dart:collection';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:trainlog_app/core/data/models/polyline_entry.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
+import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/core/data/models/trips_filter.dart';
+import 'package:trainlog_app/core/data/trips_repository.dart';
+import 'package:trainlog_app/core/providers/polyline_provider.dart';
+import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/features/map/filter/map_filter_sheet.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/trips_search_filter_sheet.dart';
+import 'package:trainlog_app/features/trips/trips_page_controller.dart';
+import 'package:trainlog_app/ui/design.dart';
+import 'package:trainlog_app/utils/platform_utils.dart';
+
+import 'fake_user_lists.dart';
+import 'user_list_harness.dart';
+
+/// Counts the trips of the filter's tags; the user's own trips are 1 to 3.
+class _FakeRepo implements TripsRepository {
+  @override
+  Future<int> countFilteredTrips({
+    required bool showFutureTrips,
+    TripsFilterResult? filter,
+  }) async => filter?.taggedTripIds?.length ?? 9;
+
+  @override
+  Future<Set<int>> getTripIds() async => {1, 2, 3};
+
+  @override
+  Future<LinkedHashMap<String, ({int past, int future})>>
+  fetchOperatorsByTripPF({TripsFilterResult? filter}) async => LinkedHashMap();
+
+  @override
+  Future<LinkedHashMap<String, ({int past, int future})>>
+  fetchCountriesByTripPF({TripsFilterResult? filter}) async => LinkedHashMap();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Trains only, all of 2025.
+class _FakeTrips extends TripsProvider {
+  @override
+  List<int> get years => const [2025];
+  @override
+  List<VehicleType> get vehicleTypes => const [VehicleType.train];
+}
+
+PolylineEntry _line(int id) => PolylineEntry(
+  polyline: Polyline(points: const [LatLng(0, 0), LatLng(1, 1)]),
+  type: VehicleType.train,
+  startDate: DateTime(2025, 3),
+  creationDate: DateTime(2025, 3),
+  utcStartDate: DateTime.utc(2025, 3),
+  utcEndDate: DateTime.utc(2025, 3),
+  hasTimeRange: false,
+  tripId: id,
+);
+
+void main() {
+  tearDown(() => AppPlatform.debugDesignOverride = null);
+
+  // Trip 50 is another member's.
+  Map<String, dynamic> tagsJson() => tagListJson([
+    tagJson(uid: 1, name: 'Japan', tripIds: [1, 2]),
+    tagJson(uid: 2, name: 'Night trains', tripIds: [2, 3, 50]),
+  ]);
+
+  group('filter', () {
+    final list = TagList.fromJson(tagsJson());
+
+    test('several tags: the trips with any of them', () {
+      const none = TripsFilterResult();
+      expect(none.taggedTripIds, isNull);
+      final both = none.copyWith(
+        tags: {for (final tag in list.tags) tag.uid: tag.tripIds},
+      );
+      expect(both.taggedTripIds, {1, 2, 3, 50});
+      expect(both.isEmpty, isFalse);
+      expect(both, isNot(none));
+    });
+
+    test('follows the tags as they change', () {
+      const filter = TripsFilterResult(
+        tags: {
+          1: {1},
+          9: {7},
+        },
+      );
+      final updated = filter.withTagsOf(list);
+      expect(updated.tags.keys, [1], reason: 'tag 9 is gone');
+      expect(updated.taggedTripIds, {1, 2});
+      expect(updated, isNot(filter));
+      expect(updated.hashCode, isNot(filter.hashCode));
+      expect(updated.withTagsOf(list), updated);
+      // A tag without trips shows none, not all of them.
+      const empty = TripsFilterResult(tags: {1: {}});
+      expect(empty.taggedTripIds, isEmpty);
+      expect(empty.isEmpty, isFalse);
+    });
+
+    test('the trips page applies it, and drops it with its last tag', () async {
+      SharedPreferences.setMockInitialValues({});
+      final page = TripsPageController()..repository = _FakeRepo();
+      addTearDown(page.dispose);
+      page.updateTags(list);
+      page.applyFilter(const TripsFilterResult(tags: {1: {}}));
+      await pumpEventQueue();
+      expect(page.summaryCount, 2);
+      page.updateTags(const TagList());
+      expect(page.activeFilter, isNull);
+    });
+
+    test('the query of the trips', () async {
+      sqfliteFfiInit();
+      final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+      addTearDown(db.close);
+      await db.execute(
+        'CREATE TABLE trips (uid TEXT PRIMARY KEY, utc_start_datetime TEXT)',
+      );
+      for (var id = 1; id <= 4; id++) {
+        await db.insert('trips', {
+          'uid': '$id',
+          'utc_start_datetime': '2025-03-01T10:00:00',
+        });
+      }
+      final repo = TripsRepository(db);
+      expect(await repo.getTripIds(), {1, 2, 3, 4});
+      Future<int> count(Map<int, Set<int>> tags) => repo.countFilteredTrips(
+        showFutureTrips: false,
+        filter: TripsFilterResult(tags: tags),
+      );
+      expect(await count({}), 4);
+      expect(
+        await count({
+          1: {1, 2},
+          2: {2, 3, 50},
+        }),
+        3,
+      );
+      expect(await count({1: {}}), 0);
+      // More than SQLite takes arguments.
+      expect(
+        await count({
+          1: {for (var i = 3; i < 40000; i++) i},
+        }),
+        2,
+      );
+    });
+  });
+
+  for (final design in DesignLanguage.values) {
+    final isIos = design == DesignLanguage.cupertino;
+
+    testWidgets('${design.name}: tags in the trips search', (t) async {
+      final h = UserListHarness(tags: tagsJson());
+      final changes = <TripsFilterResult>[];
+      Widget sheet() => Scaffold(
+        body: TripsSearchFilterSheet(
+          key: UniqueKey(),
+          repo: _FakeRepo(),
+          countryOptions: const {},
+          typeOptions: const [VehicleType.train],
+          showFutureTrips: false,
+          onChanged: changes.add,
+        ),
+      );
+      // The tags are there before the sheet is.
+      final open = ValueNotifier(false);
+      addTearDown(open.dispose);
+      await h.pump(
+        t,
+        design,
+        ValueListenableBuilder(
+          valueListenable: open,
+          builder: (_, isOpen, _) => isOpen ? sheet() : const SizedBox(),
+        ),
+      );
+      open.value = true;
+      await t.pumpAndSettle();
+
+      if (isIos) {
+        await t.tap(find.text('Tags'));
+      } else {
+        await t.ensureVisible(find.text('Add').last);
+        await t.tap(find.text('Add').last);
+      }
+      await t.pumpAndSettle();
+      expect(find.text('Japan'), findsOneWidget);
+      await t.tap(find.text('Night trains'));
+      await t.pumpAndSettle();
+      expect(changes.last.tags, {
+        2: {2, 3, 50},
+      });
+      await t.tap(isIos ? find.byTooltip('Done') : find.text('Done'));
+      await t.pumpAndSettle();
+      expect(find.text('Night trains'), findsOneWidget);
+      expect(find.text('Japan'), findsNothing);
+    });
+
+    testWidgets('${design.name}: tags in the map filter', (t) async {
+      final h = UserListHarness(tags: tagsJson());
+      late PolylineProvider poly;
+      await h.pump(
+        t,
+        design,
+        Scaffold(body: MapFilterSheet(onClose: () {})),
+        providers: [
+          ChangeNotifierProvider(
+            create: (context) {
+              poly = PolylineProvider(tags: h.tags)
+                ..updateDependencies(
+                  trips: _FakeTrips(),
+                  settings: context.read<SettingsProvider>(),
+                );
+              for (final id in [1, 2, 3, 4]) {
+                poly.upsertPolyline(_line(id));
+              }
+              return poly;
+            },
+          ),
+        ],
+      );
+      expect(poly.visibleTripCount, 4);
+      expect(poly.tagChoices.map((c) => c.count), [2, 2]);
+
+      await t.tap(find.text(isIos ? 'Tags' : 'Add'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('map-tag-1')));
+      await t.pumpAndSettle();
+      expect(poly.visibleTripCount, 2);
+      await t.tap(find.byKey(const ValueKey('map-tag-2')));
+      await t.pumpAndSettle();
+      expect(poly.visibleTripCount, 3);
+
+      await t.enterText(find.byType(EditableText).last, 'night');
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('map-tag-1')), findsNothing);
+      await t.tap(isIos ? find.byTooltip('Close').last : find.text('Done'));
+      await t.pumpAndSettle();
+      if (isIos) expect(find.text('Japan, Night trains'), findsOneWidget);
+
+      // A trip leaves a tag, then the tag is deleted.
+      h.tagsJson = tagListJson([
+        tagJson(uid: 1, name: 'Japan', tripIds: [1]),
+      ]);
+      unawaited(h.tags.refresh());
+      await UserListHarness.settle(t);
+      expect(poly.selectedTags, {1});
+      expect(poly.visibleTripCount, 1);
+
+      unawaited(poly.resetFilters());
+      await t.pumpAndSettle();
+      expect(poly.selectedTags, isEmpty);
+      expect(poly.visibleTripCount, 4);
+      await t.pumpAndSettle();
+    });
+
+    testWidgets('${design.name}: no tag, no tag filter', (t) async {
+      final h = UserListHarness();
+      await h.pump(
+        t,
+        design,
+        Scaffold(body: MapFilterSheet(onClose: () {})),
+        providers: [
+          ChangeNotifierProvider(create: (_) => PolylineProvider(tags: h.tags)),
+        ],
+      );
+      expect(find.text('Tags'), findsNothing);
+    });
+  }
+}

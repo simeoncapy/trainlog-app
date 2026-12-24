@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/time_moment.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
@@ -13,6 +14,7 @@ class TripsPageController extends ChangeNotifier {
 
   TripsRepository? _repo;
   TripsFilterResult? _activeFilter;
+  TagList? _tags;
   TimeMoment _timeMoment = TimeMoment.past;
   bool _isCardView = true;
   bool _prefsLoaded = false;
@@ -68,9 +70,21 @@ class TripsPageController extends ChangeNotifier {
   /// Applies what the filter sheet returned; an all-defaults filter is no
   /// filter.
   void applyFilter(TripsFilterResult result) {
+    final tags = _tags;
+    // The tags may have changed while the sheet was open.
+    if (tags != null) result = result.withTagsOf(tags);
     _activeFilter = result.isEmpty ? null : result;
     notifyListeners();
     refreshSummaryCount();
+  }
+
+  /// The user's tags changed: a filter on tags follows the trips they have.
+  void updateTags(TagList tags) {
+    _tags = tags;
+    final filter = _activeFilter;
+    if (filter != null && filter.withTagsOf(tags) != filter) {
+      applyFilter(filter);
+    }
   }
 
   void clearFilter() {

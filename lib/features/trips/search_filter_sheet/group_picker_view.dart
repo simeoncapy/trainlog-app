@@ -6,7 +6,7 @@ import 'package:trainlog_app/features/trips/search_filter_sheet/material/group_p
 import 'package:trainlog_app/ui/design.dart';
 
 /// Secondary picker view of the search & filter sheet, used to select the
-/// countries or operators of the filter (the "granular metadata categories").
+/// countries, operators or tags of the filter (the "granular metadata categories").
 ///
 /// Layout follows the design mock: header with back / Done, a search field,
 /// the current selection as removable chips, then the full list — ordered by
@@ -77,7 +77,8 @@ class _GroupPickerViewState extends State<GroupPickerView> {
               .where(
                 (e) =>
                     removeDiacritics(e.label.toLowerCase()).contains(_query) ||
-                    e.value.toLowerCase().contains(_query),
+                    (e.isValueSearched &&
+                        e.value.toLowerCase().contains(_query)),
               )
               .toList();
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 
 /// Quick date filters shown as mutually exclusive choice chips in the
@@ -43,6 +44,10 @@ class TripsFilterResult {
   /// Selected vehicle types. Empty means "no type restriction".
   final List<VehicleType> types;
 
+  /// Selected tags, each with the trips that have it: the local trips do not
+  /// know their tags. Empty means "no tag restriction".
+  final Map<int, Set<int>> tags;
+
   const TripsFilterResult({
     this.keyword = '',
     this.quickDateFilter = TripsQuickDateFilter.allTime,
@@ -51,7 +56,23 @@ class TripsFilterResult {
     this.countries = const {},
     this.operators = const {},
     this.types = const [],
+    this.tags = const {},
   });
+
+  /// The trips with one of the selected tags; null without a tag restriction.
+  Set<int>? get taggedTripIds =>
+      tags.isEmpty ? null : {for (final ids in tags.values) ...ids};
+
+  /// The same filter once the user's tags changed: with the trips they have
+  /// now, and without those that are gone.
+  TripsFilterResult withTagsOf(TagList list) => tags.isEmpty
+      ? this
+      : copyWith(
+          tags: {
+            for (final tag in list.tags)
+              if (tags.containsKey(tag.uid)) tag.uid: tag.tripIds,
+          },
+        );
 
   /// True when the "From" date acts as an exact-day ("On") filter.
   bool get isExactDate => customStartDate != null && customEndDate == null;
@@ -108,7 +129,8 @@ class TripsFilterResult {
       !hasDateConstraint &&
       countries.isEmpty &&
       operators.isEmpty &&
-      types.isEmpty;
+      types.isEmpty &&
+      tags.isEmpty;
 
   TripsFilterResult copyWith({
     String? keyword,
@@ -121,6 +143,7 @@ class TripsFilterResult {
     Set<String>? countries,
     Set<String>? operators,
     List<VehicleType>? types,
+    Map<int, Set<int>>? tags,
   }) {
     return TripsFilterResult(
       keyword: keyword ?? this.keyword,
@@ -134,6 +157,7 @@ class TripsFilterResult {
       countries: countries ?? this.countries,
       operators: operators ?? this.operators,
       types: types ?? this.types,
+      tags: tags ?? this.tags,
     );
   }
 
@@ -147,7 +171,9 @@ class TripsFilterResult {
         other.customEndDate == customEndDate &&
         setEquals(other.countries, countries) &&
         setEquals(other.operators, operators) &&
-        listEquals(other.types, types);
+        listEquals(other.types, types) &&
+        other.tags.length == tags.length &&
+        tags.entries.every((e) => setEquals(other.tags[e.key], e.value));
   }
 
   @override
@@ -159,5 +185,9 @@ class TripsFilterResult {
         Object.hashAllUnordered(countries),
         Object.hashAllUnordered(operators),
         Object.hashAll(types),
+        Object.hashAllUnordered([
+          for (final e in tags.entries)
+            Object.hash(e.key, Object.hashAllUnordered(e.value)),
+        ]),
       );
 }

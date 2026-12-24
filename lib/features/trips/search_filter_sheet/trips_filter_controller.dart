@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
@@ -9,8 +10,8 @@ import 'package:trainlog_app/core/data/trips_repository.dart';
 /// Material and iOS views.
 ///
 /// Holds the working copy of the filter (keyword, period, countries,
-/// operators, vehicle types), loads the trip counts per country and
-/// operator, and keeps [matchCount] (the "Show N trips" preview) up to date
+/// operators, tags, vehicle types), loads the trip counts per country,
+/// operator and tag, and keeps [matchCount] (the "Show N trips" preview) up to date
 /// against the repository. [result] is what the sheet returns when the user
 /// confirms.
 class TripsFilterController extends ChangeNotifier {
@@ -19,6 +20,7 @@ class TripsFilterController extends ChangeNotifier {
     required List<String> countryCodes,
     required this.typeOptions,
     required bool showFutureTrips,
+    this.tagOptions = const [],
     TripsFilterResult? initialFilter,
   }) : _repo = repo,
        _countryCodes = countryCodes,
@@ -32,10 +34,15 @@ class TripsFilterController extends ChangeNotifier {
       _countries = Set.of(f.countries);
       _operators = Set.of(f.operators);
       _types = f.types.isEmpty ? Set.of(typeOptions) : Set.of(f.types);
+      _tags = {
+        for (final tag in tagOptions)
+          if (f.tags.containsKey(tag.uid)) tag.uid,
+      };
     } else {
       _countries = {};
       _operators = {};
       _types = Set.of(typeOptions);
+      _tags = {};
     }
   }
 
@@ -46,6 +53,9 @@ class TripsFilterController extends ChangeNotifier {
 
   /// Every vehicle type present in the user's trips.
   final List<VehicleType> typeOptions;
+
+  /// The user's tags, in the order of the tags page.
+  final List<Tag> tagOptions;
 
   /// Page-level Past/Future scope, used for the preview count when the
   /// filter itself carries no date constraint.
@@ -61,10 +71,14 @@ class TripsFilterController extends ChangeNotifier {
   late Set<String> _countries;
   late Set<String> _operators;
   late Set<VehicleType> _types;
+  late Set<int> _tags;
 
   /// value → number of trips, ordered by count (descending).
   Map<String, int> _countryTripCounts = const {};
   Map<String, int> _operatorTripCounts = const {};
+
+  /// The user's own trips: a shared tag has those of others too.
+  Set<int> _tripIds = const {};
 
   int _matchCount = 0;
   Timer? _countTimer;
@@ -79,6 +93,7 @@ class TripsFilterController extends ChangeNotifier {
   Set<String> get countries => Set.unmodifiable(_countries);
   Set<String> get operators => Set.unmodifiable(_operators);
   Set<VehicleType> get types => Set.unmodifiable(_types);
+  Set<int> get tags => Set.unmodifiable(_tags);
 
   /// Number of trips the current filter matches.
   int get matchCount => _matchCount;
@@ -103,6 +118,12 @@ class TripsFilterController extends ChangeNotifier {
     for (final e in _operatorTripCounts.entries) (value: e.key, count: e.value),
   ];
 
+  /// Tags with the number of the user's trips that have them.
+  List<({Tag tag, int count})> get tagChoices => [
+    for (final tag in tagOptions)
+      (tag: tag, count: tag.tripIds.where(_tripIds.contains).length),
+  ];
+
   /// The filter to apply, as the sheet returns it.
   TripsFilterResult get result {
     // A selection covering every available type is no restriction at all.
@@ -118,17 +139,24 @@ class TripsFilterController extends ChangeNotifier {
       types: restrictsTypes
           ? typeOptions.where(_types.contains).toList()
           : const [],
+      tags: {
+        for (final tag in tagOptions)
+          if (_tags.contains(tag.uid)) tag.uid: tag.tripIds,
+      },
     );
   }
 
   // ── Loading ────────────────────────────────────────────────────────────────
 
-  /// Loads the per-country and per-operator trip counts and the first
+  /// Loads the trip counts per country, operator and tag and the first
   /// preview count.
   Future<void> load() async {
     unawaited(_refreshCount());
     final operatorCounts = await _repo.fetchOperatorsByTripPF();
     final countryCounts = await _repo.fetchCountriesByTripPF();
+    final tripIds = tagOptions.isEmpty
+        ? const <int>{}
+        : await _repo.getTripIds();
     if (_disposed) return;
     _operatorTripCounts = {
       for (final e in operatorCounts.entries)
@@ -138,6 +166,7 @@ class TripsFilterController extends ChangeNotifier {
       for (final e in countryCounts.entries)
         e.key: e.value.past + e.value.future,
     };
+    _tripIds = tripIds;
     notifyListeners();
   }
 
@@ -210,6 +239,21 @@ class TripsFilterController extends ChangeNotifier {
     _changed();
   }
 
+  void setTagSelected(int tagId, bool selected) {
+    selected ? _tags.add(tagId) : _tags.remove(tagId);
+    _changed();
+  }
+
+  void selectAllTags() {
+    _tags = {for (final tag in tagOptions) tag.uid};
+    _changed();
+  }
+
+  void clearTags() {
+    _tags.clear();
+    _changed();
+  }
+
   void setTypeSelected(VehicleType type, bool selected) {
     selected ? _types.add(type) : _types.remove(type);
     _changed();
@@ -233,6 +277,7 @@ class TripsFilterController extends ChangeNotifier {
     _toDate = null;
     _countries.clear();
     _operators.clear();
+    _tags.clear();
     _types = Set.of(typeOptions);
     _changed();
   }

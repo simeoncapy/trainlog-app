@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
 import 'package:trainlog_app/core/data/trips_repository.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/cupertino/trips_filter_cupertino_view.dart';
 import 'package:trainlog_app/features/trips/search_filter_sheet/group_picker_view.dart';
@@ -63,14 +64,14 @@ Future<TripsFilterResult?> showTripsSearchFilterSheet(
   );
 }
 
-enum _SheetView { main, countries, operators }
+enum _SheetView { main, countries, operators, tags }
 
 /// Body of the trips search & filter bottom sheet.
 ///
 /// Provides a [TripsFilterController] (the filter state, shared by both
 /// views), owns what only widgets can hold (the keyword field's text
 /// controller, the form's scroll position, which view is shown) and swaps
-/// between the main form and the country / operator pickers. The main form
+/// between the main form and the country / operator / tag pickers. The main form
 /// is [TripsFilterMaterialView] or [TripsFilterCupertinoView].
 class TripsSearchFilterSheet extends StatefulWidget {
   const TripsSearchFilterSheet({
@@ -117,6 +118,7 @@ class _TripsSearchFilterSheetState extends State<TripsSearchFilterSheet> {
       countryCodes: widget.countryOptions.keys.toList(),
       typeOptions: widget.typeOptions,
       showFutureTrips: widget.showFutureTrips,
+      tagOptions: context.read<TagsProvider?>()?.list.tags ?? const [],
       initialFilter: widget.initialFilter,
     );
     _keywordController.text = _filter.keyword;
@@ -182,6 +184,19 @@ class _TripsSearchFilterSheetState extends State<TripsSearchFilterSheet> {
         onSelectNone: filter.clearOperators,
         onDone: () => _show(_SheetView.main),
       ),
+      _SheetView.tags => GroupPickerView(
+        key: const ValueKey('tags-picker'),
+        title: l10n.menuTagsTitle,
+        searchPlaceholder: l10n.filterSearchTags,
+        subHeadline: l10n.filterAllTags,
+        entries: tagEntries(filter.tagChoices),
+        selectedValues: {for (final id in filter.tags) '$id'},
+        onToggle: (id, selected) =>
+            filter.setTagSelected(int.parse(id), selected),
+        onSelectAll: filter.selectAllTags,
+        onSelectNone: filter.clearTags,
+        onDone: () => _show(_SheetView.main),
+      ),
     };
 
     // Keep the sheet (notably its text fields and footer) above the keyboard.
@@ -207,6 +222,7 @@ class _TripsSearchFilterSheetState extends State<TripsSearchFilterSheet> {
                     picker: picker,
                     onOpenCountries: () => _show(_SheetView.countries),
                     onOpenOperators: () => _show(_SheetView.operators),
+                    onOpenTags: () => _show(_SheetView.tags),
                   ),
                   cupertino: (_) => TripsFilterCupertinoView(
                     keywordController: _keywordController,
@@ -214,6 +230,7 @@ class _TripsSearchFilterSheetState extends State<TripsSearchFilterSheet> {
                     picker: picker,
                     onOpenCountries: () => _show(_SheetView.countries),
                     onOpenOperators: () => _show(_SheetView.operators),
+                    onOpenTags: () => _show(_SheetView.tags),
                   ),
                 ),
         ),

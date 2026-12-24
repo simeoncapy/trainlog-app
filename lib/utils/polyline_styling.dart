@@ -139,7 +139,15 @@ class PolylineStyling {
     required Set<int> selectedYears,
     required List<int> availableYears,
     required DateTime nowUtc,
+    Set<int>? tripIds,
   }) {
+    // Only those trips (the ones with a selected tag), when given.
+    if (tripIds != null) {
+      polylines = [
+        for (final e in polylines)
+          if (tripIds.contains(e.tripId)) e,
+      ];
+    }
     switch (yearFilter) {
       case PolylineYearFilter.past:
         return polylines.where((e) {

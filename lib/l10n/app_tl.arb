@@ -933,5 +933,7 @@
   "ticketPickerSuggested": "Iminumungkahi",
   "tripAddTicket": "Magdagdag ng Tiket",
   "tripTicketsTitle": "Mga Tiket",
-  "tripTicketShare": "{amount} para sa biyaheng ito"
+  "tripTicketShare": "{amount} para sa biyaheng ito",
+  "filterSearchTags": "Maghanap ng mga tag...",
+  "filterAllTags": "Lahat ng iyong tag"
 }

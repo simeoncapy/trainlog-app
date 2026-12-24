@@ -6,14 +6,19 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/polyline_filter_state.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/features/map/filter/map_filter_time_range.dart';
+import 'package:trainlog_app/features/map/filter/map_tag_picker.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/filter_group_section.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/trips_filter_entries.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_vehicle_type_filter_chips.dart';
+import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 
 /// Map filter, iOS 26 view: glass ✕ / title / ↺ bar, glass segmented
 /// control, an aligned 4 × 3 grid of year capsules swiped by page (dots
-/// below) and vehicle capsules. No "Show N trips" button: the filters apply
+/// below), the tags as a summary row opening their picker, and vehicle
+/// capsules. No "Show N trips" button: the filters apply
 /// as they change, the ✕ closes, and the trip count is the line under the
 /// title. The Liquid Glass sheet brings its own background and handle.
 ///
@@ -53,6 +58,11 @@ class _MapFilterCupertinoViewState extends State<MapFilterCupertinoView> {
     final mediaQuery = MediaQuery.of(context);
     final maxHeight = (mediaQuery.size.height - mediaQuery.padding.top) * 0.9;
 
+    final tags = poly.tagChoices;
+    final selectedTags = tagEntries([
+      for (final c in tags)
+        if (poly.selectedTags.contains(c.tag.uid)) c,
+    ]);
     final types = poly.availableTypesWithoutPoi;
     final allTypesSelected =
         types.isNotEmpty && types.every(poly.selectedTypes.contains);
@@ -94,6 +104,20 @@ class _MapFilterCupertinoViewState extends State<MapFilterCupertinoView> {
                     if (poly.yearFilterChoice == PolylineYearFilter.years) ...[
                       const SizedBox(height: 14),
                       _appleYearSection(context, l10n, poly),
+                    ],
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      AppGroupedSection(
+                        children: [
+                          AppListTile.form(
+                            title: l10n.menuTagsTitle,
+                            trailing: AppDisclosure(
+                              value: groupSummary(l10n, selectedTags),
+                            ),
+                            onTap: () => showMapTagPicker(context),
+                          ),
+                        ],
+                      ),
                     ],
                     const SizedBox(height: 14),
                     GlassFilterSectionHeader(

@@ -705,5 +705,7 @@
   "ticketPickerSuggested": "Suggéré",
   "tripAddTicket": "Ajouter un billet",
   "tripTicketsTitle": "Billets",
-  "tripTicketShare": "{amount} pour ce trajet"
+  "tripTicketShare": "{amount} pour ce trajet",
+  "filterSearchTags": "Rechercher des tags...",
+  "filterAllTags": "Tous vos tags"
 }

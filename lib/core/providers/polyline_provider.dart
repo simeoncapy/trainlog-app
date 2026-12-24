@@ -6,22 +6,29 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:trainlog_app/core/data/models/polyline_entry.dart';
 import 'package:trainlog_app/core/data/models/polyline_filter_state.dart';
+import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/data/polyline_cache.dart';
 import 'package:trainlog_app/core/data/polyline_loader.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/polyline_styling.dart';
 
 class PolylineProvider extends ChangeNotifier {
+  PolylineProvider({TagsProvider? tags}) : _tags = tags {
+    tags?.addListener(_onTagsChanged);
+  }
+
   // ============================================================================
   // Dependencies
   // ============================================================================
 
   TripsProvider? _trips;
   SettingsProvider? _settings;
+  final TagsProvider? _tags;
 
   // ============================================================================
   // Raw polyline state
@@ -78,6 +85,16 @@ class PolylineProvider extends ChangeNotifier {
 
   bool _filtersLoadedFromSettings = false;
 
+  /// Tags the map is limited to, none for every trip. Not persisted: a look
+  /// at some trips, not a setting that would leave the next start of the app
+  /// with a nearly empty map.
+  Set<int> _selectedTags = {};
+
+  TagList? _seenTags;
+
+  /// The trips with one of [_selectedTags]; null when there is none.
+  Set<int>? _taggedTripIds;
+
   // ============================================================================
   // Public getters
   // ============================================================================
@@ -122,6 +139,19 @@ class PolylineProvider extends ChangeNotifier {
 
   Set<VehicleType> get selectedTypes => Set.unmodifiable(_selectedTypes);
   Set<VehicleType> get userDeselectedTypes => Set.unmodifiable(_userDeselectedTypes);
+
+  Set<int> get selectedTags => Set.unmodifiable(_selectedTags);
+
+  /// The user's tags, with the number of trips of the map that have them.
+  List<({Tag tag, int count})> get tagChoices {
+    final tags = _tags?.list.tags ?? const <Tag>[];
+    if (tags.isEmpty) return const [];
+    final onMap = {for (final e in _polylines) e.tripId};
+    return [
+      for (final tag in tags)
+        (tag: tag, count: tag.tripIds.where(onMap.contains).length),
+    ];
+  }
 
   List<int> get availableYears => _trips?.years ?? const [];
   List<VehicleType> get availableTypes => _trips?.vehicleTypes ?? const [];
@@ -266,6 +296,37 @@ class PolylineProvider extends ChangeNotifier {
     _rebuildRenderedPolylines(notify: true);
   }
 
+  void toggleTag(int tagId, bool selected) {
+    selected ? _selectedTags.add(tagId) : _selectedTags.remove(tagId);
+    _findTaggedTrips();
+    _rebuildRenderedPolylines(notify: true);
+  }
+
+  /// Drops the selected tags that are gone, and finds the trips of the others.
+  void _findTaggedTrips() {
+    final selected = [
+      for (final tag in _tags?.list.tags ?? const <Tag>[])
+        if (_selectedTags.contains(tag.uid)) tag,
+    ];
+    _selectedTags = {for (final tag in selected) tag.uid};
+    _taggedTripIds = selected.isEmpty
+        ? null
+        : {for (final tag in selected) ...tag.tripIds};
+  }
+
+  void _onTagsChanged() {
+    final list = _tags?.list;
+    if (identical(list, _seenTags)) return; // Only a refresh starting.
+    _seenTags = list;
+    final before = _taggedTripIds;
+    _findTaggedTrips();
+    if (setEquals(before, _taggedTripIds)) {
+      notifyListeners(); // The filter lists the tags.
+    } else {
+      _rebuildRenderedPolylines(notify: true);
+    }
+  }
+
   Future<void> updateYearFilter({
     required int topIndex,
     required List<int> years,
@@ -354,8 +415,8 @@ class PolylineProvider extends ChangeNotifier {
     _rebuildRenderedPolylines(notify: true);
   }
 
-  /// Restores the default filter state: all time ranges and every available
-  /// vehicle type selected. Used by the "Reset" action in the filter sheet.
+  /// Restores the default filter state: all time ranges, every available
+  /// vehicle type selected and no tag. Used by the "Reset" action in the filter sheet.
   Future<void> resetFilters() async {
     final trips = _trips;
     final availableTypes = trips?.vehicleTypes.toSet() ?? <VehicleType>{};
@@ -366,6 +427,8 @@ class PolylineProvider extends ChangeNotifier {
 
     _userDeselectedTypes.clear();
     _selectedTypes = availableTypes;
+    _selectedTags = {};
+    _taggedTripIds = null;
 
     _reconcileFiltersWithTrips();
     await _persistFilters();
@@ -681,6 +744,7 @@ class PolylineProvider extends ChangeNotifier {
       selectedYears: _selectedYears,
       availableYears: availableYears,
       nowUtc: now,
+      tripIds: _taggedTripIds,
     );
     PolylineStyling.sortInPlace(filtered, settings.pathDisplayOrder);
     _visibleTripCount = filtered.length;
@@ -848,6 +912,7 @@ class PolylineProvider extends ChangeNotifier {
     _futureFlipTimer?.cancel();
     _settings?.removeListener(_onSettingsChanged);
     _trips?.removeListener(_onTripsChanged);
+    _tags?.removeListener(_onTagsChanged);
     super.dispose();
   }
 }

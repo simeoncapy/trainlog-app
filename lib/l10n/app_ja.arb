@@ -706,5 +706,7 @@
   "ticketPickerSuggested": "おすすめ",
   "tripAddTicket": "切符を追加",
   "tripTicketsTitle": "切符",
-  "tripTicketShare": "このトリップ分：{amount}"
+  "tripTicketShare": "このトリップ分：{amount}",
+  "filterSearchTags": "タグを検索...",
+  "filterAllTags": "すべてのタグ"
 }

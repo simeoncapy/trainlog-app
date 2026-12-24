@@ -5,13 +5,17 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/polyline_filter_state.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/features/map/filter/map_filter_time_range.dart';
+import 'package:trainlog_app/features/map/filter/map_tag_picker.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/filter_group_section.dart';
+import 'package:trainlog_app/features/trips/search_filter_sheet/trips_filter_entries.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_vehicle_type_filter_chips.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/widgets/primary_action_button.dart';
 
 /// Map filter, Material 3 view (Android): a rounded sheet with a grab
-/// handle, a "Reset" text button, a year grid paged with arrows, and the
+/// handle, a "Reset" text button, a year grid paged with arrows, the
+/// tags as removable chips, and the
 /// "Show N trips" button pinned at the bottom.
 ///
 /// The filter state lives in [PolylineProvider]; this view only keeps the
@@ -37,6 +41,11 @@ class _MapFilterMaterialViewState extends State<MapFilterMaterialView> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final poly = context.watch<PolylineProvider>();
+    final tags = poly.tagChoices;
+    final selectedTags = tagEntries([
+      for (final c in tags)
+        if (poly.selectedTags.contains(c.tag.uid)) c,
+    ]);
     final mediaQuery = MediaQuery.of(context);
 
     final maxHeight = (mediaQuery.size.height - mediaQuery.padding.top) * 0.9;
@@ -70,6 +79,18 @@ class _MapFilterMaterialViewState extends State<MapFilterMaterialView> {
                     if (poly.yearFilterChoice == PolylineYearFilter.years) ...[
                       const SizedBox(height: 16),
                       _yearSection(context, l10n, theme, poly),
+                    ],
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      FilterGroupSection(
+                        title: l10n.menuTagsTitle,
+                        addLabel: l10n.tripsSearchFilterAdd,
+                        selectedEntries: selectedTags,
+                        onAdd: () => showMapTagPicker(context),
+                        onRemove: (id) => context
+                            .read<PolylineProvider>()
+                            .toggleTag(int.parse(id), false),
+                      ),
                     ],
                     const SizedBox(height: 20),
                     _sectionTitle(
