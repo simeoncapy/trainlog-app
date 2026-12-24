@@ -2145,7 +2145,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagInviteFriends => '友達を招待';
 
   @override
-  String get tagNoFriendsToInvite => '招待できる友達がいません。';
+  String get tagNoFriendsToInvite => '友達は全員、このタグのメンバーか招待済みです。';
 
   @override
   String get tagLeave => 'タグから退出';
@@ -2399,4 +2399,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filterAllTags => 'すべてのタグ';
+
+  @override
+  String get tagNoFriendsYet => 'Trainlogの友達がまだいません。友達を追加すると、このタグを共有できます。';
+
+  @override
+  String get tagAddFriends => '友達を追加';
 }

@@ -633,7 +633,7 @@
   "tagOwnerLabel": "Propriétaire",
   "tagInvitePending": "En attente",
   "tagInviteFriends": "Inviter des amis",
-  "tagNoFriendsToInvite": "Aucun ami restant à inviter.",
+  "tagNoFriendsToInvite": "Tous vos amis sont déjà dans ce tag ou invités.",
   "tagLeave": "Quitter le tag",
   "tagLeaveMessage": "Vos trajets sont retirés de ce tag. Ils restent dans vos trajets.",
   "tagRemoveMember": "Retirer",
@@ -707,5 +707,7 @@
   "tripTicketsTitle": "Billets",
   "tripTicketShare": "{amount} pour ce trajet",
   "filterSearchTags": "Rechercher des tags...",
-  "filterAllTags": "Tous vos tags"
+  "filterAllTags": "Tous vos tags",
+  "tagNoFriendsYet": "Vous n'avez pas encore d'amis sur Trainlog. Ajoutez-en pour partager ce tag.",
+  "tagAddFriends": "Ajouter des amis"
 }

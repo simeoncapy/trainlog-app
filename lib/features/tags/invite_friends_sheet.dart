@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+import 'package:trainlog_app/features/friends/friends_page.dart';
 import 'package:trainlog_app/features/tags/tag_page_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
+import 'package:trainlog_app/ui/adaptive/adaptive_dialog.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_information_message.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_sheet.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
@@ -16,6 +18,18 @@ Future<void> showInviteFriendsSheet(
 ) async {
   final loc = AppLocalizations.of(context)!;
   final friends = page.invitableFriends;
+  if (!page.hasFriends) {
+    final add = await AdaptiveDialog.confirm(
+      context: context,
+      title: loc.tagInviteFriends,
+      message: loc.tagNoFriendsYet,
+      confirmLabel: loc.tagAddFriends,
+    );
+    if (!add || !context.mounted) return;
+    await FriendsPage.open(context);
+    // Friends may have been made there.
+    return page.refresh();
+  }
   if (friends.isEmpty) {
     AdaptiveInformationMessage.showInfo(loc.tagNoFriendsToInvite);
     return;

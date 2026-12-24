@@ -634,7 +634,7 @@
   "tagOwnerLabel": "オーナー",
   "tagInvitePending": "保留中",
   "tagInviteFriends": "友達を招待",
-  "tagNoFriendsToInvite": "招待できる友達がいません。",
+  "tagNoFriendsToInvite": "友達は全員、このタグのメンバーか招待済みです。",
   "tagLeave": "タグから退出",
   "tagLeaveMessage": "あなたのトリップがこのタグから外れます。トリップは削除されません。",
   "tagRemoveMember": "削除",
@@ -708,5 +708,7 @@
   "tripTicketsTitle": "切符",
   "tripTicketShare": "このトリップ分：{amount}",
   "filterSearchTags": "タグを検索...",
-  "filterAllTags": "すべてのタグ"
+  "filterAllTags": "すべてのタグ",
+  "tagNoFriendsYet": "Trainlogの友達がまだいません。友達を追加すると、このタグを共有できます。",
+  "tagAddFriends": "友達を追加"
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/adaptive/adaptive_colour_slider.dart';
 import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/features/friends/friends_page.dart';
 import 'package:trainlog_app/features/tags/tag_form.dart';
 import 'package:trainlog_app/features/tags/tag_form_controller.dart';
 import 'package:trainlog_app/features/tags/tag_page.dart';
@@ -33,6 +35,27 @@ Map<String, dynamic> _tags() => tagListJson(
   ],
   friends: ['bob', 'dave'],
 );
+
+Map<String, dynamic> _sharedWithBob(List<String> friends) => tagListJson([
+  tagJson(
+    members: [
+      {'username': 'bob', 'status': 'accepted'},
+    ],
+  ),
+], friends: friends);
+
+/// The friends page is a web page, and a test has no web view: only the cookie
+/// store is asked for, as nobody is signed in.
+class _FakeWebView extends InAppWebViewPlatform {
+  @override
+  PlatformCookieManager createPlatformCookieManager(
+    PlatformCookieManagerCreationParams params,
+  ) => _FakeCookies(params);
+}
+
+class _FakeCookies extends PlatformCookieManager {
+  _FakeCookies(super.params) : super.implementation();
+}
 
 void main() {
   tearDown(() => AppPlatform.debugDesignOverride = null);
@@ -120,6 +143,41 @@ void main() {
     final isIos = design == DesignLanguage.cupertino;
 
     group(design.name, () {
+      Future<UserListHarness> invite(
+        WidgetTester t,
+        List<String> friends,
+      ) async {
+        InAppWebViewPlatform.instance = _FakeWebView();
+        final h = UserListHarness(tags: _sharedWithBob(friends));
+        await h.pump(t, design, const TagPage(tagId: 1));
+        await t.tap(find.text('Invite Friends'));
+        await t.pumpAndSettle();
+        return h;
+      }
+
+      testWidgets('every friend invited: it says so', (t) async {
+        await invite(t, ['bob']);
+        expect(find.textContaining('All your friends'), findsOneWidget);
+        await t.pump(const Duration(seconds: 5));
+        await t.pumpAndSettle();
+      });
+
+      testWidgets('no friends: a way to the friends page', (t) async {
+        final h = await invite(t, []);
+        expect(find.textContaining('no friends on Trainlog'), findsOneWidget);
+        await t.tap(find.text('Add Friends'));
+        await t.pumpAndSettle();
+        expect(find.byType(FriendsPage), findsOneWidget);
+
+        // A friend made there can be invited at once.
+        h.tagsJson = _sharedWithBob(['dave']);
+        t.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await UserListHarness.settle(t);
+        await t.tap(find.text('Invite Friends'));
+        await t.pumpAndSettle();
+        expect(find.text('dave'), findsOneWidget);
+      });
+
       testWidgets('the list: invitations, tags, accept', (t) async {
         final h = UserListHarness(tags: _tags());
         List<AppPrimaryAction>? actions;

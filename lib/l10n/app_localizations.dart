@@ -3676,10 +3676,10 @@ abstract class AppLocalizations {
   /// **'Invite Friends'**
   String get tagInviteFriends;
 
-  /// Tag page: no friend left to invite
+  /// Tag page, invite: every friend is in the tag or invited
   ///
   /// In en, this message translates to:
-  /// **'No friends left to invite.'**
+  /// **'All your friends are already in this tag or invited.'**
   String get tagNoFriendsToInvite;
 
   /// Button: leave a shared tag
@@ -4125,6 +4125,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All your tags'**
   String get filterAllTags;
+
+  /// Tag page, invite: the user has no friend on Trainlog yet
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends on Trainlog yet. Add some to share this tag.'**
+  String get tagNoFriendsYet;
+
+  /// Tag page, invite: button opening the friends page
+  ///
+  /// In en, this message translates to:
+  /// **'Add Friends'**
+  String get tagAddFriends;
 }
 
 class _AppLocalizationsDelegate

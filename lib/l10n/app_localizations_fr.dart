@@ -2241,7 +2241,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tagInviteFriends => 'Inviter des amis';
 
   @override
-  String get tagNoFriendsToInvite => 'Aucun ami restant à inviter.';
+  String get tagNoFriendsToInvite =>
+      'Tous vos amis sont déjà dans ce tag ou invités.';
 
   @override
   String get tagLeave => 'Quitter le tag';
@@ -2505,4 +2506,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filterAllTags => 'Tous vos tags';
+
+  @override
+  String get tagNoFriendsYet =>
+      'Vous n\'avez pas encore d\'amis sur Trainlog. Ajoutez-en pour partager ce tag.';
+
+  @override
+  String get tagAddFriends => 'Ajouter des amis';
 }

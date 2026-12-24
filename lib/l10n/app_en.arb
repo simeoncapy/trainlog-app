@@ -1468,9 +1468,9 @@
   "@tagInviteFriends": {
     "description": "Tag page: button and sheet title"
   },
-  "tagNoFriendsToInvite": "No friends left to invite.",
+  "tagNoFriendsToInvite": "All your friends are already in this tag or invited.",
   "@tagNoFriendsToInvite": {
-    "description": "Tag page: no friend left to invite"
+    "description": "Tag page, invite: every friend is in the tag or invited"
   },
   "tagLeave": "Leave Tag",
   "@tagLeave": {
@@ -1820,5 +1820,13 @@
   "filterAllTags": "All your tags",
   "@filterAllTags": {
     "description": "Trips search filter: above the list of tags"
+  },
+  "tagNoFriendsYet": "You have no friends on Trainlog yet. Add some to share this tag.",
+  "@tagNoFriendsYet": {
+    "description": "Tag page, invite: the user has no friend on Trainlog yet"
+  },
+  "tagAddFriends": "Add Friends",
+  "@tagAddFriends": {
+    "description": "Tag page, invite: button opening the friends page"
   }
 }

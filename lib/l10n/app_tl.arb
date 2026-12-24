@@ -861,7 +861,7 @@
   "tagOwnerLabel": "May-ari",
   "tagInvitePending": "Nakabinbin",
   "tagInviteFriends": "Mag-imbita ng mga Kaibigan",
-  "tagNoFriendsToInvite": "Wala nang kaibigang maiimbita.",
+  "tagNoFriendsToInvite": "Nasa tag na ito o naimbitahan na ang lahat ng iyong kaibigan.",
   "tagLeave": "Umalis sa Tag",
   "tagLeaveMessage": "Aalisin ang iyong mga biyahe sa tag na ito. Mananatili ang mga ito sa iyong mga biyahe.",
   "tagRemoveMember": "Alisin",
@@ -935,5 +935,7 @@
   "tripTicketsTitle": "Mga Tiket",
   "tripTicketShare": "{amount} para sa biyaheng ito",
   "filterSearchTags": "Maghanap ng mga tag...",
-  "filterAllTags": "Lahat ng iyong tag"
+  "filterAllTags": "Lahat ng iyong tag",
+  "tagNoFriendsYet": "Wala ka pang kaibigan sa Trainlog. Magdagdag para maibahagi ang tag na ito.",
+  "tagAddFriends": "Magdagdag ng mga Kaibigan"
 }

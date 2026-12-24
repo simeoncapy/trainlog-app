@@ -32,6 +32,8 @@ class TagPageController extends UserListController {
     return count < 0 ? 0 : count;
   }
 
+  bool get hasFriends => _tags.list.friends.isNotEmpty;
+
   /// The friends who are not in the tag yet.
   List<String> get invitableFriends {
     final members = {for (final m in tag?.members ?? const []) m.username};
@@ -40,6 +42,9 @@ class TagPageController extends UserListController {
         if (!members.contains(friend)) friend,
     ];
   }
+
+  /// Fetches the tags and the friends again.
+  Future<void> refresh() => _tags.refresh();
 
   Future<bool> invite(List<String> friends) =>
       run(() => _tags.invite(tagId, friends));
