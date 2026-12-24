@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:trainlog_app/ui/adaptive/adaptive_colour_slider.dart';
 import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/features/tags/tag_form.dart';
@@ -184,13 +186,37 @@ void main() {
           find.byKey(ValueKey('tag-colour-${TagFormController.colours[3]}')),
         );
         await t.pump();
+        expect(find.text('Hue'), findsNothing);
         await t.tap(find.byKey(const ValueKey('tag-colour-custom')));
+        await t.pump();
+        // Each slider says what it changes, and changes it.
+        expect(find.text('Hue'), findsOneWidget);
+        expect(find.text('Lightness'), findsOneWidget);
+        await t.ensureVisible(
+          find.byKey(const ValueKey('tag-colour-lightness')),
+        );
+        await t.pump();
+        final track = t.getRect(
+          isIos ? find.byType(lg.GlassSlider).first : find.byType(Slider).first,
+        );
+        // From the thumb: the iOS slider is only dragged by it, or its track.
+        final hue = t
+            .widget<AdaptiveColourSlider>(
+              find.byKey(const ValueKey('tag-colour-hue')),
+            )
+            .value;
+        await t.dragFrom(
+          Offset(track.left + 15 + (track.width - 30) * hue, track.center.dy),
+          const Offset(60, 0),
+        );
         await t.pump();
         expect(t.takeException(), isNull);
         await t.tap(isIos ? find.byTooltip('Save') : find.text('Save'));
         await UserListHarness.settle(t);
         expect(saved, 7);
-        expect((h.sent.single.data as Map)['name'], 'Night trains');
+        final sent = h.sent.single.data as Map;
+        expect(sent['name'], 'Night trains');
+        expect(TagFormController.colours, isNot(contains(sent['colour'])));
       });
     });
   }
