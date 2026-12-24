@@ -1,7 +1,7 @@
-import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/utils/search_text.dart';
 
 /// Quick date filters shown as mutually exclusive choice chips in the
 /// "When" section of the trips search & filter sheet.
@@ -82,12 +82,11 @@ class TripsFilterResult {
   /// The trips of the [tags] whose name contains [keyword], whatever the case
   /// and the accents; none for a blank keyword.
   static Set<int> tripsOfTagsNamed(String keyword, Iterable<Tag> tags) {
-    String plain(String text) => removeDiacritics(text.trim().toLowerCase());
-    final query = plain(keyword);
+    final query = searchText(keyword);
     if (query.isEmpty) return const {};
     return {
       for (final tag in tags)
-        if (plain(tag.name).contains(query)) ...tag.tripIds,
+        if (searchText(tag.name).contains(query)) ...tag.tripIds,
     };
   }
 

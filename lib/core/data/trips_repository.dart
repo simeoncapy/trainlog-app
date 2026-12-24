@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'package:country_picker/country_picker.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/core/data/models/trips_filter.dart';
+import 'package:trainlog_app/utils/search_text.dart';
 
 // TripsTable defined lower
 
@@ -154,7 +155,7 @@ class TripsRepository {
     String? orderBy,
     TripsFilterResult? filter,
   }) async {
-    final whereInfo  = _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
+    final whereInfo  = await _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
 
     final maps = await _db.query(
       TripsTable.tableName,
@@ -182,7 +183,7 @@ class TripsRepository {
   }
 
   Future<int> countFilteredTrips({required bool showFutureTrips, TripsFilterResult? filter,}) async {
-    final whereInfo = _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
+    final whereInfo = await _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
 
     final result = await _db.rawQuery(
       'SELECT COUNT(*) FROM ${TripsTable.tableName} WHERE ${whereInfo['where']}',
@@ -192,15 +193,50 @@ class TripsRepository {
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
-  /// The ids are written in the query: a tag may have more trips than SQLite
+  /// The ids are written in the query: there may be more of them than SQLite
   /// takes arguments.
   static String _uidIn(Set<int> ids) =>
       "uid IN (${ids.map((id) => "'$id'").join(',')})";
 
-  Map<String, dynamic> _buildWhereClause({
+  /// The trips whose stations, line, material or operators contain
+  /// [keyword], whatever the case and the accents. SQLite knows neither the
+  /// accents nor the case of accented letters, so the texts are compared here.
+  Future<Set<int>> _tripIdsWithText(String keyword) async {
+    final query = searchText(keyword);
+    final rows = await _db.query(
+      TripsTable.tableName,
+      columns: [
+        'uid',
+        'origin_station',
+        'destination_station',
+        'material_type',
+        'line_name',
+        'operator',
+      ],
+    );
+    // The same names come back on many trips.
+    final matches = <String, bool>{};
+    bool contains(Object? text) =>
+        text is String &&
+        (matches[text] ??= searchText(text).contains(query));
+    bool operatorContains(Object? text) =>
+        text is String &&
+        text._splitOperatorsDecoded().any(contains);
+    return {
+      for (final row in rows)
+        if (contains(row['origin_station']) ||
+            contains(row['destination_station']) ||
+            contains(row['material_type']) ||
+            contains(row['line_name']) ||
+            operatorContains(row['operator']))
+          ?int.tryParse('${row['uid']}'),
+    };
+  }
+
+  Future<Map<String, dynamic>> _buildWhereClause({
     required bool showFutureTrips,
     TripsFilterResult? filter,
-  }) {
+  }) async {
     final now = DateTime.now().toUtc().toIso8601String();
     final clauses = <String>[];
     final args = <dynamic>[];
@@ -228,19 +264,13 @@ class TripsRepository {
 
     // Keyword (text search over stations, line, material, operator and the
     // names of the tags)
-    if (filter?.keyword.trim().isNotEmpty ?? false) {
-      final keyword = removeDiacritics(filter!.keyword.trim().toLowerCase());
-      clauses.add('('
-          'LOWER(origin_station) LIKE ? OR '
-          'LOWER(destination_station) LIKE ? OR '
-          'LOWER(material_type) LIKE ? OR '
-          'LOWER(line_name) LIKE ? OR '
-          'LOWER(operator) LIKE ? OR '
-          '${_uidIn(filter.keywordTripIds)}'
-          ')');
-      for (int i = 0; i < 5; i++) {
-        args.add('%$keyword%');
-      }
+    if (filter != null && filter.keyword.trim().isNotEmpty) {
+      clauses.add(
+        _uidIn({
+          ...await _tripIdsWithText(filter.keyword),
+          ...filter.keywordTripIds,
+        }),
+      );
     }
 
     // Operators (multi-select, OR'd). The column stores percent-encoded
@@ -537,7 +567,7 @@ class TripsRepository {
     bool splitDistance = false,
   }) async {
     // Build WHERE from existing logic
-    final whereInfo = _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
+    final whereInfo = await _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
     final where = [
       whereInfo['where'] as String,
       'operator IS NOT NULL AND operator != \'\'',
@@ -577,8 +607,8 @@ class TripsRepository {
     bool splitDistance = false,
   }) async {
     // Build WHERE twice: once for past, once for future
-    final pastWhere  = _buildWhereClause(showFutureTrips: false, filter: filter);
-    final futureWhere= _buildWhereClause(showFutureTrips: true,  filter: filter);
+    final pastWhere  = await _buildWhereClause(showFutureTrips: false, filter: filter);
+    final futureWhere= await _buildWhereClause(showFutureTrips: true,  filter: filter);
 
     // Add operator/trip_length constraints
     String _augmentWhere(Map<String, dynamic> info) => [
@@ -640,7 +670,7 @@ class TripsRepository {
     required bool showFutureTrips,
     TripsFilterResult? filter,
   }) async {
-    final whereInfo = _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
+    final whereInfo = await _buildWhereClause(showFutureTrips: showFutureTrips, filter: filter);
     final where = [
       whereInfo['where'] as String,
       'operator IS NOT NULL AND operator != \'\'',
@@ -671,8 +701,8 @@ class TripsRepository {
   Future<LinkedHashMap<String, ({int past, int future})>> fetchOperatorsByTripPF({
     TripsFilterResult? filter,
   }) async {
-    final pastWhere   = _buildWhereClause(showFutureTrips: false, filter: filter);
-    final futureWhere = _buildWhereClause(showFutureTrips: true,  filter: filter);
+    final pastWhere   = await _buildWhereClause(showFutureTrips: false, filter: filter);
+    final futureWhere = await _buildWhereClause(showFutureTrips: true,  filter: filter);
 
     String _augmentWhere(Map<String, dynamic> info) => [
       info['where'] as String,
@@ -720,8 +750,8 @@ class TripsRepository {
     TripsFilterResult? filter,
     bool splitDistance = false, // set true if you prefer not to double-count multi-country trips
   }) async {
-    final pastWhere   = _buildWhereClause(showFutureTrips: false, filter: filter);
-    final futureWhere = _buildWhereClause(showFutureTrips: true,  filter: filter);
+    final pastWhere   = await _buildWhereClause(showFutureTrips: false, filter: filter);
+    final futureWhere = await _buildWhereClause(showFutureTrips: true,  filter: filter);
 
     String _augmentWhere(Map<String, dynamic> info) => [
       info['where'] as String,
@@ -789,8 +819,8 @@ class TripsRepository {
   Future<LinkedHashMap<String, ({int past, int future})>> fetchCountriesByTripPF({
     TripsFilterResult? filter,
   }) async {
-    final pastWhere   = _buildWhereClause(showFutureTrips: false, filter: filter);
-    final futureWhere = _buildWhereClause(showFutureTrips: true,  filter: filter);
+    final pastWhere   = await _buildWhereClause(showFutureTrips: false, filter: filter);
+    final futureWhere = await _buildWhereClause(showFutureTrips: true,  filter: filter);
 
     String _augmentWhere(Map<String, dynamic> info) => [
       info['where'] as String,

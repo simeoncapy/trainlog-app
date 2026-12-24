@@ -176,6 +176,35 @@ void main() {
       expect(await search('japan'), 2);
       expect(await search('japan', {2: {}}), 1);
       expect(await search('nowhere'), 0);
+
+      // Whatever the case and the accents, on either side.
+      for (final keyword in ['koln', 'Köln', 'KÖLN', 'Ko\u0308ln', ' öln ']) {
+        expect(await search(keyword), 3, reason: keyword);
+      }
+      Future<void> set(int id, Map<String, Object?> values) =>
+          db.update('trips', values, where: 'uid = ?', whereArgs: ['$id']);
+      await set(1, {'origin_station': 'Gießen', 'destination_station': 'Łódź'});
+      await set(2, {'operator': '%C3%96BB&&Deutsche%20Bahn'});
+      await set(3, {'line_name': 'Ligne É', 'material_type': 'ČD 100%'});
+      await set(4, {'destination_station': '東京'});
+      for (final (keyword, count) in [
+        ('Gießen', 1),
+        ('giessen', 1),
+        ('lodz', 1),
+        ('öbb', 1),
+        ('OBB', 1),
+        ('deutsche bahn', 1),
+        ('ligne e', 1),
+        ('cd 1', 1),
+        ('100%', 1),
+        ('東京', 1),
+        // Neither a wildcard nor the encoding of the operators.
+        ('%', 1),
+        ('c3', 0),
+        ('k_oto', 0),
+      ]) {
+        expect(await search(keyword), count, reason: keyword);
+      }
     });
 
     test('the text names tags, whatever the case and the accents', () async {
