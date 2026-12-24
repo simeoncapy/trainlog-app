@@ -16,6 +16,7 @@ import 'package:trainlog_app/widgets/tag_chip.dart';
 import 'package:trainlog_app/widgets/trainlog_web_page.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/user_lists/material/form_save_page.dart';
+import 'package:trainlog_app/widgets/user_lists/material/tile_card.dart';
 
 /// The tags on Android: the invitations to answer, then a card per tag with
 /// its colour and an overflow menu. The shell draws the app bar and the FAB.
@@ -114,30 +115,35 @@ class _TagsMaterialViewState extends State<TagsMaterialView> {
                   const SizedBox(height: 16),
                 ],
                 for (final tag in page.tags)
-                  Card(
+                  Padding(
                     key: ValueKey('tag-${tag.uid}'),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: TagDot(colour: tag.colour, size: 20),
-                      title: Text(tag.name),
-                      subtitle: Text(tag.summary(loc)),
-                      onTap: () => TagPage.open(context, tag.uid),
-                      trailing: PopupMenuButton<VoidCallback>(
-                        onSelected: (action) => action(),
-                        itemBuilder: (_) => [
-                          if (tag.isOwner)
-                            PopupMenuItem(
-                              value: () => showTagForm(context, edited: tag),
-                              child: Text(loc.tripsDetailsEditButton),
-                            ),
-                          PopupMenuItem(
-                            value: () => _remove(tag),
-                            child: Text(
-                              tag.isOwner ? loc.deleteButton : loc.tagLeave,
-                            ),
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TileCard(
+                      children: [
+                        ListTile(
+                          leading: TagDot(colour: tag.colour, size: 20),
+                          title: Text(tag.name),
+                          subtitle: Text(tag.summary(loc)),
+                          onTap: () => TagPage.open(context, tag.uid),
+                          trailing: PopupMenuButton<VoidCallback>(
+                            onSelected: (action) => action(),
+                            itemBuilder: (_) => [
+                              if (tag.isOwner)
+                                PopupMenuItem(
+                                  value: () =>
+                                      showTagForm(context, edited: tag),
+                                  child: Text(loc.tripsDetailsEditButton),
+                                ),
+                              PopupMenuItem(
+                                value: () => _remove(tag),
+                                child: Text(
+                                  tag.isOwner ? loc.deleteButton : loc.tagLeave,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -160,30 +166,35 @@ class _InvitationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final respond = onRespond;
-    return Card(
-      child: Column(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TileCard(
         children: [
-          ListTile(
-            leading: TagDot(colour: invitation.colour, size: 20),
-            title: Text(invitation.name),
-            subtitle: Text(loc.tagInvitedBy(invitation.owner)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: respond == null ? null : () => respond(false),
-                  child: Text(loc.tagInviteDecline),
+          Column(
+            children: [
+              ListTile(
+                leading: TagDot(colour: invitation.colour, size: 20),
+                title: Text(invitation.name),
+                subtitle: Text(loc.tagInvitedBy(invitation.owner)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: respond == null ? null : () => respond(false),
+                      child: Text(loc.tagInviteDecline),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: respond == null ? null : () => respond(true),
+                      child: Text(loc.tagInviteAccept),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: respond == null ? null : () => respond(true),
-                  child: Text(loc.tagInviteAccept),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),

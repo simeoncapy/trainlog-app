@@ -77,10 +77,8 @@ Future<String?> pickCountry(BuildContext context) async {
         if (_matches(c.name, q)) c,
     ],
     title: (c) => c.name,
-    leading: (c) => Text(
-      c.emoji,
-      style: Theme.of(context).textTheme.headlineSmall,
-    ),
+    leading: (c) =>
+        Text(c.emoji, style: Theme.of(context).textTheme.headlineSmall),
   );
   return picked?.code;
 }

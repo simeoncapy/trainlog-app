@@ -16,9 +16,9 @@ class GlassSheetHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.onClose,
-    required this.onReset,
+    this.onReset,
     required this.closeTooltip,
-    required this.resetTooltip,
+    this.resetTooltip,
     this.subtitle,
   });
 
@@ -29,7 +29,9 @@ class GlassSheetHeader extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback? onReset;
   final String closeTooltip;
-  final String resetTooltip;
+
+  /// Null for a sheet with nothing to reset: no button.
+  final String? resetTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +78,15 @@ class GlassSheetHeader extends StatelessWidget {
               ),
             ),
           ),
-          GlassIconButton(
-            icon: CupertinoIcons.arrow_counterclockwise,
-            tooltip: resetTooltip,
-            onPressed: onReset,
-          ),
+          if (resetTooltip case final tooltip?)
+            GlassIconButton(
+              icon: CupertinoIcons.arrow_counterclockwise,
+              tooltip: tooltip,
+              onPressed: onReset,
+            )
+          else
+            // As wide as the ✕, to keep the title centred.
+            const SizedBox(width: 44),
         ],
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/tags_provider.dart';
+import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
 import 'package:trainlog_app/core/services/api/trips_api.dart';
@@ -30,6 +32,8 @@ class EditCopyPage extends StatelessWidget {
     return ChangeNotifierProvider<EditCopyController>(
       create: (context) {
         final trainlog = context.read<TrainlogProvider>();
+        final tickets = context.read<TicketsProvider?>();
+        final tags = context.read<TagsProvider?>();
         return EditCopyController(
           tripId: tripId,
           mode: mode,
@@ -38,6 +42,12 @@ class EditCopyPage extends StatelessWidget {
             api: trainlog.tripsApi,
             trips: context.read<TripsProvider>(),
           ),
+          ticketIdsOf: (id) => tickets != null && tickets.hasData
+              ? [for (final t in tickets.list.ofTrip(id)) t.uid]
+              : null,
+          tagIdsOf: (id) => tags != null && tags.hasData
+              ? [for (final t in tags.list.ofTrip(id)) t.uid]
+              : null,
         )..load();
       },
       child: Builder(

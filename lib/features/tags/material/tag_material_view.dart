@@ -25,7 +25,9 @@ class TagMaterialView extends StatelessWidget {
     if (!await confirmRemoveTag(context, tag)) return;
     final done = await page.remove();
     if (!context.mounted) return;
-    done ? Navigator.of(context).maybePop() : showUserListFailure(context, page);
+    done
+        ? Navigator.of(context).maybePop()
+        : showUserListFailure(context, page);
   }
 
   Future<void> _removeMember(BuildContext context, TagMember member) async {
@@ -66,10 +68,7 @@ class TagMaterialView extends StatelessWidget {
         const SizedBox(height: 8),
         TileCard(
           children: [
-            ListTile(
-              title: Text(tag.owner),
-              trailing: Text(loc.tagOwnerLabel),
-            ),
+            ListTile(title: Text(tag.owner), trailing: Text(loc.tagOwnerLabel)),
             for (final member in tag.members)
               ListTile(
                 key: ValueKey('member-${member.username}'),

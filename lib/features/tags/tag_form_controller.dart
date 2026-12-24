@@ -6,26 +6,11 @@ import 'package:trainlog_app/core/providers/user_list_actions.dart';
 class TagFormController extends UserListController {
   TagFormController(this._tags, {this.edited, String name = ''})
     : _name = edited?.name ?? name,
-      _colour =
-          edited?.colour ?? _tags.list.suggestedColour ?? colours.first,
+      _colour = edited?.colour ?? _tags.list.suggestedColour ?? colours.first,
       _type = edited?.type ?? TagType.voyage,
       super(_tags);
 
-  /// The ready-made colours, as the server takes them.
-  static const colours = [
-    '#e53935',
-    '#fb8c00',
-    '#fdd835',
-    '#7cb342',
-    '#2e7d32',
-    '#00897b',
-    '#00acc1',
-    '#1e88e5',
-    '#3949ab',
-    '#8e24aa',
-    '#d81b60',
-    '#6d4c41',
-  ];
+  static const colours = tagColours;
 
   final TagsProvider _tags;
   final Tag? edited;
@@ -66,12 +51,7 @@ class TagFormController extends UserListController {
     if (edited == null) {
       _savedId = await _tags.create(name: name, colour: _colour, type: _type);
     } else {
-      await _tags.update(
-        edited.uid,
-        name: name,
-        colour: _colour,
-        type: _type,
-      );
+      await _tags.update(edited.uid, name: name, colour: _colour, type: _type);
       _savedId = edited.uid;
     }
   });

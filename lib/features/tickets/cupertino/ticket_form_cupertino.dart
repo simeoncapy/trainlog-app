@@ -261,100 +261,98 @@ class _TicketFormCupertinoState extends State<TicketFormCupertino> {
     );
   }
 
-  List<Widget> _singleFields(AppLocalizations loc, TicketFormController form) =>
-      [
-        const SizedBox(height: 20),
+  List<Widget> _singleFields(
+    AppLocalizations loc,
+    TicketFormController form,
+  ) => [
+    const SizedBox(height: 20),
+    AppGroupedSection(
+      children: [
+        AppListTile.form(
+          title: loc.addTripPrice,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 100,
+                child: _EndField(
+                  key: const ValueKey('ticket-price'),
+                  initialValue: form.priceText,
+                  placeholder: '0',
+                  isPrice: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: (v) => form.priceText = v,
+                ),
+              ),
+              const SizedBox(width: 8),
+              GlassDateButton(
+                text: form.currency ?? '—',
+                isSet: true,
+                tinted: false,
+                onTap: () => _pickCurrency(form),
+              ),
+            ],
+          ),
+        ),
+        _dateRow(
+          loc.addTripPurchaseDate,
+          form.purchasingDate,
+          (v) => form.purchasingDate = v!,
+          optional: false,
+        ),
+      ],
+    ),
+    AddTripSectionTitle(loc.ticketValidityTitle),
+    AdaptiveSegmentedButton.build<TicketKind>(
+      context: context,
+      segments: [
+        for (final kind in TicketKind.values)
+          AdaptiveSegmentedButtonSegment(
+            value: kind,
+            label: Text(kind.label(loc)),
+          ),
+      ],
+      selectedValue: form.kind,
+      onChanged: (kind) => form.kind = kind,
+    ),
+    const SizedBox(height: 12),
+    ...switch (form.kind) {
+      TicketKind.single => [
         AppGroupedSection(
           children: [
-            AppListTile.form(
-              title: loc.addTripPrice,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 100,
-                    child: _EndField(
-                      key: const ValueKey('ticket-price'),
-                      initialValue: form.priceText,
-                      placeholder: '0',
-                      isPrice: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      onChanged: (v) => form.priceText = v,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GlassDateButton(
-                    text: form.currency ?? '—',
-                    isSet: true,
-                    tinted: false,
-                    onTap: () => _pickCurrency(form),
-                  ),
-                ],
-              ),
+            _dateRow(loc.ticketValidOn, form.validOn, (v) => form.validOn = v),
+          ],
+        ),
+      ],
+      TicketKind.pass => _passFields(loc, form),
+      TicketKind.clippingCard => [
+        AppGroupedSection(
+          children: [
+            _numberRow(
+              loc.ticketUses,
+              form.usesText,
+              (v) => form.usesText = v,
+              key: const ValueKey('ticket-uses'),
+            ),
+            _numberRow(
+              loc.ticketUseMinutes,
+              form.useMinutesText,
+              (v) => form.useMinutesText = v,
+              placeholder: '—',
             ),
             _dateRow(
-              loc.addTripPurchaseDate,
-              form.purchasingDate,
-              (v) => form.purchasingDate = v!,
-              optional: false,
+              loc.ticketValidUntil,
+              form.cardUntil,
+              (v) => form.cardUntil = v,
             ),
           ],
         ),
-        AddTripSectionTitle(loc.ticketValidityTitle),
-        AdaptiveSegmentedButton.build<TicketKind>(
-          context: context,
-          segments: [
-            for (final kind in TicketKind.values)
-              AdaptiveSegmentedButtonSegment(
-                value: kind,
-                label: Text(kind.label(loc)),
-              ),
-          ],
-          selectedValue: form.kind,
-          onChanged: (kind) => form.kind = kind,
-        ),
-        const SizedBox(height: 12),
-        ...switch (form.kind) {
-          TicketKind.single => [
-            AppGroupedSection(
-              children: [
-                _dateRow(
-                  loc.ticketValidOn,
-                  form.validOn,
-                  (v) => form.validOn = v,
-                ),
-              ],
-            ),
-          ],
-          TicketKind.pass => _passFields(loc, form),
-          TicketKind.clippingCard => [
-            AppGroupedSection(
-              children: [
-                _numberRow(
-                  loc.ticketUses,
-                  form.usesText,
-                  (v) => form.usesText = v,
-                  key: const ValueKey('ticket-uses'),
-                ),
-                _numberRow(
-                  loc.ticketUseMinutes,
-                  form.useMinutesText,
-                  (v) => form.useMinutesText = v,
-                  placeholder: '—',
-                ),
-                _dateRow(
-                  loc.ticketValidUntil,
-                  form.cardUntil,
-                  (v) => form.cardUntil = v,
-                ),
-              ],
-            ),
-            AddTripFootnote(loc.ticketUseMinutesHelp),
-          ],
-        },
-      ];
+        AddTripFootnote(loc.ticketUseMinutesHelp),
+      ],
+    },
+  ];
 
   List<Widget> _passFields(AppLocalizations loc, TicketFormController form) {
     final next = form.nextPeriod;

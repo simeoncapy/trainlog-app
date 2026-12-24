@@ -8,6 +8,7 @@ import 'package:trainlog_app/features/tags/tags_page_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 import 'package:trainlog_app/ui/cupertino/glass_bare_page.dart';
+import 'package:trainlog_app/ui/cupertino/glass_filter_parts.dart';
 import 'package:trainlog_app/ui/cupertino/liquid_glass.dart';
 import 'package:trainlog_app/ui/models/tag_view.dart';
 import 'package:trainlog_app/ui/models/user_list_view.dart';
@@ -47,9 +48,7 @@ class TagsCupertinoView extends StatelessWidget {
         title: loc.menuTagsTitle,
         subtitle: loc.userListOldServer,
         slivers: const [
-          SliverFillRemaining(
-            child: TrainlogWebPage(trainlogPage: 'tag_list'),
-          ),
+          SliverFillRemaining(child: TrainlogWebPage(trainlogPage: 'tag_list')),
         ],
       );
     }
@@ -80,36 +79,12 @@ class TagsCupertinoView extends StatelessWidget {
                 dividerIndent: 44,
                 children: [
                   for (final invitation in page.invitations)
-                    AppListTile(
+                    _InvitationRow(
                       key: ValueKey('invitation-${invitation.tagId}'),
-                      leading: TagDot(colour: invitation.colour),
-                      title: Text(invitation.name),
-                      subtitle: Text(loc.tagInvitedBy(invitation.owner)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            onPressed: page.isBusy
-                                ? null
-                                : () => _respond(context, invitation, false),
-                            child: Text(
-                              loc.tagInviteDecline,
-                              style: TextStyle(
-                                color: CupertinoColors.secondaryLabel
-                                    .resolveFrom(context),
-                              ),
-                            ),
-                          ),
-                          CupertinoButton(
-                            padding: const EdgeInsets.only(left: 4),
-                            onPressed: page.isBusy
-                                ? null
-                                : () => _respond(context, invitation, true),
-                            child: Text(loc.tagInviteAccept),
-                          ),
-                        ],
-                      ),
+                      invitation: invitation,
+                      onRespond: page.isBusy
+                          ? null
+                          : (accept) => _respond(context, invitation, accept),
                     ),
                 ],
               ),
@@ -167,6 +142,57 @@ class TagsCupertinoView extends StatelessWidget {
           label: removeLabel,
           isDestructive: true,
           onPressed: remove,
+        ),
+      ],
+    );
+  }
+}
+
+/// An invitation with its two answers under it.
+class _InvitationRow extends StatelessWidget {
+  const _InvitationRow({
+    super.key,
+    required this.invitation,
+    required this.onRespond,
+  });
+
+  final TagInvitation invitation;
+  final void Function(bool accept)? onRespond;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final respond = onRespond;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppListTile(
+          leading: TagDot(colour: invitation.colour),
+          title: Text(invitation.name),
+          subtitle: Text(loc.tagInvitedBy(invitation.owner)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: GlassPrimaryButton(
+                  label: loc.tagInviteDecline,
+                  icon: CupertinoIcons.xmark,
+                  filled: false,
+                  onPressed: respond == null ? null : () => respond(false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GlassPrimaryButton(
+                  label: loc.tagInviteAccept,
+                  icon: CupertinoIcons.checkmark,
+                  onPressed: respond == null ? null : () => respond(true),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

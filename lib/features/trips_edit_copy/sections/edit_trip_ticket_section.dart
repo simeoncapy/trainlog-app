@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/tickets/trip_tickets_field.dart';
 import 'package:trainlog_app/widgets/trip_form/energy_choice_card_selector.dart';
 import 'package:trainlog_app/widgets/trip_form/visibility_choice_card_selector.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
@@ -18,11 +19,18 @@ import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 /// with its currency picker, purchase date, then the energy and visibility
 /// choice cards.
 class EditTripTicketSection extends StatefulWidget {
-  const EditTripTicketSection({super.key, this.showVisibility = true});
+  const EditTripTicketSection({
+    super.key,
+    this.showVisibility = true,
+    this.showTickets = true,
+  });
 
   /// Whether the visibility choice cards are shown. The Geolog note page
   /// hides them: visibility is chosen when the trip is created.
   final bool showVisibility;
+
+  /// Not on a Geolog note either.
+  final bool showTickets;
 
   @override
   State<EditTripTicketSection> createState() => _EditTripTicketSectionState();
@@ -90,6 +98,7 @@ class _EditTripTicketSectionState extends State<EditTripTicketSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.showTickets) const TripTicketsField(),
         TripFormCard(
           children: [
             TripFormValueTile(

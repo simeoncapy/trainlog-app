@@ -48,10 +48,7 @@ class TicketCupertinoView extends StatelessWidget {
     final group = page.group;
     final latest = page.latest;
     if (group == null || latest == null) {
-      return GlassBarePage(
-        title: '',
-        slivers: [GlassPageMessage(loc.noData)],
-      );
+      return GlassBarePage(title: '', slivers: [GlassPageMessage(loc.noData)]);
     }
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final several = page.tickets.length > 1;

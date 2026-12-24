@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
+import 'package:trainlog_app/features/tags/trip_tags_field.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
@@ -9,7 +10,10 @@ import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
 /// add-trip details step (line name, material, registration, seat) followed
 /// by the note card.
 class EditTripDetailsSection extends StatefulWidget {
-  const EditTripDetailsSection({super.key});
+  const EditTripDetailsSection({super.key, this.showTags = true});
+
+  /// Not on a Geolog note: tags are chosen when the trip is created.
+  final bool showTags;
 
   @override
   State<EditTripDetailsSection> createState() => _EditTripDetailsSectionState();
@@ -52,6 +56,7 @@ class _EditTripDetailsSectionState extends State<EditTripDetailsSection> {
             ),
           ],
         ),
+        if (widget.showTags) const TripTagsField(),
         const SizedBox(height: 20),
         TripFormSectionLabel(loc.addTripNotes),
         const SizedBox(height: 8),

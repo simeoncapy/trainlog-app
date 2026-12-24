@@ -146,3 +146,19 @@ class TagList {
       if (tag.tripIds.contains(tripId)) tag,
   ];
 }
+
+/// The ready-made colours, as the server takes them.
+const tagColours = [
+  '#e53935',
+  '#fb8c00',
+  '#fdd835',
+  '#7cb342',
+  '#2e7d32',
+  '#00897b',
+  '#00acc1',
+  '#1e88e5',
+  '#3949ab',
+  '#8e24aa',
+  '#d81b60',
+  '#6d4c41',
+];

@@ -50,8 +50,12 @@ class EditCopyController extends ChangeNotifier {
     required this.mode,
     required TripEditCopyService service,
     required String? username,
+    List<int>? Function(int tripId)? ticketIdsOf,
+    List<int>? Function(int tripId)? tagIdsOf,
   }) : _service = service,
-       _username = username;
+       _username = username,
+       _ticketIdsOf = ticketIdsOf,
+       _tagIdsOf = tagIdsOf;
 
   /// Id of the trip to edit, or of the trip to copy from.
   final int tripId;
@@ -61,6 +65,10 @@ class EditCopyController extends ChangeNotifier {
 
   final TripEditCopyService _service;
   final String? _username;
+
+  /// The tickets and tags of a trip; null when the app does not have them.
+  final List<int>? Function(int tripId)? _ticketIdsOf;
+  final List<int>? Function(int tripId)? _tagIdsOf;
 
   bool _loading = true;
   bool _saving = false;
@@ -158,6 +166,11 @@ class EditCopyController extends ChangeNotifier {
   /// website's copy form does: a trip copied is usually taken again.
   TripFormModel _seedForm(Trips trip) {
     final form = TripFormModel.fromTrip(trip);
+    form.initTicketsAndTags(
+      ticketIds: _ticketIdsOf?.call(tripId),
+      tagIds: _tagIdsOf?.call(tripId),
+      asEdited: isCopy,
+    );
     if (isCopy) form.moveScheduleToToday();
     // Seeding is not the user changing the form.
     form.initState();

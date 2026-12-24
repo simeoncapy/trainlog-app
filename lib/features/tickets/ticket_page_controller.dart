@@ -34,8 +34,7 @@ class TicketPageController extends UserListController {
 
   /// The newest first.
   List<Ticket> get tickets => [
-    for (final id in group?.ticketIds ?? const <int>[])
-      ?_tickets.list.byId(id),
+    for (final id in group?.ticketIds ?? const <int>[]) ?_tickets.list.byId(id),
   ];
 
   String? get userCurrency => _tickets.list.userCurrency;

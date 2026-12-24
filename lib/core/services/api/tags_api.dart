@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show Headers;
 import 'package:trainlog_app/core/data/models/tag.dart';
 import 'package:trainlog_app/core/services/api/user_list_api.dart';
 import 'package:trainlog_app/utils/json_utils.dart';
@@ -49,6 +50,27 @@ class TagsApi extends UserListApi {
 
   Future<void> removeMember(String username, int tagId, String member) =>
       act('/u/$username/tag/$tagId/remove_member', {'member_username': member});
+
+  /// Puts one of the user's trips in a tag, or takes it out.
+  Future<void> setOnTrip(
+    String username,
+    int tagId,
+    int tripId, {
+    required bool attached,
+  }) async {
+    final path = '/u/$username/${attached ? 'attach_tag' : 'detach_tag'}';
+    final res = await client.safePost<dynamic>(
+      path,
+      data: {
+        'tag_id': tagId,
+        'trip_ids': [tripId],
+      },
+      contentType: Headers.jsonContentType,
+    );
+    if (res.statusCode != 200) {
+      throw UserListActionException(statusCode: res.statusCode);
+    }
+  }
 
   static Map<String, dynamic> _form(String name, String colour, TagType type) =>
       {'name': name, 'colour': colour, 'type': type.name};

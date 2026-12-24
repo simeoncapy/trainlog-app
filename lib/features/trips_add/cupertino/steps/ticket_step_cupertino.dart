@@ -8,6 +8,7 @@ import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/features/settings/settings_controller.dart';
+import 'package:trainlog_app/features/tickets/trip_tickets_field.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
@@ -66,6 +67,7 @@ class TicketFieldsCupertino extends StatefulWidget {
     super.key,
     required this.ticketTitle,
     this.showVisibility = true,
+    this.showTickets = true,
     this.defaultCurrency,
   });
 
@@ -73,6 +75,9 @@ class TicketFieldsCupertino extends StatefulWidget {
   final String ticketTitle;
 
   final bool showVisibility;
+
+  /// Not on a Geolog note: tickets are chosen when the trip is created.
+  final bool showTickets;
 
   /// The currency shown when the form has none yet; seeding it is not an
   /// edit. The wizard seeds its own defaults and leaves this null.
@@ -155,6 +160,7 @@ class _TicketFieldsCupertinoState extends State<TicketFieldsCupertino> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.showTickets) const TripTicketsField(),
         AddTripSectionTitle(widget.ticketTitle),
         AppGroupedSection(
           children: [

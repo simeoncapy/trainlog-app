@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lottie/lottie.dart';
+import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/open_add_trip_wizard.dart';
@@ -132,7 +133,12 @@ class _AddTripWizardMaterialViewState extends State<AddTripWizardMaterialView> {
       case AddTripSaved():
         AdaptiveInformationMessage.showInfo(loc.addTripFinishMsg);
         if (continueTrip) {
-          continueAddTripWizard(context, _controller.continuationModel());
+          continueAddTripWizard(
+            context,
+            _controller.continuationModel(
+              tickets: context.read<TicketsProvider?>()?.list,
+            ),
+          );
         } else {
           Navigator.of(context).pop(true);
         }

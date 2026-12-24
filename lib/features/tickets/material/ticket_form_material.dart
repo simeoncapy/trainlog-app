@@ -212,7 +212,9 @@ class _TicketFormMaterialState extends State<TicketFormMaterial> {
             ),
           ],
         ),
-        _help(form.hasMixedFields ? loc.ticketEditAllHelp : loc.ticketBrandHelp),
+        _help(
+          form.hasMixedFields ? loc.ticketEditAllHelp : loc.ticketBrandHelp,
+        ),
         if (!isGroup) ..._singleFields(loc, form),
         const SizedBox(height: 20),
         TripFormSectionLabel(loc.ticketAlsoValidWith),
@@ -294,11 +296,7 @@ class _TicketFormMaterialState extends State<TicketFormMaterial> {
           TicketKind.single => [
             TripFormCard(
               children: [
-                _date(
-                  loc.ticketValidOn,
-                  form.validOn,
-                  (v) => form.validOn = v,
-                ),
+                _date(loc.ticketValidOn, form.validOn, (v) => form.validOn = v),
               ],
             ),
           ],
@@ -347,11 +345,7 @@ class _TicketFormMaterialState extends State<TicketFormMaterial> {
       const SizedBox(height: 8),
       TileCard(
         children: [
-          _date(
-            loc.ticketValidFrom,
-            form.validFrom,
-            (v) => form.validFrom = v,
-          ),
+          _date(loc.ticketValidFrom, form.validFrom, (v) => form.validFrom = v),
           _date(
             loc.ticketValidUntil,
             form.validUntil,

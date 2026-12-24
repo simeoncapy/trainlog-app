@@ -17,6 +17,7 @@ import 'package:trainlog_app/widgets/ticket_logo.dart';
 import 'package:trainlog_app/widgets/trainlog_web_page.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/user_lists/material/form_save_page.dart';
+import 'package:trainlog_app/widgets/user_lists/material/tile_card.dart';
 
 /// The tickets on Android: a card per ticket and its renewals, the current
 /// ones first, with an overflow menu. The shell draws the app bar and the FAB.
@@ -119,46 +120,50 @@ class _TicketsMaterialViewState extends State<TicketsMaterialView> {
   Widget _card(TicketsPageController page, TicketGroup group, Ticket ticket) {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    return Card(
+    return Padding(
       key: ValueKey('ticket-${ticket.uid}'),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.only(left: 16),
-        leading: TicketLogo(ticket: ticket),
-        title: Text(group.name),
-        subtitle: Text(
-          '${ticket.summary(context)}\n'
-          '${formatMoney(context, group.spent, page.userCurrency)} · '
-          '${loc.addTripOperatorTripCount(group.trips)}',
-        ),
-        isThreeLine: true,
-        titleTextStyle: theme.textTheme.titleMedium,
-        onTap: () => TicketPage.open(context, ticket.uid),
-        trailing: PopupMenuButton<VoidCallback>(
-          onSelected: (action) => action(),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: () => showTicketForm(
-                context,
-                mode: TicketFormMode.renew,
-                ticket: ticket,
-              ),
-              child: Text(loc.ticketRenew),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TileCard(
+        children: [
+          ListTile(
+            contentPadding: const EdgeInsets.only(left: 16),
+            leading: TicketLogo(ticket: ticket),
+            title: Text(group.name),
+            subtitle: Text(
+              '${ticket.summary(context)}\n'
+              '${formatMoney(context, group.spent, page.userCurrency)} · '
+              '${loc.addTripOperatorTripCount(group.trips)}',
             ),
-            PopupMenuItem(
-              value: () => showTicketForm(
-                context,
-                mode: TicketFormMode.edit,
-                ticket: ticket,
-              ),
-              child: Text(loc.tripsDetailsEditButton),
+            isThreeLine: true,
+            titleTextStyle: theme.textTheme.titleMedium,
+            onTap: () => TicketPage.open(context, ticket.uid),
+            trailing: PopupMenuButton<VoidCallback>(
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: () => showTicketForm(
+                    context,
+                    mode: TicketFormMode.renew,
+                    ticket: ticket,
+                  ),
+                  child: Text(loc.ticketRenew),
+                ),
+                PopupMenuItem(
+                  value: () => showTicketForm(
+                    context,
+                    mode: TicketFormMode.edit,
+                    ticket: ticket,
+                  ),
+                  child: Text(loc.tripsDetailsEditButton),
+                ),
+                PopupMenuItem(
+                  value: () => _delete(ticket),
+                  child: Text(loc.deleteButton),
+                ),
+              ],
             ),
-            PopupMenuItem(
-              value: () => _delete(ticket),
-              child: Text(loc.deleteButton),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

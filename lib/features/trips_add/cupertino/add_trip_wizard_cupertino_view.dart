@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show MaterialLocalizations, Theme;
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/steps/check_route_step_cupertino.dart';
@@ -155,7 +156,12 @@ class _AddTripWizardCupertinoViewState
       case AddTripSaved():
         AdaptiveInformationMessage.showInfo(loc.addTripFinishMsg);
         if (continueTrip) {
-          continueAddTripWizard(context, _controller.continuationModel());
+          continueAddTripWizard(
+            context,
+            _controller.continuationModel(
+              tickets: context.read<TicketsProvider?>()?.list,
+            ),
+          );
         } else {
           Navigator.of(context).pop(true);
         }

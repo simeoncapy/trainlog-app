@@ -147,6 +147,25 @@ class Ticket {
     return TicketKind.single;
   }
 
+  /// It can still be used, now or later.
+  bool get isCurrent => switch (state) {
+    TicketState.valid || TicketState.active || TicketState.upcoming => true,
+    _ => false,
+  };
+
+  /// Whether a trip on [day] can be made with it.
+  bool covers(DateTime day) {
+    final uses = this.uses;
+    // Several trips may share one timed use.
+    if (uses != null && useMinutes == null && used >= uses) return false;
+    final date = DateTime(day.year, day.month, day.day);
+    final on = validOn, from = validFrom, until = validUntil;
+    if (on != null) return on == date;
+    if (from == null && until == null) return isCurrent;
+    return (from == null || !date.isBefore(from)) &&
+        (until == null || !date.isAfter(until));
+  }
+
   /// Only a ticket without dates is switched on and off by hand.
   bool get hasManualSwitch =>
       validFrom == null &&
@@ -274,6 +293,23 @@ class TicketList {
     for (final share in shares[tripId] ?? const <TicketShare>[])
       ?byId(share.ticketId),
   ];
+
+  /// The one ticket that covers [day] and is valid with one of [operators];
+  /// null when there are several, as there is then no telling which.
+  Ticket? suggestedFor(DateTime? day, List<String> operators) {
+    if (day == null || operators.isEmpty) return null;
+    final wanted = {for (final o in operators) o.toLowerCase()};
+    final fitting = [
+      for (final t in tickets)
+        if (t.covers(day) &&
+            [
+              ?t.operator,
+              ...t.secondaryOperators,
+            ].any((o) => wanted.contains(o.toLowerCase())))
+          t,
+    ];
+    return fitting.length == 1 ? fitting.single : null;
+  }
 
   /// The ticket that stands for [group]: the newest one that can be used, or
   /// else the newest.

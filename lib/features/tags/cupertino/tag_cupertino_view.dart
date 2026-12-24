@@ -28,7 +28,9 @@ class TagCupertinoView extends StatelessWidget {
     if (!await confirmRemoveTag(context, tag)) return;
     final done = await page.remove();
     if (!context.mounted) return;
-    done ? Navigator.of(context).maybePop() : showUserListFailure(context, page);
+    done
+        ? Navigator.of(context).maybePop()
+        : showUserListFailure(context, page);
   }
 
   Future<void> _removeMember(BuildContext context, TagMember member) async {
@@ -45,10 +47,7 @@ class TagCupertinoView extends StatelessWidget {
     final tag = page.tag;
     if (tag == null) {
       // Just deleted, the page is closing; or gone from the server.
-      return GlassBarePage(
-        title: '',
-        slivers: [GlassPageMessage(loc.noData)],
-      );
+      return GlassBarePage(title: '', slivers: [GlassPageMessage(loc.noData)]);
     }
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 

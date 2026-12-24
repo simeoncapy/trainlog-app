@@ -34,7 +34,12 @@ Map<String, dynamic> _tickets() => ticketListJson(
   [
     _pass(2, 5, 'valid'),
     _pass(1, 4, 'expired'),
-    ticketJson(uid: 3, name: 'Old card', state: 'used', more: {'uses': 5, 'used': 5}),
+    ticketJson(
+      uid: 3,
+      name: 'Old card',
+      state: 'used',
+      more: {'uses': 5, 'used': 5},
+    ),
   ],
   groups: [
     {

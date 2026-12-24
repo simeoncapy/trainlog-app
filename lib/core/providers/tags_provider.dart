@@ -52,4 +52,16 @@ class TagsProvider extends UserListProvider<TagList, TagsApi> {
 
   Future<void> removeMember(int tagId, String member) =>
       change((api, user) => api.removeMember(user, tagId, member));
+
+  /// Gives a trip exactly the tags [tagIds].
+  Future<void> setTripTags(int tripId, Set<int> tagIds) =>
+      change((api, user) async {
+        final current = {for (final tag in list.ofTrip(tripId)) tag.uid};
+        for (final id in tagIds.difference(current)) {
+          await api.setOnTrip(user, id, tripId, attached: true);
+        }
+        for (final id in current.difference(tagIds)) {
+          await api.setOnTrip(user, id, tripId, attached: false);
+        }
+      });
 }

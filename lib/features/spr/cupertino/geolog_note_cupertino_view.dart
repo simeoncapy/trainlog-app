@@ -338,7 +338,7 @@ class _Form extends StatelessWidget {
           section(EditTripSection.operators, const [OperatorsGroupCupertino()]),
           section(EditTripSection.when, const [_GeologWhen()]),
           section(EditTripSection.details, const [
-            TripDetailsFieldsCupertino(),
+            TripDetailsFieldsCupertino(showTags: false),
           ]),
           anchor(
             EditTripSection.ticket,
@@ -346,6 +346,7 @@ class _Form extends StatelessWidget {
               ticketTitle: EditTripSection.ticket.label(loc),
               // Visibility is chosen when the trip is created.
               showVisibility: false,
+              showTickets: false,
               defaultCurrency: context.read<SettingsProvider>().currency,
             ),
           ),

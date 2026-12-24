@@ -274,6 +274,55 @@ class TripFormModel extends ChangeNotifier {
   set currencyCode(String? value) =>
       _currencyCode = _edited(_currencyCode, value);
 
+  /// The tickets of the trip, the main one first; none for a new
+  /// trip, null when those of a saved trip are not known (no list from the
+  /// server yet): the form then does not offer them, as adding one would
+  /// remove the others, and saving leaves them alone.
+  List<int>? get ticketIds => _ticketIds;
+  List<int>? _ticketIds = const [];
+
+  /// The user's tags on the trip; null as for [ticketIds].
+  List<int>? get tagIds => _tagIds;
+  List<int>? _tagIds = const [];
+  bool _ticketsEdited = false;
+  bool _tagsEdited = false;
+
+  void setTicketIds(List<int> value) {
+    if (listEquals(value, _ticketIds)) return;
+    _ticketIds = List.unmodifiable(value);
+    _ticketsEdited = true;
+    formDataChanged();
+    notifyListeners();
+  }
+
+  void setTagIds(List<int> value) {
+    if (listEquals(value, _tagIds)) return;
+    _tagIds = List.unmodifiable(value);
+    _tagsEdited = true;
+    formDataChanged();
+    notifyListeners();
+  }
+
+  /// Seeds the tickets and tags without counting as a user edit. [asEdited]
+  /// sends them all the same: a copy does not take the tags of its original.
+  void initTicketsAndTags({
+    required List<int>? ticketIds,
+    required List<int>? tagIds,
+    bool asEdited = false,
+  }) {
+    _ticketIds = ticketIds;
+    _tagIds = tagIds;
+    _ticketsEdited = asEdited && ticketIds != null;
+    _tagsEdited = asEdited && tagIds != null;
+  }
+
+  /// The day the trip leaves on; null when it has no known date.
+  DateTime? get departureDay => switch (dateType) {
+    DateType.precise => departureDateLocal,
+    DateType.date => departureDayDateOnly,
+    DateType.unknown => null,
+  };
+
   /// Seeds the currency without counting as a user edit: the ticket block
   /// defaults it from the account settings when the trip carries none.
   void initCurrencyCode(String? code) => _currencyCode = code;
@@ -843,6 +892,11 @@ class TripFormModel extends ChangeNotifier {
       'departure_delay': _delayColumn(delayDepartureMinute),
       'arrival_delay': _delayColumn(delayArrivalMinute),
 
+      // Only when changed: the lists they were seeded from may be older than
+      // the trip.
+      if (_ticketsEdited) 'ticket_ids': ticketIds,
+      if (_tagsEdited) 'tag_ids': tagIds,
+
       ..._dateColumns(stored),
 
       ...?editedRoute?.toTripColumns(),
@@ -985,7 +1039,10 @@ class TripFormModel extends ChangeNotifier {
       "currency": _when(price != null, () => _s(currencyCode)),
       "purchasing_date": _when(price != null, () => _isoDate(purchaseDate)),
 
-      "ticket_id": "",
+      "ticket_ids": ticketIds ?? const <int>[],
+      // For a server that takes a single ticket.
+      "ticket_id": ticketIds?.firstOrNull?.toString() ?? "",
+      "tag_ids": tagIds ?? const <int>[],
       "powerType": energyType.name,
 
       "precision": dateType.apiName,

@@ -171,11 +171,14 @@ class _GeologNoteMaterialViewState extends State<GeologNoteMaterialView>
             ),
           ),
           const SizedBox(height: 24),
-          _section(EditTripSection.details, const EditTripDetailsSection()),
+          _section(EditTripSection.details, const EditTripDetailsSection(showTags: false)),
           const SizedBox(height: 24),
           _section(
             EditTripSection.ticket,
-            const EditTripTicketSection(showVisibility: false),
+            const EditTripTicketSection(
+              showVisibility: false,
+              showTickets: false,
+            ),
           ),
         ],
       ),

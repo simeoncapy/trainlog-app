@@ -153,9 +153,7 @@ void main() {
         expect(find.text('Japan 2025'), findsOneWidget);
         expect(find.text('bob'), findsOneWidget);
         await t.tap(
-          isIos
-              ? find.byIcon(AdaptiveIcons.delete)
-              : find.byTooltip('Delete'),
+          isIos ? find.byIcon(AdaptiveIcons.delete) : find.byTooltip('Delete'),
         );
         await t.pumpAndSettle();
         expect(h.sent, isEmpty);

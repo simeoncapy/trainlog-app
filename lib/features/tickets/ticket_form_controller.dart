@@ -210,10 +210,7 @@ class TicketFormController extends UserListController {
     // From the first one's day of the month, whenever this one ended.
     return TicketPeriod(
       TicketPeriod.addMonths(period.from, months),
-      TicketPeriod.addDays(
-        TicketPeriod.addMonths(period.from, 2 * months),
-        -1,
-      ),
+      TicketPeriod.addDays(TicketPeriod.addMonths(period.from, 2 * months), -1),
     );
   }
 

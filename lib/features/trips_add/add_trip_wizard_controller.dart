@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/controllers/trainlog_web_controller.dart';
 import 'package:trainlog_app/core/data/models/polyline_entry.dart';
+import 'package:trainlog_app/core/data/models/ticket.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/core/data/models/trip_visibility.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
@@ -133,6 +134,7 @@ class AddTripWizardController extends ChangeNotifier {
       model.registration,
       model.seat,
       model.notes,
+      model.tagIds?.join(','),
     ].map((v) => v ?? '').join('\u0000'),
     _ => null,
   };
@@ -365,7 +367,10 @@ class AddTripWizardController extends ChangeNotifier {
 
   /// The form of the next leg of the journey: the arrival becomes the
   /// departure, with the same vehicle type and date.
-  TripFormModel continuationModel() {
+  ///
+  /// It keeps the tags, and the passes that still cover its day ([tickets]
+  /// being the user's): a single ticket or a use of a card is spent.
+  TripFormModel continuationModel({TicketList? tickets}) {
     final next = TripFormModel();
 
     next.vehicleType = model.vehicleType;
@@ -390,6 +395,19 @@ class AddTripWizardController extends ChangeNotifier {
       case DateType.unknown:
         next.isPast = model.isPast;
     }
+
+    final day = next.departureDay;
+    next.initTicketsAndTags(
+      ticketIds: [
+        for (final id in model.ticketIds ?? const <int>[])
+          if (tickets?.byId(id) case final ticket?
+              when ticket.kind == TicketKind.pass &&
+                  day != null &&
+                  ticket.covers(day))
+            id,
+      ],
+      tagIds: model.tagIds,
+    );
 
     next.initState(); // Toggle hasBeenModified
     return next;

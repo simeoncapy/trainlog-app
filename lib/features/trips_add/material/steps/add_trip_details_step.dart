@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
+import 'package:trainlog_app/features/tags/trip_tags_field.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_card.dart';
 import 'package:trainlog_app/widgets/trip_form/trip_form_tiles.dart';
@@ -93,6 +94,7 @@ class _AddTripDetailsStepState extends State<AddTripDetailsStep> {
               ),
             ],
           ),
+          const TripTagsField(),
           const SizedBox(height: 20),
 
           TripFormSectionLabel(loc.addTripNotes),

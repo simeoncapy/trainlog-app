@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/trip_form_model.dart';
 import 'package:trainlog_app/features/trips_add/add_trip_wizard_controller.dart';
 import 'package:trainlog_app/features/trips_add/cupertino/add_trip_step_page.dart';
+import 'package:trainlog_app/features/tags/trip_tags_field.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/cupertino/app_grouped_list.dart';
 
@@ -31,7 +32,14 @@ class DetailsStepCupertino extends StatelessWidget {
 /// write straight into the [TripFormModel] above; [onEdited] runs after
 /// each change (text fields do not notify the model's listeners).
 class TripDetailsFieldsCupertino extends StatelessWidget {
-  const TripDetailsFieldsCupertino({super.key, this.onEdited});
+  const TripDetailsFieldsCupertino({
+    super.key,
+    this.onEdited,
+    this.showTags = true,
+  });
+
+  /// Not on a Geolog note: tags are chosen when the trip is created.
+  final bool showTags;
 
   final VoidCallback? onEdited;
 
@@ -87,6 +95,7 @@ class TripDetailsFieldsCupertino extends StatelessWidget {
             ),
           ],
         ),
+        if (showTags) const TripTagsField(),
         AddTripSectionTitle(loc.addTripNotes),
         AppGroupedSection(
           children: [

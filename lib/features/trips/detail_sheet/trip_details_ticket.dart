@@ -9,7 +9,7 @@ import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/utils/date_utils.dart';
 import 'package:trainlog_app/utils/number_formatter.dart';
 
-/// Ticket section: a dashed-style card showing the ticket icon and the total
+/// The trip's own price: a dashed-style card showing the ticket icon and the total
 /// price using the trip's currency in ISO form (e.g. "1,450 JPY", "39.90 EUR").
 /// The value itself is formatted through the localized number formatter so the
 /// decimal separator matches the user's locale.
@@ -102,8 +102,6 @@ class _TripDetailsTicketState extends State<TripDetailsTicket> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TripDetailsSectionHeader(l10n.tripsDetailsSectionTicket),
-        const SizedBox(height: 10),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),

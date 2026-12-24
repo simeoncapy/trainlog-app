@@ -53,9 +53,8 @@ class _InviteFriendsState extends State<_InviteFriends> {
   final Set<String> _picked = {};
 
   void _toggle(String friend) => setState(
-    () => _picked.contains(friend)
-        ? _picked.remove(friend)
-        : _picked.add(friend),
+    () =>
+        _picked.contains(friend) ? _picked.remove(friend) : _picked.add(friend),
   );
 
   @override
