@@ -937,5 +937,22 @@
   "filterSearchTags": "Maghanap ng mga tag...",
   "filterAllTags": "Lahat ng iyong tag",
   "tagNoFriendsYet": "Wala ka pang kaibigan sa Trainlog. Magdagdag para maibahagi ang tag na ito.",
-  "tagAddFriends": "Magdagdag ng mga Kaibigan"
+  "tagAddFriends": "Magdagdag ng mga Kaibigan",
+  "friendsEmpty": "Wala ka pang kaibigan. Maghanap ng tao para padalhan ng friend request.",
+  "friendsIncomingTitle": "Mga Friend Request",
+  "friendsOutgoingTitle": "Mga Ipinadalang Request",
+  "friendRequestDate": "Ipinadala noong {date}",
+  "friendsSince": "Magkaibigan mula {date}",
+  "friendOnTrip": "Nasa biyahe",
+  "friendSearchPlaceholder": "Maghanap ayon sa username",
+  "friendSearchHelp": "Mag-type ng hindi bababa sa 2 titik. Ang mga pumayag lang na lumabas sa paghahanap ng kaibigan, at hindi mo pa kaibigan, ang ipapakita.",
+  "friendSearchFailed": "Kailangan ng koneksyon para maghanap. Pakisubukang muli.",
+  "friendRequestSentTo": "Naipadala ang friend request kay {name}",
+  "friendAlreadyFriends": "Magkaibigan na kayo.",
+  "friendRequestPending": "May nakabinbin nang friend request.",
+  "friendNotSearchable": "Hindi tumatanggap ng friend request ang taong ito.",
+  "friendNotFound": "Wala na ang account na ito.",
+  "friendRequestGone": "Wala na ang request o pagkakaibigang ito.",
+  "friendRemoveTitle": "Alisin si {name}?",
+  "friendRemoveMessage": "Hindi na ninyo makikita ang mga biyaheng para lang sa mga kaibigan ng isa't isa."
 }

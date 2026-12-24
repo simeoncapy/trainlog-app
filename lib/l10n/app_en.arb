@@ -1828,5 +1828,93 @@
   "tagAddFriends": "Add Friends",
   "@tagAddFriends": {
     "description": "Tag page, invite: button opening the friends page"
+  },
+  "friendsEmpty": "No friends yet. Search for someone to send them a friend request.",
+  "@friendsEmpty": {
+    "description": "Friends page: no friend, no request"
+  },
+  "friendsIncomingTitle": "Friend Requests",
+  "@friendsIncomingTitle": {
+    "description": "Friends page: section of the requests to answer"
+  },
+  "friendsOutgoingTitle": "Sent Requests",
+  "@friendsOutgoingTitle": {
+    "description": "Friends page: section of the requests sent"
+  },
+  "friendRequestDate": "Sent {date}",
+  "@friendRequestDate": {
+    "description": "Friends page: day a request was sent",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsSince": "Friends since {date}",
+  "@friendsSince": {
+    "description": "Friends page: month the friendship started",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "friendOnTrip": "On a trip",
+  "@friendOnTrip": {
+    "description": "Friends page: the friend is travelling now"
+  },
+  "friendSearchPlaceholder": "Search by username",
+  "@friendSearchPlaceholder": {
+    "description": "Friends page: search field"
+  },
+  "friendSearchHelp": "Type at least 2 letters. Only people who chose to appear in friend search, and who are not your friends already, are listed.",
+  "@friendSearchHelp": {
+    "description": "Friends page: under the search field while nothing is found"
+  },
+  "friendSearchFailed": "The search needs a connection. Please try again.",
+  "@friendSearchFailed": {
+    "description": "Friends page: the search could not be made"
+  },
+  "friendRequestSentTo": "Friend request sent to {name}",
+  "@friendRequestSentTo": {
+    "description": "Friends page: message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendAlreadyFriends": "You are already friends.",
+  "@friendAlreadyFriends": {
+    "description": "Friends page: message"
+  },
+  "friendRequestPending": "A friend request is already pending.",
+  "@friendRequestPending": {
+    "description": "Friends page: message"
+  },
+  "friendNotSearchable": "This person does not accept friend requests.",
+  "@friendNotSearchable": {
+    "description": "Friends page: error"
+  },
+  "friendNotFound": "This account no longer exists.",
+  "@friendNotFound": {
+    "description": "Friends page: error"
+  },
+  "friendRequestGone": "This request or friendship no longer exists.",
+  "@friendRequestGone": {
+    "description": "Friends page: error: the request or friendship is no longer there"
+  },
+  "friendRemoveTitle": "Remove {name}?",
+  "@friendRemoveTitle": {
+    "description": "Friends page: confirmation title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRemoveMessage": "You will no longer see the trips you each share with friends only.",
+  "@friendRemoveMessage": {
+    "description": "Friends page: confirmation"
   }
 }

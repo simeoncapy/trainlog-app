@@ -4137,6 +4137,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Friends'**
   String get tagAddFriends;
+
+  /// Friends page: no friend, no request
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Search for someone to send them a friend request.'**
+  String get friendsEmpty;
+
+  /// Friends page: section of the requests to answer
+  ///
+  /// In en, this message translates to:
+  /// **'Friend Requests'**
+  String get friendsIncomingTitle;
+
+  /// Friends page: section of the requests sent
+  ///
+  /// In en, this message translates to:
+  /// **'Sent Requests'**
+  String get friendsOutgoingTitle;
+
+  /// Friends page: day a request was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String friendRequestDate(String date);
+
+  /// Friends page: month the friendship started
+  ///
+  /// In en, this message translates to:
+  /// **'Friends since {date}'**
+  String friendsSince(String date);
+
+  /// Friends page: the friend is travelling now
+  ///
+  /// In en, this message translates to:
+  /// **'On a trip'**
+  String get friendOnTrip;
+
+  /// Friends page: search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search by username'**
+  String get friendSearchPlaceholder;
+
+  /// Friends page: under the search field while nothing is found
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters. Only people who chose to appear in friend search, and who are not your friends already, are listed.'**
+  String get friendSearchHelp;
+
+  /// Friends page: the search could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'The search needs a connection. Please try again.'**
+  String get friendSearchFailed;
+
+  /// Friends page: message
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}'**
+  String friendRequestSentTo(String name);
+
+  /// Friends page: message
+  ///
+  /// In en, this message translates to:
+  /// **'You are already friends.'**
+  String get friendAlreadyFriends;
+
+  /// Friends page: message
+  ///
+  /// In en, this message translates to:
+  /// **'A friend request is already pending.'**
+  String get friendRequestPending;
+
+  /// Friends page: error
+  ///
+  /// In en, this message translates to:
+  /// **'This person does not accept friend requests.'**
+  String get friendNotSearchable;
+
+  /// Friends page: error
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer exists.'**
+  String get friendNotFound;
+
+  /// Friends page: error: the request or friendship is no longer there
+  ///
+  /// In en, this message translates to:
+  /// **'This request or friendship no longer exists.'**
+  String get friendRequestGone;
+
+  /// Friends page: confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String friendRemoveTitle(String name);
+
+  /// Friends page: confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see the trips you each share with friends only.'**
+  String get friendRemoveMessage;
 }
 
 class _AppLocalizationsDelegate

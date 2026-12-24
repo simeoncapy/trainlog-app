@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trainlog_app/core/providers/friends_provider.dart';
 import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/features/menu/menu_explore_card.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
@@ -70,6 +71,8 @@ class ExploreGrid extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final invitations =
         context.watch<TagsProvider?>()?.list.invitations.length ?? 0;
+    final friendRequests =
+        context.watch<FriendsProvider?>()?.list.incoming.length ?? 0;
     final items = [
       ExploreCardData(
         id: AppPageId.dashboard,
@@ -92,6 +95,14 @@ class ExploreGrid extends StatelessWidget {
         label: loc.menuTicketsTitle,
         color: AppColors.early,
         subtitle: null,
+      ),
+      ExploreCardData(
+        id: AppPageId.friends,
+        icon: AdaptiveIcons.friends,
+        label: loc.menuFriendsTitle,
+        color: AppColors.modeTram,
+        subtitle: null,
+        badge: friendRequests,
       ),
       ExploreCardData(
         id: AppPageId.smartPrerecorder,

@@ -48,6 +48,7 @@ class TrainlogProvider extends ChangeNotifier {
   late MiscApi _misc;
   late RankingApi _ranking;
   late TagsApi _tags;
+  late FriendsApi _friends;
   late TicketsApi _tickets;
 
   /// Hard cap on the whole startup session check (connect + response), as a
@@ -96,6 +97,7 @@ class TrainlogProvider extends ChangeNotifier {
     _misc = MiscApi(_client);
     _ranking = RankingApi(_client);
     _tags = TagsApi(_client);
+    _friends = FriendsApi(_client);
     _tickets = TicketsApi(_client);
   }
 
@@ -157,8 +159,10 @@ class TrainlogProvider extends ChangeNotifier {
   /// The trips data API, handed to [TripsProvider] so it shares this session.
   TripsApi get tripsApi => _tripsApi;
 
-  /// The tags and tickets APIs, handed to [TagsProvider] and [TicketsProvider].
+  /// The APIs handed to [TagsProvider], [FriendsProvider] and
+  /// [TicketsProvider].
   TagsApi get tagsApi => _tags;
+  FriendsApi get friendsApi => _friends;
   TicketsApi get ticketsApi => _tickets;
 
   /// The leaderboard / ranking API.

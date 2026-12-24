@@ -11,7 +11,7 @@ class ServerTooOldException implements Exception {
   String toString() => 'ServerTooOldException: $path answered with a web page';
 }
 
-/// The server refused a change to a tag or a ticket.
+/// The server refused a change to a tag, a ticket or a friendship.
 class UserListActionException implements Exception {
   const UserListActionException({this.statusCode, this.code});
 

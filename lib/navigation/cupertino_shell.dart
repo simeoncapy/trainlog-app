@@ -138,8 +138,14 @@ class _CupertinoShellState extends State<CupertinoShell> {
         );
         break;
       case AppPageId.friends:
-        _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuFriendsTitle,
-            (_, __) => const FriendsPage());
+        // Draws its own header.
+        Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => _ShellBareSubPage(
+              child: FriendsPage(onPrimaryActionsReady: (_) {}),
+            ),
+          ),
+        );
         break;
       case AppPageId.smartPrerecorder:
         // Draws its own header (back, ⓘ and sort capsule, large title).

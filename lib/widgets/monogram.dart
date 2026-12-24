@@ -5,7 +5,14 @@ class Monogram extends StatelessWidget {
   final String username;
   final bool highlight;
 
-  const Monogram({super.key, required this.username, required this.highlight});
+  final double size;
+
+  const Monogram({
+    super.key,
+    required this.username,
+    required this.highlight,
+    this.size = 44,
+  });
 
   static const _palette = <Color>[
     AppColors.blue,
@@ -24,8 +31,8 @@ class Monogram extends StatelessWidget {
     final color = _palette[username.hashCode.abs() % _palette.length];
 
     return Container(
-      width: 44,
-      height: 44,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color,
@@ -35,10 +42,13 @@ class Monogram extends StatelessWidget {
       ),
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
-          fontSize: 18,
+          fontSize: size * 18 / 44,
           fontWeight: FontWeight.bold,
+          // The iOS search page has no Material to give them.
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+          decoration: TextDecoration.none,
         ),
       ),
     );

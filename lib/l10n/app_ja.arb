@@ -710,5 +710,22 @@
   "filterSearchTags": "タグを検索...",
   "filterAllTags": "すべてのタグ",
   "tagNoFriendsYet": "Trainlogの友達がまだいません。友達を追加すると、このタグを共有できます。",
-  "tagAddFriends": "友達を追加"
+  "tagAddFriends": "友達を追加",
+  "friendsEmpty": "まだ友達がいません。検索して友達リクエストを送りましょう。",
+  "friendsIncomingTitle": "友達リクエスト",
+  "friendsOutgoingTitle": "送信済みのリクエスト",
+  "friendRequestDate": "{date}に送信",
+  "friendsSince": "{date}から友達",
+  "friendOnTrip": "旅行中",
+  "friendSearchPlaceholder": "ユーザー名で検索",
+  "friendSearchHelp": "2文字以上入力してください。友達検索への表示を許可していて、まだ友達でない人だけが表示されます。",
+  "friendSearchFailed": "検索には接続が必要です。もう一度お試しください。",
+  "friendRequestSentTo": "{name}さんに友達リクエストを送信しました",
+  "friendAlreadyFriends": "すでに友達です。",
+  "friendRequestPending": "友達リクエストはすでに保留中です。",
+  "friendNotSearchable": "このユーザーは友達リクエストを受け付けていません。",
+  "friendNotFound": "このアカウントは存在しません。",
+  "friendRequestGone": "このリクエストまたは友達関係はもう存在しません。",
+  "friendRemoveTitle": "{name}さんを友達から外しますか？",
+  "friendRemoveMessage": "お互いに、友達にだけ公開しているトリップが見られなくなります。"
 }

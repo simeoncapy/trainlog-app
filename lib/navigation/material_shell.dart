@@ -200,7 +200,9 @@ class _MaterialShellState extends State<MaterialShell> {
       ),
       AppPage(
         id: AppPageId.friends,
-        view: const FriendsPage(),
+        view: FriendsPage(
+          onPrimaryActionsReady: (actions) => _updateActionsForPage(AppPageId.friends, actions),
+        ),
         titleBuilder: (c) => AppLocalizations.of(c)!.menuFriendsTitle,
         icon: AdaptiveIcons.friends,
       ),

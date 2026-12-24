@@ -2405,4 +2405,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tagAddFriends => '友達を追加';
+
+  @override
+  String get friendsEmpty => 'まだ友達がいません。検索して友達リクエストを送りましょう。';
+
+  @override
+  String get friendsIncomingTitle => '友達リクエスト';
+
+  @override
+  String get friendsOutgoingTitle => '送信済みのリクエスト';
+
+  @override
+  String friendRequestDate(String date) {
+    return '$dateに送信';
+  }
+
+  @override
+  String friendsSince(String date) {
+    return '$dateから友達';
+  }
+
+  @override
+  String get friendOnTrip => '旅行中';
+
+  @override
+  String get friendSearchPlaceholder => 'ユーザー名で検索';
+
+  @override
+  String get friendSearchHelp =>
+      '2文字以上入力してください。友達検索への表示を許可していて、まだ友達でない人だけが表示されます。';
+
+  @override
+  String get friendSearchFailed => '検索には接続が必要です。もう一度お試しください。';
+
+  @override
+  String friendRequestSentTo(String name) {
+    return '$nameさんに友達リクエストを送信しました';
+  }
+
+  @override
+  String get friendAlreadyFriends => 'すでに友達です。';
+
+  @override
+  String get friendRequestPending => '友達リクエストはすでに保留中です。';
+
+  @override
+  String get friendNotSearchable => 'このユーザーは友達リクエストを受け付けていません。';
+
+  @override
+  String get friendNotFound => 'このアカウントは存在しません。';
+
+  @override
+  String get friendRequestGone => 'このリクエストまたは友達関係はもう存在しません。';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return '$nameさんを友達から外しますか？';
+  }
+
+  @override
+  String get friendRemoveMessage => 'お互いに、友達にだけ公開しているトリップが見られなくなります。';
 }

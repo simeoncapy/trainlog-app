@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:trainlog_app/ui/adaptive/adaptive_search_field.dart';
 import 'package:trainlog_app/ui/cupertino/glass_search_page.dart';
@@ -6,19 +8,20 @@ import 'package:trainlog_app/ui/design.dart';
 /// Picks one item by searching: a bottom sheet with its search field on top
 /// on Android, the glass search page on iOS. [ownLabel] offers the text typed
 /// itself (e.g. an operator the app does not know); [ownValue] makes an item
-/// of it.
+/// of it. [emptyHint] is shown while nothing is found.
 Future<T?> showAdaptiveSearchPick<T>(
   BuildContext context, {
   required String placeholder,
-  required List<T> Function(String query) search,
+  required FutureOr<List<T>> Function(String query) search,
   required String Function(T item) title,
   Widget Function(T item)? leading,
   String? ownLabel,
   T Function(String text)? ownValue,
+  String? emptyHint,
+  bool pickOnSubmit = true,
 }) {
-  T? own(String query) => ownValue == null || query.trim().isEmpty
-      ? null
-      : ownValue(query.trim());
+  T? own(String query) =>
+      ownValue == null || query.trim().isEmpty ? null : ownValue(query.trim());
   return byDesign(
     context,
     material: () => showModalBottomSheet<T>(
@@ -33,6 +36,7 @@ Future<T?> showAdaptiveSearchPick<T>(
         leading: leading,
         ownLabel: ownLabel,
         own: own,
+        emptyHint: emptyHint,
       ),
     ),
     cupertino: () => showGlassSearchPage<T>(
@@ -49,7 +53,8 @@ Future<T?> showAdaptiveSearchPick<T>(
               value: own,
             ),
       // Return takes the first result; the typed text only from its row.
-      pickOnSubmit: ownLabel == null,
+      pickOnSubmit: pickOnSubmit && ownLabel == null,
+      emptyHint: emptyHint,
     ),
   );
 }
@@ -62,14 +67,16 @@ class _MaterialSearchPick<T> extends StatefulWidget {
     required this.leading,
     required this.ownLabel,
     required this.own,
+    required this.emptyHint,
   });
 
   final String placeholder;
-  final List<T> Function(String query) search;
+  final FutureOr<List<T>> Function(String query) search;
   final String Function(T item) title;
   final Widget Function(T item)? leading;
   final String? ownLabel;
   final T? Function(String query) own;
+  final String? emptyHint;
 
   @override
   State<_MaterialSearchPick<T>> createState() => _MaterialSearchPickState<T>();
@@ -77,6 +84,40 @@ class _MaterialSearchPick<T> extends StatefulWidget {
 
 class _MaterialSearchPickState<T> extends State<_MaterialSearchPick<T>> {
   final _text = TextEditingController();
+  String? _query;
+  List<T> _items = const [];
+
+  /// A search has not answered yet.
+  bool _pending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(_search);
+    _search();
+  }
+
+  /// A search that answers at once is drawn at once; the answer of an older
+  /// query is dropped.
+  void _search() {
+    final query = _text.text;
+    if (query == _query) return; // Only the cursor moved.
+    _query = query;
+    final found = widget.search(query);
+    if (found is List<T>) {
+      _show(found);
+      return;
+    }
+    setState(() => _pending = true);
+    found.then((items) {
+      if (mounted && query == _query) _show(items);
+    });
+  }
+
+  void _show(List<T> items) => setState(() {
+    _items = items;
+    _pending = false;
+  });
 
   @override
   void dispose() {
@@ -101,12 +142,23 @@ class _MaterialSearchPickState<T> extends State<_MaterialSearchPick<T>> {
               ),
             ),
             Expanded(
-              child: ListenableBuilder(
-                listenable: _text,
-                builder: (context, _) {
-                  final items = widget.search(_text.text);
+              child: Builder(
+                builder: (context) {
+                  final items = _items;
                   final own = widget.own(_text.text);
                   final hasOwn = widget.ownLabel != null && own != null;
+                  if (items.isEmpty && !hasOwn) {
+                    final hint = widget.emptyHint;
+                    return Container(
+                      alignment: Alignment.topCenter,
+                      padding: const EdgeInsets.all(24),
+                      child: _pending
+                          ? const CircularProgressIndicator()
+                          : hint == null
+                          ? null
+                          : Text(hint, textAlign: TextAlign.center),
+                    );
+                  }
                   return ListView.builder(
                     itemCount: items.length + (hasOwn ? 1 : 0),
                     itemBuilder: (context, i) {

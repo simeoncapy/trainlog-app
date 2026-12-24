@@ -2513,4 +2513,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tagAddFriends => 'Ajouter des amis';
+
+  @override
+  String get friendsEmpty =>
+      'Pas encore d\'amis. Cherchez quelqu\'un pour lui envoyer une demande d\'ami.';
+
+  @override
+  String get friendsIncomingTitle => 'Demandes d\'ami';
+
+  @override
+  String get friendsOutgoingTitle => 'Demandes envoyées';
+
+  @override
+  String friendRequestDate(String date) {
+    return 'Envoyée le $date';
+  }
+
+  @override
+  String friendsSince(String date) {
+    return 'Amis depuis $date';
+  }
+
+  @override
+  String get friendOnTrip => 'En voyage';
+
+  @override
+  String get friendSearchPlaceholder => 'Rechercher un nom d\'utilisateur';
+
+  @override
+  String get friendSearchHelp =>
+      'Saisissez au moins 2 lettres. Seules les personnes qui ont choisi d\'apparaître dans la recherche d\'amis, et qui ne sont pas déjà vos amis, sont listées.';
+
+  @override
+  String get friendSearchFailed =>
+      'La recherche nécessite une connexion. Veuillez réessayer.';
+
+  @override
+  String friendRequestSentTo(String name) {
+    return 'Demande d\'ami envoyée à $name';
+  }
+
+  @override
+  String get friendAlreadyFriends => 'Vous êtes déjà amis.';
+
+  @override
+  String get friendRequestPending => 'Une demande d\'ami est déjà en attente.';
+
+  @override
+  String get friendNotSearchable =>
+      'Cette personne n\'accepte pas les demandes d\'ami.';
+
+  @override
+  String get friendNotFound => 'Ce compte n\'existe plus.';
+
+  @override
+  String get friendRequestGone =>
+      'Cette demande ou cette amitié n\'existe plus.';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Retirer $name ?';
+  }
+
+  @override
+  String get friendRemoveMessage =>
+      'Vous ne verrez plus, l\'un et l\'autre, les trajets réservés à vos amis.';
 }

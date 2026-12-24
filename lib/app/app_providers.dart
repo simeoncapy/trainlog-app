@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:trainlog_app/app/app_root.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/friends_provider.dart';
 import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
@@ -72,6 +73,14 @@ class AppProviders extends StatelessWidget {
             instance.updateDependencies(trips: trips, settings: settings);
             return instance;
           },
+        ),
+
+        // Not lazy: the menu shows how many requests wait for an answer.
+        ChangeNotifierProxyProvider<TrainlogProvider, FriendsProvider>(
+          lazy: false,
+          create: (_) => FriendsProvider(),
+          update: (_, auth, friends) => (friends ?? FriendsProvider())
+            ..updateDeps(api: auth.friendsApi, username: auth.username),
         ),
 
         // Not lazy, as the tags.

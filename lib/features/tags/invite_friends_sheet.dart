@@ -27,7 +27,7 @@ Future<void> showInviteFriendsSheet(
     );
     if (!add || !context.mounted) return;
     await FriendsPage.open(context);
-    // Friends may have been made there.
+    // A friend may have accepted meanwhile.
     return page.refresh();
   }
   if (friends.isEmpty) {

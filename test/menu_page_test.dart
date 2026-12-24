@@ -120,7 +120,7 @@ void main() {
 
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Menu'), findsOneWidget);
-    expect(find.byType(ExploreCard), findsNWidgets(4));
+    expect(find.byType(ExploreCard), findsNWidgets(5));
     // Inbox, status, About in one section; Log out in its own.
     expect(find.byType(AppGroupedSection), findsNWidgets(2));
     expect(find.text('Log out'), findsOneWidget);

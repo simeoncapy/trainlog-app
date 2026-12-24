@@ -7,10 +7,12 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trainlog_app/core/providers/settings_provider.dart';
+import 'package:trainlog_app/core/providers/friends_provider.dart';
 import 'package:trainlog_app/core/providers/tags_provider.dart';
 import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/core/providers/trainlog_provider.dart';
 import 'package:trainlog_app/core/providers/trips_provider.dart';
+import 'package:trainlog_app/core/services/api/friends_api.dart';
 import 'package:trainlog_app/core/services/api/tags_api.dart';
 import 'package:trainlog_app/core/services/api/tickets_api.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
@@ -26,8 +28,12 @@ import 'fake_user_lists.dart';
 /// A signed-in user's tags and tickets, on a fake server that keeps the
 /// changes it is sent in [sent].
 class UserListHarness {
-  UserListHarness({Map<String, dynamic>? tags, Map<String, dynamic>? tickets})
-    : tagsJson = tags ?? tagListJson([]),
+  UserListHarness({
+    Map<String, dynamic>? tags,
+    Map<String, dynamic>? tickets,
+    Map<String, dynamic>? friends,
+  }) : friendsJson = friends ?? friendListJson(),
+       tagsJson = tags ?? tagListJson([]),
       ticketsJson = tickets ?? ticketListJson([]) {
     final client = TrainlogHttpClient()
       ..dio.httpClientAdapter = FakeAdapter(_answer);
@@ -36,6 +42,7 @@ class UserListHarness {
       username: 'alice',
       tripsRevision: 0,
     );
+    this.friends.updateDeps(api: FriendsApi(client), username: 'alice');
     this.tickets.updateDeps(
       api: TicketsApi(client),
       username: 'alice',
@@ -45,6 +52,11 @@ class UserListHarness {
 
   Map<String, dynamic> tagsJson;
   Map<String, dynamic> ticketsJson;
+  Map<String, dynamic> friendsJson;
+
+  /// Who the friend search finds: [uid, username] pairs.
+  List<List<Object>> found = const [];
+  final List<String> searches = [];
 
   /// The server's reason to refuse every change; null to accept them.
   String? refusal;
@@ -55,6 +67,7 @@ class UserListHarness {
 
   final tags = TagsProvider(store: FakeUserListsStore());
   final tickets = TicketsProvider(store: FakeUserListsStore());
+  final friends = FriendsProvider(store: FakeUserListsStore());
 
   ResponseBody _answer(RequestOptions o) {
     if (isOld) {
@@ -74,6 +87,11 @@ class UserListHarness {
       body = {'success': refusal == null, 'message': refusal, 'uid': 7};
     } else if (o.path.endsWith('/tag_list')) {
       body = tagsJson;
+    } else if (o.path.endsWith('/friends')) {
+      body = friendsJson;
+    } else if (o.path.endsWith('/friends/search')) {
+      searches.add(o.queryParameters['q'] as String);
+      body = found;
     } else if (o.path.endsWith('/ticket_list')) {
       body = ticketsJson;
     } else {
@@ -111,6 +129,7 @@ class UserListHarness {
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider.value(value: tags),
           ChangeNotifierProvider.value(value: tickets),
+          ChangeNotifierProvider.value(value: friends),
           ChangeNotifierProvider(create: (_) => TrainlogProvider()),
           ChangeNotifierProvider(create: (_) => TripsProvider()),
           ...providers,

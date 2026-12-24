@@ -26,7 +26,7 @@ UserListError userListErrorOf(Object e) {
   return UserListError.failed;
 }
 
-/// A list of the user that is always fetched whole (tags, tickets): shown from
+/// A list of the user that is always fetched whole (tags, tickets, friends): shown from
 /// the local copy at once, then refreshed from the server.
 abstract class UserListProvider<L, A extends UserListApi>
     extends ChangeNotifier {
@@ -65,11 +65,11 @@ abstract class UserListProvider<L, A extends UserListApi>
   UserListError? get error => _error;
 
   /// [tripsRevision] is `TripsProvider.revision`: once trips changed, those of
-  /// the list's items did too.
+  /// the list's items did too. Left out for a list that has none.
   void updateDeps({
     required A api,
     required String? username,
-    required int tripsRevision,
+    int tripsRevision = 0,
   }) {
     _api = api;
     final tripsChanged = tripsRevision != _tripsRevision;

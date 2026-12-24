@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/providers/user_list_provider.dart';
 import 'package:trainlog_app/core/services/api/user_list_api.dart';
 
-/// Why a change to a tag or a ticket did not go through.
+/// Why a change to a tag, a ticket or a friendship did not go through.
 class UserListFailure {
   const UserListFailure(this.error, {this.code});
 
@@ -12,7 +12,7 @@ class UserListFailure {
   final String? code;
 }
 
-/// What the controllers of the tag and ticket screens share: they follow a
+/// What the controllers of the tag, ticket and friend screens share: they follow a
 /// provider, and run one change at a time.
 abstract class UserListController extends ChangeNotifier {
   UserListController(this._source) {

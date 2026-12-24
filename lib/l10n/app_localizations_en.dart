@@ -2483,4 +2483,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagAddFriends => 'Add Friends';
+
+  @override
+  String get friendsEmpty =>
+      'No friends yet. Search for someone to send them a friend request.';
+
+  @override
+  String get friendsIncomingTitle => 'Friend Requests';
+
+  @override
+  String get friendsOutgoingTitle => 'Sent Requests';
+
+  @override
+  String friendRequestDate(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String friendsSince(String date) {
+    return 'Friends since $date';
+  }
+
+  @override
+  String get friendOnTrip => 'On a trip';
+
+  @override
+  String get friendSearchPlaceholder => 'Search by username';
+
+  @override
+  String get friendSearchHelp =>
+      'Type at least 2 letters. Only people who chose to appear in friend search, and who are not your friends already, are listed.';
+
+  @override
+  String get friendSearchFailed =>
+      'The search needs a connection. Please try again.';
+
+  @override
+  String friendRequestSentTo(String name) {
+    return 'Friend request sent to $name';
+  }
+
+  @override
+  String get friendAlreadyFriends => 'You are already friends.';
+
+  @override
+  String get friendRequestPending => 'A friend request is already pending.';
+
+  @override
+  String get friendNotSearchable =>
+      'This person does not accept friend requests.';
+
+  @override
+  String get friendNotFound => 'This account no longer exists.';
+
+  @override
+  String get friendRequestGone =>
+      'This request or friendship no longer exists.';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get friendRemoveMessage =>
+      'You will no longer see the trips you each share with friends only.';
 }

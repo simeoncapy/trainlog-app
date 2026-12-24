@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import 'package:trainlog_app/ui/adaptive/adaptive_colour_slider.dart';
@@ -43,19 +42,6 @@ Map<String, dynamic> _sharedWithBob(List<String> friends) => tagListJson([
     ],
   ),
 ], friends: friends);
-
-/// The friends page is a web page, and a test has no web view: only the cookie
-/// store is asked for, as nobody is signed in.
-class _FakeWebView extends InAppWebViewPlatform {
-  @override
-  PlatformCookieManager createPlatformCookieManager(
-    PlatformCookieManagerCreationParams params,
-  ) => _FakeCookies(params);
-}
-
-class _FakeCookies extends PlatformCookieManager {
-  _FakeCookies(super.params) : super.implementation();
-}
 
 void main() {
   tearDown(() => AppPlatform.debugDesignOverride = null);
@@ -147,7 +133,6 @@ void main() {
         WidgetTester t,
         List<String> friends,
       ) async {
-        InAppWebViewPlatform.instance = _FakeWebView();
         final h = UserListHarness(tags: _sharedWithBob(friends));
         await h.pump(t, design, const TagPage(tagId: 1));
         await t.tap(find.text('Invite Friends'));

@@ -709,5 +709,22 @@
   "filterSearchTags": "Rechercher des tags...",
   "filterAllTags": "Tous vos tags",
   "tagNoFriendsYet": "Vous n'avez pas encore d'amis sur Trainlog. Ajoutez-en pour partager ce tag.",
-  "tagAddFriends": "Ajouter des amis"
+  "tagAddFriends": "Ajouter des amis",
+  "friendsEmpty": "Pas encore d'amis. Cherchez quelqu'un pour lui envoyer une demande d'ami.",
+  "friendsIncomingTitle": "Demandes d'ami",
+  "friendsOutgoingTitle": "Demandes envoyées",
+  "friendRequestDate": "Envoyée le {date}",
+  "friendsSince": "Amis depuis {date}",
+  "friendOnTrip": "En voyage",
+  "friendSearchPlaceholder": "Rechercher un nom d'utilisateur",
+  "friendSearchHelp": "Saisissez au moins 2 lettres. Seules les personnes qui ont choisi d'apparaître dans la recherche d'amis, et qui ne sont pas déjà vos amis, sont listées.",
+  "friendSearchFailed": "La recherche nécessite une connexion. Veuillez réessayer.",
+  "friendRequestSentTo": "Demande d'ami envoyée à {name}",
+  "friendAlreadyFriends": "Vous êtes déjà amis.",
+  "friendRequestPending": "Une demande d'ami est déjà en attente.",
+  "friendNotSearchable": "Cette personne n'accepte pas les demandes d'ami.",
+  "friendNotFound": "Ce compte n'existe plus.",
+  "friendRequestGone": "Cette demande ou cette amitié n'existe plus.",
+  "friendRemoveTitle": "Retirer {name} ?",
+  "friendRemoveMessage": "Vous ne verrez plus, l'un et l'autre, les trajets réservés à vos amis."
 }

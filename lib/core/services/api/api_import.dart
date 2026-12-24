@@ -7,5 +7,6 @@ export "session_expiry.dart";
 export "stations_api.dart";
 export "ranking_api.dart";
 export "search_location_api.dart";
+export "friends_api.dart";
 export "tags_api.dart";
 export "tickets_api.dart";

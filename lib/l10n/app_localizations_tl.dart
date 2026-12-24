@@ -2470,4 +2470,68 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get tagAddFriends => 'Magdagdag ng mga Kaibigan';
+
+  @override
+  String get friendsEmpty =>
+      'Wala ka pang kaibigan. Maghanap ng tao para padalhan ng friend request.';
+
+  @override
+  String get friendsIncomingTitle => 'Mga Friend Request';
+
+  @override
+  String get friendsOutgoingTitle => 'Mga Ipinadalang Request';
+
+  @override
+  String friendRequestDate(String date) {
+    return 'Ipinadala noong $date';
+  }
+
+  @override
+  String friendsSince(String date) {
+    return 'Magkaibigan mula $date';
+  }
+
+  @override
+  String get friendOnTrip => 'Nasa biyahe';
+
+  @override
+  String get friendSearchPlaceholder => 'Maghanap ayon sa username';
+
+  @override
+  String get friendSearchHelp =>
+      'Mag-type ng hindi bababa sa 2 titik. Ang mga pumayag lang na lumabas sa paghahanap ng kaibigan, at hindi mo pa kaibigan, ang ipapakita.';
+
+  @override
+  String get friendSearchFailed =>
+      'Kailangan ng koneksyon para maghanap. Pakisubukang muli.';
+
+  @override
+  String friendRequestSentTo(String name) {
+    return 'Naipadala ang friend request kay $name';
+  }
+
+  @override
+  String get friendAlreadyFriends => 'Magkaibigan na kayo.';
+
+  @override
+  String get friendRequestPending => 'May nakabinbin nang friend request.';
+
+  @override
+  String get friendNotSearchable =>
+      'Hindi tumatanggap ng friend request ang taong ito.';
+
+  @override
+  String get friendNotFound => 'Wala na ang account na ito.';
+
+  @override
+  String get friendRequestGone => 'Wala na ang request o pagkakaibigang ito.';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Alisin si $name?';
+  }
+
+  @override
+  String get friendRemoveMessage =>
+      'Hindi na ninyo makikita ang mga biyaheng para lang sa mga kaibigan ng isa\'t isa.';
 }

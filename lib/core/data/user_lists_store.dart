@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:trainlog_app/core/data/database_manager.dart';
 
-/// The user's lists that are always fetched whole (tags, tickets), kept as the
+/// The user's lists that are always fetched whole (tags, tickets, friends), kept as the
 /// server sent them so they stay readable offline.
 ///
 /// They are not columns of the trips: a trip is not marked as modified when a

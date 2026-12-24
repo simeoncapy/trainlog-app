@@ -123,3 +123,16 @@ Map<String, dynamic> ticketListJson(
   'user_currency': 'EUR',
   'min_renew_days': 28,
 };
+
+/// Someone in `friends?fromApp=true`.
+Map<String, dynamic> friendJson(
+  int uid,
+  String username, {
+  Map<String, dynamic> more = const {},
+}) => {'uid': uid, 'username': username, 'since': '2026-03-14', ...more};
+
+Map<String, dynamic> friendListJson({
+  List<Map<String, dynamic>> friends = const [],
+  List<Map<String, dynamic>> incoming = const [],
+  List<Map<String, dynamic>> outgoing = const [],
+}) => {'friends': friends, 'incoming': incoming, 'outgoing': outgoing};
