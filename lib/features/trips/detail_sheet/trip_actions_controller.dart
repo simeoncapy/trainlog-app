@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
 import 'package:trainlog_app/core/providers/polyline_provider.dart';
@@ -41,7 +43,8 @@ class TripActionsController {
     if (!success) return TripDeleteOutcome.failed;
 
     debugPrint('Trip $id deleted successfully');
-    _trips.deleteTrip(id);
+    // The sheet closes without waiting for the local lists.
+    unawaited(_trips.deleteTrip(id));
     _polylines.removePolylineByTripId(id);
     return TripDeleteOutcome.deleted;
   }

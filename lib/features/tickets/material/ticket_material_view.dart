@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/ticket.dart';
@@ -28,7 +30,7 @@ class TicketMaterialView extends StatelessWidget {
     final done = await page.delete(ticket);
     if (!context.mounted) return;
     if (!done) return showUserListFailure(context, page);
-    if (page.group == null) Navigator.of(context).maybePop();
+    if (page.group == null) unawaited(Navigator.of(context).maybePop());
   }
 
   Future<void> _toggle(BuildContext context, Ticket ticket) async {

@@ -46,8 +46,18 @@ class TagPageController extends UserListController {
   /// Fetches the tags and the friends again.
   Future<void> refresh() => _tags.refresh();
 
-  Future<bool> invite(List<String> friends) =>
-      run(() => _tags.invite(tagId, friends));
+  /// The last invitation went to no one new: they were all invited already
+  /// (the list of members was older than the server's).
+  bool get invitedAlready => _invitedAlready;
+  bool _invitedAlready = false;
+
+  Future<bool> invite(List<String> friends) {
+    _invitedAlready = false;
+    return run(() async {
+      _invitedAlready =
+          await _tags.invite(tagId, friends) == 'tagInviteExists';
+    });
+  }
 
   Future<bool> removeMember(TagMember member) =>
       run(() => _tags.removeMember(tagId, member.username));

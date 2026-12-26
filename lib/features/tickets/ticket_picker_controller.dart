@@ -1,6 +1,7 @@
 import 'package:trainlog_app/core/data/models/ticket.dart';
 import 'package:trainlog_app/core/providers/tickets_provider.dart';
 import 'package:trainlog_app/core/providers/user_list_actions.dart';
+import 'package:trainlog_app/utils/search_text.dart';
 
 /// The tickets of a trip being chosen; the first one chosen is the main one.
 class TicketPickerController extends UserListController {
@@ -19,8 +20,9 @@ class TicketPickerController extends UserListController {
   List<int> get selected => List.unmodifiable(_selected);
   bool isSelected(Ticket ticket) => _selected.contains(ticket.uid);
 
+  /// Whatever the case and the accents, as the trips search.
   set query(String value) {
-    _query = value.trim().toLowerCase();
+    _query = searchText(value);
     notify();
   }
 
@@ -67,7 +69,7 @@ class TicketPickerController extends UserListController {
             t.name,
             t.operator,
             t.product,
-          ].any((text) => text?.toLowerCase().contains(_query) ?? false))
+          ].any((text) => text != null && searchText(text).contains(_query)))
         t,
   ];
 }

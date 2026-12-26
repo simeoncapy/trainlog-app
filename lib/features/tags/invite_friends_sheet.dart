@@ -43,7 +43,9 @@ Future<void> showInviteFriendsSheet(
   if (picked == null || picked.isEmpty) return;
   final done = await page.invite(picked);
   if (!context.mounted) return;
-  if (done) {
+  if (done && page.invitedAlready) {
+    AdaptiveInformationMessage.showInfo(loc.tagInviteExists);
+  } else if (done) {
     AdaptiveInformationMessage.showInfoWithIcon(
       context,
       loc.tagInviteSent,

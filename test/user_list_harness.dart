@@ -61,6 +61,9 @@ class UserListHarness {
   /// The server's reason to refuse every change; null to accept them.
   String? refusal;
 
+  /// What the server says of a change it accepts (`tagInviteExists`…).
+  String? outcome;
+
   /// The server predates the app's answers: it sends web pages.
   bool isOld = false;
   final List<RequestOptions> sent = [];
@@ -84,7 +87,11 @@ class UserListHarness {
     if (o.method == 'POST') {
       sent.add(o);
       status = refusal == null ? 200 : 400;
-      body = {'success': refusal == null, 'message': refusal, 'uid': 7};
+      body = {
+        'success': refusal == null,
+        'message': refusal ?? outcome,
+        'uid': 7,
+      };
     } else if (o.path.endsWith('/tag_list')) {
       body = tagsJson;
     } else if (o.path.endsWith('/friends')) {

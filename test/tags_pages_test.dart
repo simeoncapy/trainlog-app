@@ -77,6 +77,18 @@ void main() {
       addTearDown(c.dispose);
       expect(c.invitableFriends, ['dave']);
       expect(await c.invite(['dave']), isTrue);
+      expect(c.invitedAlready, isFalse);
+    });
+
+    test('an invitation already sent: the server says so', () async {
+      final c = TagPageController(h.tags, 1, loadTrips: (_) async => const []);
+      addTearDown(c.dispose);
+      h.outcome = 'tagInviteExists';
+      expect(await c.invite(['dave']), isTrue);
+      expect(c.invitedAlready, isTrue);
+      h.outcome = 'tagInviteSent';
+      expect(await c.invite(['dave']), isTrue);
+      expect(c.invitedAlready, isFalse);
     });
 
     test('trips of other members are counted apart', () async {

@@ -41,7 +41,8 @@ class TagsProvider extends UserListProvider<TagList, TagsApi> {
   Future<void> delete(int tagId) =>
       change((api, user) => api.delete(user, tagId));
 
-  Future<void> invite(int tagId, List<String> friends) =>
+  /// Returns what came of it (see [TagsApi.invite]).
+  Future<String?> invite(int tagId, List<String> friends) =>
       change((api, user) => api.invite(user, tagId, friends));
 
   Future<void> respond(int tagId, {required bool accept}) =>

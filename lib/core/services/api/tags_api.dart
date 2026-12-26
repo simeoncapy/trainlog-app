@@ -36,8 +36,13 @@ class TagsApi extends UserListApi {
   Future<void> delete(String username, int tagId) =>
       act('/u/$username/delete_tag/$tagId');
 
-  Future<void> invite(String username, int tagId, List<String> friends) =>
-      act('/u/$username/tag/$tagId/invite', {'friend_username': friends});
+  /// Returns what came of it: `tagInviteSent`, or `tagInviteExists` when
+  /// they were all invited already.
+  Future<String?> invite(String username, int tagId, List<String> friends) async =>
+      (await act('/u/$username/tag/$tagId/invite', {
+            'friend_username': friends,
+          }))['message']
+          as String?;
 
   Future<void> respond(String username, int tagId, {required bool accept}) =>
       act('/u/$username/tag/$tagId/respond', {

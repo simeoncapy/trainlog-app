@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:provider/provider.dart';
@@ -33,7 +35,7 @@ class TicketCupertinoView extends StatelessWidget {
     final done = await page.delete(ticket);
     if (!context.mounted) return;
     if (!done) return showUserListFailure(context, page);
-    if (page.group == null) Navigator.of(context).maybePop();
+    if (page.group == null) unawaited(Navigator.of(context).maybePop());
   }
 
   Future<void> _toggle(BuildContext context, Ticket ticket) async {

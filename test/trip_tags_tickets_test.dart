@@ -178,6 +178,10 @@ void main() {
       expect(ids(c.others), [3]);
       c.query = 'voucher';
       expect(ids(c.ofTheDay), [4]);
+      // Whatever the case and the accents.
+      c.query = ' VOUCHÉR ';
+      expect(ids(c.ofTheDay), [4]);
+      c.query = 'voucher';
       c.toggle(c.ofTheDay.single);
       c.query = 'pass 4';
       c.toggle(c.ofTheDay.single);
