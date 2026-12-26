@@ -59,8 +59,11 @@ class TagsApi extends UserListApi {
     required bool attached,
   }) async {
     final path = '/u/$username/${attached ? 'attach_tag' : 'detach_tag'}';
+    // fromApp: a tag deleted or left meanwhile answers 403, not the 401 of an
+    // expired session.
     final res = await client.safePost<dynamic>(
       path,
+      query: UserListApi.fromAppQuery,
       data: {
         'tag_id': tagId,
         'trip_ids': [tripId],

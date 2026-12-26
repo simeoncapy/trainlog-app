@@ -72,6 +72,22 @@ void main() {
       expect(list.invitations.single.tagId, 9);
     });
 
+    test('an older tag without uuid or colour is still read', () {
+      final list = TagList.fromJson(
+        tagListJson(
+          [
+            {...tagJson(), 'uuid': null, 'colour': null},
+          ],
+          invitations: [
+            {'tag_id': 9, 'name': 'Alps', 'colour': null, 'owner': 'bob'},
+          ],
+        ),
+      );
+      expect(list.tags.single.uuid, isNull);
+      expect(list.tags.single.colour, fallbackTagColour);
+      expect(list.invitations.single.colour, fallbackTagColour);
+    });
+
     test('the kind of a ticket follows from its fields', () {
       Ticket ticket(Map<String, dynamic> more) =>
           Ticket.fromJson(ticketJson(more: more));

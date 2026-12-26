@@ -300,6 +300,11 @@ void main() {
           [for (final r in h.sent) r.path.split('/').last],
           ['attach_tag', 'detach_tag'],
         );
+        // A tag gone meanwhile then answers 403, not an expired session.
+        expect(
+          [for (final r in h.sent) r.queryParameters['fromApp']],
+          ['true', 'true'],
+        );
         expect(
           [for (final r in h.sent) r.data],
           [

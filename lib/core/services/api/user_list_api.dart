@@ -31,10 +31,13 @@ abstract class UserListApi {
 
   final TrainlogHttpClient client;
 
-  static const _fromApp = {'fromApp': 'true'};
+  /// Asks a page or an action of the website for its answer to the app:
+  /// JSON, and a 403 rather than a 401 (an expired session) for what is not
+  /// the user's.
+  static const fromAppQuery = {'fromApp': 'true'};
 
   Future<Map<String, dynamic>> readPage(String path) async {
-    final res = await client.safeGet<dynamic>(path, query: _fromApp);
+    final res = await client.safeGet<dynamic>(path, query: fromAppQuery);
     final data = res.data;
     if (data is Map<String, dynamic>) return data;
     throw ServerTooOldException(path);
@@ -46,7 +49,7 @@ abstract class UserListApi {
   ]) async {
     final res = await client.safePost<dynamic>(
       path,
-      query: _fromApp,
+      query: fromAppQuery,
       data: form,
     );
     final data = res.data;

@@ -44,9 +44,9 @@ class Tag {
 
   factory Tag.fromJson(Map<String, dynamic> json) => Tag(
     uid: jsonInt(json['uid'])!,
-    uuid: json['uuid'] as String,
+    uuid: json['uuid'] as String?,
     name: json['name'] as String,
-    colour: json['colour'] as String,
+    colour: json['colour'] as String? ?? fallbackTagColour,
     type: TagType.parse(json['type']),
     owner: json['owner'] as String,
     isOwner: json['is_owner'] == true,
@@ -63,10 +63,12 @@ class Tag {
   );
 
   final int uid;
-  final String uuid;
+  /// Null for some tags made before the website gave them one.
+  final String? uuid;
   final String name;
 
-  /// As the server has it: `#rrggbb`.
+  /// As the server has it: `#rrggbb`; [fallbackTagColour] for a tag that has
+  /// none.
   final String colour;
   final TagType type;
   final String owner;
@@ -98,7 +100,7 @@ class TagInvitation {
   factory TagInvitation.fromJson(Map<String, dynamic> json) => TagInvitation(
     tagId: jsonInt(json['tag_id'])!,
     name: json['name'] as String,
-    colour: json['colour'] as String,
+    colour: json['colour'] as String? ?? fallbackTagColour,
     owner: json['owner'] as String,
   );
 
@@ -146,6 +148,10 @@ class TagList {
       if (tag.tripIds.contains(tripId)) tag,
   ];
 }
+
+/// The colour shown for a tag the server keeps without one (older tags may
+/// have none: the column allows it).
+const fallbackTagColour = '#9e9e9e';
 
 /// The ready-made colours, as the server takes them.
 const tagColours = [
