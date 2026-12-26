@@ -198,11 +198,46 @@ class TripsRepository {
   static String _uidIn(Set<int> ids) =>
       "uid IN (${ids.map((id) => "'$id'").join(',')})";
 
+  /// The last text search, kept until the trips change: the list asks again
+  /// for each page it shows, and the counts for the same text. Shared by the
+  /// repositories of one database, as any of them may change its trips.
+  static ({Database db, String query, Future<Set<int>> ids})? _textSearch;
+
+  /// Forgets the last text search; called once the trips changed.
+  static void _forgetTextSearch() => _textSearch = null;
+
+  /// Runs [write], then forgets the text search, whether it succeeded or
+  /// not: part of it may have been written.
+  Future<T> _changingTrips<T>(Future<T> Function() write) async {
+    try {
+      return await write();
+    } finally {
+      _forgetTextSearch();
+    }
+  }
+
   /// The trips whose stations, line, material or operators contain
   /// [keyword], whatever the case and the accents. SQLite knows neither the
-  /// accents nor the case of accented letters, so the texts are compared here.
-  Future<Set<int>> _tripIdsWithText(String keyword) async {
+  /// accents nor the case of accented letters, so the texts are compared here,
+  /// once per text until the trips change.
+  Future<Set<int>> _tripIdsWithText(String keyword) {
     final query = searchText(keyword);
+    final last = _textSearch;
+    if (last != null && identical(last.db, _db) && last.query == query) {
+      return last.ids;
+    }
+    final ids = _findTripIdsWithText(query);
+    final search = (db: _db, query: query, ids: ids);
+    _textSearch = search;
+    // A failed search is not kept.
+    ids.catchError((Object _) {
+      if (identical(_textSearch, search)) _forgetTextSearch();
+      return const <int>{};
+    });
+    return ids;
+  }
+
+  Future<Set<int>> _findTripIdsWithText(String query) async {
     final rows = await _db.query(
       TripsTable.tableName,
       columns: [
@@ -879,10 +914,12 @@ class TripsRepository {
       _schemaChecked = true;
     }
 
-    await _db.insert(
-      TripsTable.tableName,
-      trip.toJson(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
+    await _changingTrips(
+      () => _db.insert(
+        TripsTable.tableName,
+        trip.toJson(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      ),
     );
   }
 
@@ -900,7 +937,7 @@ class TripsRepository {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
-    await batch.commit(noResult: true);
+    await _changingTrips(() => batch.commit(noResult: true));
   }
 
   /// Merges incremental trip updates from `getTripsPaths`.
@@ -916,6 +953,10 @@ class TripsRepository {
       _schemaChecked = true;
     }
 
+    await _changingTrips(() => _mergeTripUpdates(updates));
+  }
+
+  Future<void> _mergeTripUpdates(List<TripUpdate> updates) async {
     for (final update in updates) {
       final full = update.trip.toJson();
       final columns = _columnsForKeys(update.sourceKeys, update.hasPath);
@@ -982,20 +1023,22 @@ class TripsRepository {
     for (final id in toDelete) {
       batch.delete(TripsTable.tableName, where: 'uid = ?', whereArgs: [id.toString()]);
     }
-    await batch.commit(noResult: true);
+    await _changingTrips(() => batch.commit(noResult: true));
 
     return toDelete.toList();
   }
 
   Future<void> clearAllTrips() async {
-    await _db.delete(TripsTable.tableName);
+    await _changingTrips(() => _db.delete(TripsTable.tableName));
   }
 
   Future<void> deleteTripById(String uid) async {
-    await _db.delete(
-      TripsTable.tableName,
-      where: 'uid = ?',
-      whereArgs: [uid],
+    await _changingTrips(
+      () => _db.delete(
+        TripsTable.tableName,
+        where: 'uid = ?',
+        whereArgs: [uid],
+      ),
     );
   }
 

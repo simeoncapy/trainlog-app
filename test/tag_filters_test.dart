@@ -207,6 +207,44 @@ void main() {
       }
     });
 
+    test('a text search is read once, until the trips change', () async {
+      sqfliteFfiInit();
+      final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+      addTearDown(db.close);
+      await db.execute(
+        'CREATE TABLE trips (uid TEXT PRIMARY KEY, utc_start_datetime TEXT, '
+        'origin_station TEXT, destination_station TEXT, material_type TEXT, '
+        'line_name TEXT, operator TEXT)',
+      );
+      for (var id = 1; id <= 3; id++) {
+        await db.insert('trips', {
+          'uid': '$id',
+          'utc_start_datetime': '2025-03-01T10:00:00',
+          'origin_station': 'Köln',
+        });
+      }
+      final repo = TripsRepository(db);
+      Future<int> search(String keyword) => repo.countFilteredTrips(
+        showFutureTrips: false,
+        filter: TripsFilterResult(keyword: keyword),
+      );
+      expect(await search('koln'), 3);
+
+      // Written behind the repository's back: the search kept is used.
+      await db.update(
+        'trips',
+        {'origin_station': 'Kyoto'},
+        where: 'uid = ?',
+        whereArgs: ['1'],
+      );
+      expect(await search('Köln'), 3);
+
+      // Through the repository, by this one or another: read again.
+      await TripsRepository(db).deleteTripById('2');
+      expect(await search('koln'), 1);
+      expect(await search('kyoto'), 1);
+    });
+
     test('the text names tags, whatever the case and the accents', () async {
       final tags = TagList.fromJson(
         tagListJson([
