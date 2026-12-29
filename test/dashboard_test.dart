@@ -252,6 +252,11 @@ void main() {
       expect(plane.km, 465);
       expect(plane.start, DateTime(2026, 12, 15, 8, 20));
       expect(plane.utcStart!.isUtc, isTrue);
+      // Rounded, as the website shows it.
+      expect(
+        DashboardTrip.fromJson({'trip_length': 873861.0}).km,
+        874,
+      );
       final bare = trips.recent.last;
       expect(bare.km, isNull);
       expect(bare.operator, isNull);

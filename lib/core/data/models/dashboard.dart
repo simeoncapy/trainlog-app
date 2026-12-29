@@ -119,8 +119,10 @@ class DashboardTrip {
   final String? operator;
   final int? lengthMeters;
 
-  /// The distance in whole kilometres, or null when unknown.
-  int? get km => lengthMeters == null ? null : lengthMeters! ~/ 1000;
+  /// The distance in whole kilometres, rounded as the website does
+  /// (873,861 m is 874 km), or null when unknown.
+  int? get km =>
+      lengthMeters == null ? null : (lengthMeters! / 1000).round();
 
   factory DashboardTrip.fromJson(Map<String, dynamic> json) => DashboardTrip(
         tripId: _intOrNull(json['trip_id']),
