@@ -35,7 +35,7 @@ import 'package:trainlog_app/features/inbox/inbox_page.dart';
 import 'package:trainlog_app/features/trainlog/trainlog_status_page.dart';
 import 'package:trainlog_app/features/trips/trips_page.dart';
 import 'package:trainlog_app/features/user/coverage_page.dart';
-import 'package:trainlog_app/features/user/dashboard_page.dart';
+import 'package:trainlog_app/features/dashboard/dashboard_page.dart';
 
 typedef SetPrimaryActions = void Function(List<AppPrimaryAction> actions);
 
@@ -110,8 +110,12 @@ class _CupertinoShellState extends State<CupertinoShell> {
   void _pushPage(BuildContext context, AppPageId id) {
     switch (id) {
       case AppPageId.dashboard:
-        _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuDashboardTitle,
-            (_, __) => const DashboardPage());
+        // Draws its own header (back and refresh buttons, large title).
+        Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => const _ShellBareSubPage(child: DashboardPage()),
+          ),
+        );
         break;
       case AppPageId.coverage:
         _pushSubPage(context, (c) => AppLocalizations.of(c)!.menuCoverageTitle,
