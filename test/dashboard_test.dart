@@ -158,6 +158,12 @@ class _FakeApi extends DashboardApi {
   bool withCurrent = true;
   bool liveAvailable = true;
 
+  /// The currency asked for in each year request.
+  final List<String?> yearCurrencies = [];
+
+  /// A server without the currency parameter: it answers in the account's.
+  bool ignoresCurrency = false;
+
   @override
   Future<DashboardTotals> fetchTotals(String username) async {
     calls.add('totals');
@@ -190,10 +196,16 @@ class _FakeApi extends DashboardApi {
   }
 
   @override
-  Future<DashboardYear> fetchYear(String username, int year) async {
+  Future<DashboardYear> fetchYear(String username, int year, {String? currency}) async {
     calls.add('year:$year');
+    yearCurrencies.add(currency);
     if (failYear) throw const DashboardApiException('dashboard_year');
-    return DashboardYear.fromJson(_yearJson(year));
+    final used = ignoresCurrency ? 'EUR' : currency ?? 'EUR';
+    final json = _yearJson(year);
+    for (final key in ['money_alltime', 'money_ytd']) {
+      json[key] = {...json[key] as Map<String, dynamic>, 'currency': used};
+    }
+    return DashboardYear.fromJson(json);
   }
 
   @override
@@ -227,10 +239,15 @@ class _FakeApi extends DashboardApi {
 
 DateTime _now() => DateTime.utc(2026, 12, 29, 9, 0);
 
-DashboardController _controller(_FakeApi api, {Future<Trips?> Function(int)? find}) =>
+DashboardController _controller(
+  _FakeApi api, {
+  Future<Trips?> Function(int)? find,
+  String? currency,
+}) =>
     DashboardController(
       api: api,
       username: 'simtester',
+      currency: currency,
       clock: _now,
       tick: false,
       findLocalTrip: find,
@@ -376,6 +393,62 @@ void main() {
       await refreshing;
       expect(c.year.hasFailed, isTrue);
       expect(c.year.data, isNotNull);
+      c.dispose();
+    });
+
+    test('the money is asked in the chosen currency', () async {
+      final api = _FakeApi();
+      final c = _controller(api, currency: 'CHF');
+      await pumpEventQueue();
+      expect(api.yearCurrencies, ['CHF']);
+      expect(c.scopeStats!.money!.currency, 'CHF');
+      c.dispose();
+    });
+
+    test('a new currency loads the summary again, and nothing else', () async {
+      final api = _FakeApi();
+      final c = _controller(api, currency: 'EUR');
+      await pumpEventQueue();
+      c.selectYear(2025);
+      await pumpEventQueue();
+      api.calls.clear();
+
+      c.setCurrency('EUR');
+      expect(api.calls, isEmpty);
+
+      c.setCurrency('JPY');
+      // The figures stay while the new ones load.
+      expect(c.year.isLoading, isTrue);
+      expect(c.year.data, isNotNull);
+      await pumpEventQueue();
+      expect(api.calls, ['year:2025']);
+      expect(api.yearCurrencies.last, 'JPY');
+      expect(c.scopeStats!.money!.currency, 'JPY');
+
+      // The other years were in the old currency: loaded again when shown.
+      c.selectYear(2026);
+      await pumpEventQueue();
+      expect(api.calls, ['year:2025', 'year:2026']);
+      expect(api.yearCurrencies.last, 'JPY');
+      c.dispose();
+    });
+
+    test('the last currency wins; an older server answers in its own', () async {
+      final api = _FakeApi();
+      final c = _controller(api, currency: 'EUR');
+      await pumpEventQueue();
+      c.setCurrency('CHF');
+      c.setCurrency('USD');
+      await pumpEventQueue();
+      expect(c.year.isReady, isTrue);
+      expect(c.scopeStats!.money!.currency, 'USD');
+
+      api.ignoresCurrency = true;
+      c.setCurrency('GBP');
+      await pumpEventQueue();
+      expect(api.yearCurrencies.last, 'GBP');
+      // Shown in the currency the server says it used.
+      expect(c.scopeStats!.money!.currency, 'EUR');
       c.dispose();
     });
 

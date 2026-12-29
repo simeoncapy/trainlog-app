@@ -55,11 +55,13 @@ class DashboardController extends ChangeNotifier {
   DashboardController({
     required DashboardApi api,
     required String username,
+    String? currency,
     Future<Trips?> Function(int tripId)? findLocalTrip,
     DateTime Function()? clock,
     bool tick = true,
   })  : _api = api,
         _username = username,
+        _currency = currency,
         _findLocalTrip = findLocalTrip,
         _clock = clock ?? DateTime.now,
         _tick = tick {
@@ -69,6 +71,7 @@ class DashboardController extends ChangeNotifier {
 
   final DashboardApi _api;
   final String _username;
+  String? _currency;
   final Future<Trips?> Function(int tripId)? _findLocalTrip;
   final DateTime Function() _clock;
   final bool _tick;
@@ -103,6 +106,10 @@ class DashboardController extends ChangeNotifier {
   // ─── State ──────────────────────────────────────────────────────────
 
   String get username => _username;
+
+  /// The currency the money is asked in (the app's setting), or null for the
+  /// account's. The summary's money says which one the server used.
+  String? get currency => _currency;
 
   DateTime get now => _clock();
 
@@ -265,17 +272,22 @@ class DashboardController extends ChangeNotifier {
   }
 
   Future<void> _loadYear(int key) async {
+    final currency = _currency;
     final previous = _yearBlocks[key]?.data;
     _yearBlocks[key] = DashboardBlock.loading(previous);
     _notify();
+    DashboardBlock<DashboardYear> block;
     try {
-      _yearBlocks[key] = DashboardBlock.ready(
-        await _api.fetchYear(_username, key),
+      block = DashboardBlock.ready(
+        await _api.fetchYear(_username, key, currency: currency),
       );
     } catch (e) {
       debugPrint('Dashboard year $key failed: $e');
-      _yearBlocks[key] = DashboardBlock.failed(previous);
+      block = DashboardBlock.failed(previous);
     }
+    // The currency changed meanwhile: the load it started will answer.
+    if (currency != _currency) return;
+    _yearBlocks[key] = block;
     _notify();
   }
 
@@ -296,6 +308,16 @@ class DashboardController extends ChangeNotifier {
   }
 
   // ─── Actions ────────────────────────────────────────────────────────
+
+  /// Asks the money in [currency] from now on: the summary shown is loaded
+  /// again (it keeps its figures until the new ones come), the other years
+  /// are forgotten. The other blocks have no money and stay as they are.
+  void setCurrency(String? currency) {
+    if (currency == _currency) return;
+    _currency = currency;
+    _yearBlocks.removeWhere((key, _) => key != _yearKey);
+    unawaited(_loadYear(_yearKey));
+  }
 
   /// Shows the summary of [year], or of all time when null. Each period is
   /// loaded once; the totals at the top stay all time.

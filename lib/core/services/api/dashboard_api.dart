@@ -56,9 +56,20 @@ class DashboardApi {
   }
 
   /// The summary of [year]; it also carries the all-time highlights.
-  Future<DashboardYear> fetchYear(String username, int year) async =>
+  ///
+  /// The money is converted to [currency] (an ISO code) when it is given and
+  /// the server knows it; otherwise to the account's currency. The answer
+  /// says which one it used.
+  Future<DashboardYear> fetchYear(
+    String username,
+    int year, {
+    String? currency,
+  }) async =>
       DashboardYear.fromJson(
-        await _getMap('/u/$username/dashboard_year', {'year': year}),
+        await _getMap('/u/$username/dashboard_year', {
+          'year': year,
+          if (currency != null && currency.isNotEmpty) 'currency': currency,
+        }),
       );
 
   /// The ranks for [year], or for all time when null.
