@@ -389,11 +389,11 @@ class _TotalsCard extends StatelessWidget {
     final f = DashboardFormat.of(context);
     final cs = Theme.of(context).colorScheme;
 
-    // The end padding keeps two figures apart when a long one (13,615 km)
-    // is scaled down to its column.
+    // Two figures a row, as on iOS: four in a row ran together once the
+    // numbers were long (354 780 km beside 22 countries).
     Widget figure(String value, String caption) => Expanded(
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -404,14 +404,14 @@ class _TotalsCard extends StatelessWidget {
                     value,
                     style: AppTheme.monoFont.copyWith(
                       color: cs.onInverseSurface,
-                      fontSize: 22,
+                      fontSize: 26,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
                 Text(
                   caption,
-                  style: AppTheme.monoFont.copyWith(
+                  style: TextStyle(
                     fontSize: 12,
                     color: cs.onInverseSurface.withValues(alpha: 0.65),
                   ),
@@ -449,6 +449,11 @@ class _TotalsCard extends StatelessWidget {
             children: [
               figure(t == null ? '—' : f.number(t.trips), f.loc.dashboardTotalTrips),
               figure(t == null ? '—' : f.number(t.km), f.loc.dashboardTotalKm),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
               figure(
                 t == null ? '—' : f.number(t.countries),
                 f.loc.dashboardTotalCountries,
