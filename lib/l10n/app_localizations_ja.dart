@@ -2048,4 +2048,236 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => '近日公開';
+
+  @override
+  String get dashboardSectionTrips => '旅程';
+
+  @override
+  String get dashboardSectionFriends => '友達';
+
+  @override
+  String get dashboardSectionSummary => 'まとめ';
+
+  @override
+  String get dashboardSectionRanking => 'ランキング';
+
+  @override
+  String get dashboardSectionHighlights => 'ハイライト';
+
+  @override
+  String get dashboardSectionRecords => '記録';
+
+  @override
+  String get dashboardSectionMoney => '費用';
+
+  @override
+  String get dashboardSectionModes => '交通手段別';
+
+  @override
+  String get dashboardAllTime => '全期間';
+
+  @override
+  String get dashboardTotalTrips => '旅程';
+
+  @override
+  String get dashboardTotalKm => 'km';
+
+  @override
+  String get dashboardTotalCountries => 'か国';
+
+  @override
+  String get dashboardTotalHours => '時間';
+
+  @override
+  String get dashboardOnTheWay => '移動中';
+
+  @override
+  String dashboardShowStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の停車駅を表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardHideStops => '停車駅を隠す';
+
+  @override
+  String get dashboardLiveDelays => 'リアルタイム遅延';
+
+  @override
+  String get dashboardLiveFailed => 'リアルタイム遅延を読み込めませんでした。';
+
+  @override
+  String get dashboardOnTime => '定刻';
+
+  @override
+  String dashboardDelayMinutes(int minutes) {
+    return '+$minutes分';
+  }
+
+  @override
+  String dashboardEarlyMinutes(int minutes) {
+    return '−$minutes分';
+  }
+
+  @override
+  String dashboardProgress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get dashboardUpcoming => '今後の旅程';
+
+  @override
+  String get dashboardRecent => '最近の旅程';
+
+  @override
+  String get dashboardNoUpcoming => '予定の旅程はありません。';
+
+  @override
+  String get dashboardNoRecent => 'まだ旅程はありません。';
+
+  @override
+  String dashboardShowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'さらに$count件表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardShowLess => '少なく表示';
+
+  @override
+  String dashboardFriendsOnTheirWay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人が移動中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoFriends => '友達を追加すると、ここに旅程が表示されます。';
+
+  @override
+  String get dashboardFriendsNoTrips => '友達の表示できる旅程はありません。';
+
+  @override
+  String get dashboardPeriod => '期間';
+
+  @override
+  String get dashboardThisYear => '今年';
+
+  @override
+  String get dashboardYearTotal => '合計';
+
+  @override
+  String get dashboardVsLastYear => '前年同期比';
+
+  @override
+  String get dashboardBusiestMonth => '最も多かった月';
+
+  @override
+  String dashboardMonthTrips(String month, int count) {
+    return '$month · $count件';
+  }
+
+  @override
+  String get dashboardRankAll => 'すべて';
+
+  @override
+  String get dashboardRankByKm => '距離';
+
+  @override
+  String get dashboardRankByTrips => '旅程数';
+
+  @override
+  String dashboardRankValue(String rank) {
+    return '$rank位';
+  }
+
+  @override
+  String dashboardRankOutOf(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String dashboardPercentile(int percent, String users) {
+    return '今年の$users人中上位$percent%';
+  }
+
+  @override
+  String get dashboardNoRanking => 'この期間のランキングはありません。';
+
+  @override
+  String get dashboardTopOperators => '事業者';
+
+  @override
+  String get dashboardTopRoutes => 'ルート';
+
+  @override
+  String get dashboardTopCountries => '国';
+
+  @override
+  String dashboardTripCount(int count) {
+    return '$count件';
+  }
+
+  @override
+  String get dashboardNoHighlights => 'この期間のハイライトはありません。';
+
+  @override
+  String get dashboardLongestTrip => '最長';
+
+  @override
+  String get dashboardFastestTrip => '最速';
+
+  @override
+  String get dashboardLongestStreak => '連続記録';
+
+  @override
+  String dashboardSpeed(String speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String dashboardDays(int count) {
+    return '$count日';
+  }
+
+  @override
+  String get dashboardNoRecords => 'この期間の記録はありません。';
+
+  @override
+  String get dashboardMoneySpent => '支出';
+
+  @override
+  String get dashboardNoMoney => 'この期間に記録された料金はありません。';
+
+  @override
+  String dashboardModeLine(String trips, String km) {
+    return '$trips · $km km';
+  }
+
+  @override
+  String get dashboardNoModes => 'この期間の旅程はありません。';
+
+  @override
+  String get dashboardLoadFailed => 'このセクションを読み込めませんでした。';
+
+  @override
+  String get dashboardRetry => '再試行';
+
+  @override
+  String get dashboardRefresh => '更新';
+
+  @override
+  String get dashboardTripNotSynced => 'この旅程はまだこの端末にありません。旅程を更新してから開いてください。';
 }

@@ -16,7 +16,7 @@ import 'package:trainlog_app/features/inbox/inbox_page.dart';
 import 'package:trainlog_app/features/trainlog/trainlog_status_page.dart';
 import 'package:trainlog_app/features/about/about_page.dart';
 import 'package:trainlog_app/features/user/coverage_page.dart';
-import 'package:trainlog_app/features/user/dashboard_page.dart';
+import 'package:trainlog_app/features/dashboard/dashboard_page.dart';
 import 'package:trainlog_app/features/friends/friends_page.dart';
 import 'package:trainlog_app/features/map/map_page.dart';
 import 'package:trainlog_app/features/ranking/ranking_page.dart';

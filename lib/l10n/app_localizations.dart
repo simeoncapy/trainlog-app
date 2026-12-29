@@ -3513,6 +3513,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soon'**
   String get editTripSoonBadge;
+
+  /// Dashboard: pill of the section bar jumping to the user's trips
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get dashboardSectionTrips;
+
+  /// Dashboard: pill and title of the friends' trips section
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get dashboardSectionFriends;
+
+  /// Dashboard: pill and title of the summary of the chosen year
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get dashboardSectionSummary;
+
+  /// Dashboard: pill and title of the ranking section
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get dashboardSectionRanking;
+
+  /// Dashboard: pill and title of the top operators, routes and countries
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get dashboardSectionHighlights;
+
+  /// Dashboard: pill and title of the records (longest, fastest, streak)
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get dashboardSectionRecords;
+
+  /// Dashboard: pill and title of the money spent section
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get dashboardSectionMoney;
+
+  /// Dashboard: pill and title of the per vehicle type figures
+  ///
+  /// In en, this message translates to:
+  /// **'By Mode'**
+  String get dashboardSectionModes;
+
+  /// Dashboard: the all-time totals card label, and the 'all time' choice of the year chooser
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get dashboardAllTime;
+
+  /// Dashboard totals: caption under the number of trips
+  ///
+  /// In en, this message translates to:
+  /// **'trips'**
+  String get dashboardTotalTrips;
+
+  /// Dashboard totals: caption under the distance
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get dashboardTotalKm;
+
+  /// Dashboard totals: caption under the number of countries
+  ///
+  /// In en, this message translates to:
+  /// **'countries'**
+  String get dashboardTotalCountries;
+
+  /// Dashboard totals: caption under the hours travelled
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get dashboardTotalHours;
+
+  /// Dashboard: title of the card of the trip in progress
+  ///
+  /// In en, this message translates to:
+  /// **'On the Way'**
+  String get dashboardOnTheWay;
+
+  /// Dashboard, trip in progress: button showing its intermediate stops
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {See the stop} other {See the {count} stops}}'**
+  String dashboardShowStops(int count);
+
+  /// Dashboard, trip in progress: button folding the stops
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the stops'**
+  String get dashboardHideStops;
+
+  /// Dashboard, trip in progress: button loading the live delays of the trip
+  ///
+  /// In en, this message translates to:
+  /// **'Live delays'**
+  String get dashboardLiveDelays;
+
+  /// Dashboard: message when the live delays could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the live delays.'**
+  String get dashboardLiveFailed;
+
+  /// Dashboard, trip in progress: no delay
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get dashboardOnTime;
+
+  /// Dashboard, trip in progress: a delay in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'+{minutes} min'**
+  String dashboardDelayMinutes(int minutes);
+
+  /// Dashboard, trip in progress: ahead of time, in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'−{minutes} min'**
+  String dashboardEarlyMinutes(int minutes);
+
+  /// Dashboard, trip in progress: how far along the trip is
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String dashboardProgress(int percent);
+
+  /// Dashboard: title of the upcoming trips (the user's and the friends')
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get dashboardUpcoming;
+
+  /// Dashboard: title of the recent trips (the user's and the friends')
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get dashboardRecent;
+
+  /// Dashboard: no upcoming trip
+  ///
+  /// In en, this message translates to:
+  /// **'No trip planned.'**
+  String get dashboardNoUpcoming;
+
+  /// Dashboard: no past trip
+  ///
+  /// In en, this message translates to:
+  /// **'No trip yet.'**
+  String get dashboardNoRecent;
+
+  /// Dashboard: button unfolding the rest of a list of trips
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {See 1 more} other {See {count} more}}'**
+  String dashboardShowMore(int count);
+
+  /// Dashboard: button folding a list of trips
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get dashboardShowLess;
+
+  /// Dashboard: title of the friends travelling right now
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 on the way} other {{count} on the way}}'**
+  String dashboardFriendsOnTheirWay(int count);
+
+  /// Dashboard: the user has no friends yet
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends to see their trips here.'**
+  String get dashboardNoFriends;
+
+  /// Dashboard: the friends have no visible trip
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends have no trip to show.'**
+  String get dashboardFriendsNoTrips;
+
+  /// Dashboard: accessibility label of the year chooser
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get dashboardPeriod;
+
+  /// Dashboard: title of the summary card for the current year
+  ///
+  /// In en, this message translates to:
+  /// **'This Year'**
+  String get dashboardThisYear;
+
+  /// Dashboard: title of the summary card for all time
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get dashboardYearTotal;
+
+  /// Dashboard: footnote under the changes in % of the year card
+  ///
+  /// In en, this message translates to:
+  /// **'vs. the same time last year'**
+  String get dashboardVsLastYear;
+
+  /// Dashboard, year card: label of the month with the most trips
+  ///
+  /// In en, this message translates to:
+  /// **'Busiest month'**
+  String get dashboardBusiestMonth;
+
+  /// Dashboard, year card: the busiest month and its number of trips
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {count, plural, =1 {1 trip} other {{count} trips}}'**
+  String dashboardMonthTrips(String month, int count);
+
+  /// Dashboard, ranking: pill of all vehicle types together
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dashboardRankAll;
+
+  /// Dashboard, ranking: rank by kilometres
+  ///
+  /// In en, this message translates to:
+  /// **'By distance'**
+  String get dashboardRankByKm;
+
+  /// Dashboard, ranking: rank by number of trips
+  ///
+  /// In en, this message translates to:
+  /// **'By trips'**
+  String get dashboardRankByTrips;
+
+  /// Dashboard, ranking: the user's rank
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String dashboardRankValue(String rank);
+
+  /// Dashboard, ranking: after the rank, the number of ranked users
+  ///
+  /// In en, this message translates to:
+  /// **'/ {total}'**
+  String dashboardRankOutOf(String total);
+
+  /// Dashboard, ranking: where the user stands by distance among all users for the chosen year
+  ///
+  /// In en, this message translates to:
+  /// **'Top {percent}% of {users} travellers this year'**
+  String dashboardPercentile(int percent, String users);
+
+  /// Dashboard, ranking: nothing to rank
+  ///
+  /// In en, this message translates to:
+  /// **'No ranking for this period.'**
+  String get dashboardNoRanking;
+
+  /// Dashboard, highlights: title of the top operators
+  ///
+  /// In en, this message translates to:
+  /// **'Operators'**
+  String get dashboardTopOperators;
+
+  /// Dashboard, highlights: title of the most travelled routes
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get dashboardTopRoutes;
+
+  /// Dashboard, highlights: title of the most travelled countries
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get dashboardTopCountries;
+
+  /// Dashboard: a number of trips
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 trip} other {{count} trips}}'**
+  String dashboardTripCount(int count);
+
+  /// Dashboard, highlights: empty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to highlight for this period.'**
+  String get dashboardNoHighlights;
+
+  /// Dashboard, records: the longest trip
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get dashboardLongestTrip;
+
+  /// Dashboard, records: the fastest trip (average speed)
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get dashboardFastestTrip;
+
+  /// Dashboard, records: the longest run of days with a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get dashboardLongestStreak;
+
+  /// Dashboard, records: an average speed
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} km/h'**
+  String dashboardSpeed(String speed);
+
+  /// Dashboard, records: a number of days in a row
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 day} other {{count} days}}'**
+  String dashboardDays(int count);
+
+  /// Dashboard, records: empty
+  ///
+  /// In en, this message translates to:
+  /// **'No record for this period.'**
+  String get dashboardNoRecords;
+
+  /// Dashboard, money: label of the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get dashboardMoneySpent;
+
+  /// Dashboard, money: empty
+  ///
+  /// In en, this message translates to:
+  /// **'No price recorded for this period.'**
+  String get dashboardNoMoney;
+
+  /// Dashboard, by mode: a type's number of trips (already worded) and kilometres
+  ///
+  /// In en, this message translates to:
+  /// **'{trips} · {km} km'**
+  String dashboardModeLine(String trips, String km);
+
+  /// Dashboard, by mode: empty
+  ///
+  /// In en, this message translates to:
+  /// **'No trip for this period.'**
+  String get dashboardNoModes;
+
+  /// Dashboard: a block failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this section.'**
+  String get dashboardLoadFailed;
+
+  /// Dashboard: button loading a failed block again
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get dashboardRetry;
+
+  /// Dashboard: refresh button tooltip (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get dashboardRefresh;
+
+  /// Dashboard: a trip tapped in the lists is not in the local database
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is not on this phone yet. Refresh the trips to open it.'**
+  String get dashboardTripNotSynced;
 }
 
 class _AppLocalizationsDelegate

@@ -47,6 +47,7 @@ class TrainlogProvider extends ChangeNotifier {
   late AccountApi _account;
   late MiscApi _misc;
   late RankingApi _ranking;
+  late DashboardApi _dashboard;
 
   /// Hard cap on the whole startup session check (connect + response), as a
   /// safety net on top of the Dio timeouts.
@@ -93,6 +94,7 @@ class TrainlogProvider extends ChangeNotifier {
     _account = AccountApi(_client);
     _misc = MiscApi(_client);
     _ranking = RankingApi(_client);
+    _dashboard = DashboardApi(_client);
   }
 
   bool get loading => _loading;
@@ -155,6 +157,9 @@ class TrainlogProvider extends ChangeNotifier {
 
   /// The leaderboard / ranking API.
   RankingApi get rankingApi => _ranking;
+
+  /// The dashboard API.
+  DashboardApi get dashboardApi => _dashboard;
 
   /// Free-text place search for the map (see [SearchLocationApi.search]).
   Future<List<LocationSearchResult>> searchLocation(

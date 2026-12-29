@@ -2092,4 +2092,263 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => 'Malapit na';
+
+  @override
+  String get dashboardSectionTrips => 'Mga biyahe';
+
+  @override
+  String get dashboardSectionFriends => 'Mga kaibigan';
+
+  @override
+  String get dashboardSectionSummary => 'Buod';
+
+  @override
+  String get dashboardSectionRanking => 'Ranggo';
+
+  @override
+  String get dashboardSectionHighlights => 'Mga tampok';
+
+  @override
+  String get dashboardSectionRecords => 'Mga rekord';
+
+  @override
+  String get dashboardSectionMoney => 'Pera';
+
+  @override
+  String get dashboardSectionModes => 'Ayon sa sasakyan';
+
+  @override
+  String get dashboardAllTime => 'Lahat ng panahon';
+
+  @override
+  String get dashboardTotalTrips => 'biyahe';
+
+  @override
+  String get dashboardTotalKm => 'km';
+
+  @override
+  String get dashboardTotalCountries => 'bansa';
+
+  @override
+  String get dashboardTotalHours => 'oras';
+
+  @override
+  String get dashboardOnTheWay => 'Nasa biyahe';
+
+  @override
+  String dashboardShowStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tingnan ang $count hintuan',
+      one: 'Tingnan ang hintuan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardHideStops => 'Itago ang mga hintuan';
+
+  @override
+  String get dashboardLiveDelays => 'Live na pagkaantala';
+
+  @override
+  String get dashboardLiveFailed => 'Hindi ma-load ang live na pagkaantala.';
+
+  @override
+  String get dashboardOnTime => 'Nasa oras';
+
+  @override
+  String dashboardDelayMinutes(int minutes) {
+    return '+$minutes min';
+  }
+
+  @override
+  String dashboardEarlyMinutes(int minutes) {
+    return '−$minutes min';
+  }
+
+  @override
+  String dashboardProgress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get dashboardUpcoming => 'Paparating';
+
+  @override
+  String get dashboardRecent => 'Kamakailan';
+
+  @override
+  String get dashboardNoUpcoming => 'Walang nakaplanong biyahe.';
+
+  @override
+  String get dashboardNoRecent => 'Wala pang biyahe.';
+
+  @override
+  String dashboardShowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tingnan ang $count pa',
+      one: 'Tingnan ang 1 pa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardShowLess => 'Mas kaunti';
+
+  @override
+  String dashboardFriendsOnTheirWay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nasa biyahe',
+      one: '1 nasa biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoFriends =>
+      'Magdagdag ng mga kaibigan para makita ang kanilang mga biyahe dito.';
+
+  @override
+  String get dashboardFriendsNoTrips =>
+      'Walang maipapakitang biyahe ang iyong mga kaibigan.';
+
+  @override
+  String get dashboardPeriod => 'Panahon';
+
+  @override
+  String get dashboardThisYear => 'Ngayong taon';
+
+  @override
+  String get dashboardYearTotal => 'Kabuuan';
+
+  @override
+  String get dashboardVsLastYear =>
+      'kumpara sa parehong panahon noong nakaraang taon';
+
+  @override
+  String get dashboardBusiestMonth => 'Pinakaabalang buwan';
+
+  @override
+  String dashboardMonthTrips(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count biyahe',
+      one: '1 biyahe',
+    );
+    return '$month · $_temp0';
+  }
+
+  @override
+  String get dashboardRankAll => 'Lahat';
+
+  @override
+  String get dashboardRankByKm => 'Ayon sa distansya';
+
+  @override
+  String get dashboardRankByTrips => 'Ayon sa biyahe';
+
+  @override
+  String dashboardRankValue(String rank) {
+    return '#$rank';
+  }
+
+  @override
+  String dashboardRankOutOf(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String dashboardPercentile(int percent, String users) {
+    return 'Nangungunang $percent% sa $users manlalakbay ngayong taon';
+  }
+
+  @override
+  String get dashboardNoRanking => 'Walang ranggo para sa panahong ito.';
+
+  @override
+  String get dashboardTopOperators => 'Mga operator';
+
+  @override
+  String get dashboardTopRoutes => 'Mga ruta';
+
+  @override
+  String get dashboardTopCountries => 'Mga bansa';
+
+  @override
+  String dashboardTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count biyahe',
+      one: '1 biyahe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoHighlights =>
+      'Walang maitatampok para sa panahong ito.';
+
+  @override
+  String get dashboardLongestTrip => 'Pinakamahaba';
+
+  @override
+  String get dashboardFastestTrip => 'Pinakamabilis';
+
+  @override
+  String get dashboardLongestStreak => 'Sunod-sunod';
+
+  @override
+  String dashboardSpeed(String speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String dashboardDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count araw',
+      one: '1 araw',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoRecords => 'Walang rekord para sa panahong ito.';
+
+  @override
+  String get dashboardMoneySpent => 'Nagastos';
+
+  @override
+  String get dashboardNoMoney =>
+      'Walang naitalang presyo para sa panahong ito.';
+
+  @override
+  String dashboardModeLine(String trips, String km) {
+    return '$trips · $km km';
+  }
+
+  @override
+  String get dashboardNoModes => 'Walang biyahe para sa panahong ito.';
+
+  @override
+  String get dashboardLoadFailed => 'Hindi ma-load ang seksyong ito.';
+
+  @override
+  String get dashboardRetry => 'Subukan muli';
+
+  @override
+  String get dashboardRefresh => 'I-refresh';
+
+  @override
+  String get dashboardTripNotSynced =>
+      'Wala pa ang biyaheng ito sa teleponong ito. I-refresh ang mga biyahe para mabuksan ito.';
 }

@@ -1339,5 +1339,336 @@
   "editTripSoonBadge": "Soon",
   "@editTripSoonBadge": {
     "description": "iOS edit page: short badge on an action not available yet"
+  },
+  "dashboardSectionTrips": "Trips",
+  "@dashboardSectionTrips": {
+    "description": "Dashboard: pill of the section bar jumping to the user's trips"
+  },
+  "dashboardSectionFriends": "Friends",
+  "@dashboardSectionFriends": {
+    "description": "Dashboard: pill and title of the friends' trips section"
+  },
+  "dashboardSectionSummary": "Summary",
+  "@dashboardSectionSummary": {
+    "description": "Dashboard: pill and title of the summary of the chosen year"
+  },
+  "dashboardSectionRanking": "Ranking",
+  "@dashboardSectionRanking": {
+    "description": "Dashboard: pill and title of the ranking section"
+  },
+  "dashboardSectionHighlights": "Highlights",
+  "@dashboardSectionHighlights": {
+    "description": "Dashboard: pill and title of the top operators, routes and countries"
+  },
+  "dashboardSectionRecords": "Records",
+  "@dashboardSectionRecords": {
+    "description": "Dashboard: pill and title of the records (longest, fastest, streak)"
+  },
+  "dashboardSectionMoney": "Money",
+  "@dashboardSectionMoney": {
+    "description": "Dashboard: pill and title of the money spent section"
+  },
+  "dashboardSectionModes": "By Mode",
+  "@dashboardSectionModes": {
+    "description": "Dashboard: pill and title of the per vehicle type figures"
+  },
+  "dashboardAllTime": "All time",
+  "@dashboardAllTime": {
+    "description": "Dashboard: the all-time totals card label, and the 'all time' choice of the year chooser"
+  },
+  "dashboardTotalTrips": "trips",
+  "@dashboardTotalTrips": {
+    "description": "Dashboard totals: caption under the number of trips"
+  },
+  "dashboardTotalKm": "km",
+  "@dashboardTotalKm": {
+    "description": "Dashboard totals: caption under the distance"
+  },
+  "dashboardTotalCountries": "countries",
+  "@dashboardTotalCountries": {
+    "description": "Dashboard totals: caption under the number of countries"
+  },
+  "dashboardTotalHours": "hours",
+  "@dashboardTotalHours": {
+    "description": "Dashboard totals: caption under the hours travelled"
+  },
+  "dashboardOnTheWay": "On the Way",
+  "@dashboardOnTheWay": {
+    "description": "Dashboard: title of the card of the trip in progress"
+  },
+  "dashboardShowStops": "{count, plural, =1 {See the stop} other {See the {count} stops}}",
+  "@dashboardShowStops": {
+    "description": "Dashboard, trip in progress: button showing its intermediate stops",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardHideStops": "Hide the stops",
+  "@dashboardHideStops": {
+    "description": "Dashboard, trip in progress: button folding the stops"
+  },
+  "dashboardLiveDelays": "Live delays",
+  "@dashboardLiveDelays": {
+    "description": "Dashboard, trip in progress: button loading the live delays of the trip"
+  },
+  "dashboardLiveFailed": "Couldn't load the live delays.",
+  "@dashboardLiveFailed": {
+    "description": "Dashboard: message when the live delays could not be loaded"
+  },
+  "dashboardOnTime": "On time",
+  "@dashboardOnTime": {
+    "description": "Dashboard, trip in progress: no delay"
+  },
+  "dashboardDelayMinutes": "+{minutes} min",
+  "@dashboardDelayMinutes": {
+    "description": "Dashboard, trip in progress: a delay in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardEarlyMinutes": "−{minutes} min",
+  "@dashboardEarlyMinutes": {
+    "description": "Dashboard, trip in progress: ahead of time, in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardProgress": "{percent}%",
+  "@dashboardProgress": {
+    "description": "Dashboard, trip in progress: how far along the trip is",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUpcoming": "Upcoming",
+  "@dashboardUpcoming": {
+    "description": "Dashboard: title of the upcoming trips (the user's and the friends')"
+  },
+  "dashboardRecent": "Recent",
+  "@dashboardRecent": {
+    "description": "Dashboard: title of the recent trips (the user's and the friends')"
+  },
+  "dashboardNoUpcoming": "No trip planned.",
+  "@dashboardNoUpcoming": {
+    "description": "Dashboard: no upcoming trip"
+  },
+  "dashboardNoRecent": "No trip yet.",
+  "@dashboardNoRecent": {
+    "description": "Dashboard: no past trip"
+  },
+  "dashboardShowMore": "{count, plural, =1 {See 1 more} other {See {count} more}}",
+  "@dashboardShowMore": {
+    "description": "Dashboard: button unfolding the rest of a list of trips",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardShowLess": "See less",
+  "@dashboardShowLess": {
+    "description": "Dashboard: button folding a list of trips"
+  },
+  "dashboardFriendsOnTheirWay": "{count, plural, =1 {1 on the way} other {{count} on the way}}",
+  "@dashboardFriendsOnTheirWay": {
+    "description": "Dashboard: title of the friends travelling right now",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoFriends": "Add friends to see their trips here.",
+  "@dashboardNoFriends": {
+    "description": "Dashboard: the user has no friends yet"
+  },
+  "dashboardFriendsNoTrips": "Your friends have no trip to show.",
+  "@dashboardFriendsNoTrips": {
+    "description": "Dashboard: the friends have no visible trip"
+  },
+  "dashboardPeriod": "Period",
+  "@dashboardPeriod": {
+    "description": "Dashboard: accessibility label of the year chooser"
+  },
+  "dashboardThisYear": "This Year",
+  "@dashboardThisYear": {
+    "description": "Dashboard: title of the summary card for the current year"
+  },
+  "dashboardYearTotal": "Total",
+  "@dashboardYearTotal": {
+    "description": "Dashboard: title of the summary card for all time"
+  },
+  "dashboardVsLastYear": "vs. the same time last year",
+  "@dashboardVsLastYear": {
+    "description": "Dashboard: footnote under the changes in % of the year card"
+  },
+  "dashboardBusiestMonth": "Busiest month",
+  "@dashboardBusiestMonth": {
+    "description": "Dashboard, year card: label of the month with the most trips"
+  },
+  "dashboardMonthTrips": "{month} · {count, plural, =1 {1 trip} other {{count} trips}}",
+  "@dashboardMonthTrips": {
+    "description": "Dashboard, year card: the busiest month and its number of trips",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRankAll": "All",
+  "@dashboardRankAll": {
+    "description": "Dashboard, ranking: pill of all vehicle types together"
+  },
+  "dashboardRankByKm": "By distance",
+  "@dashboardRankByKm": {
+    "description": "Dashboard, ranking: rank by kilometres"
+  },
+  "dashboardRankByTrips": "By trips",
+  "@dashboardRankByTrips": {
+    "description": "Dashboard, ranking: rank by number of trips"
+  },
+  "dashboardRankValue": "#{rank}",
+  "@dashboardRankValue": {
+    "description": "Dashboard, ranking: the user's rank",
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRankOutOf": "/ {total}",
+  "@dashboardRankOutOf": {
+    "description": "Dashboard, ranking: after the rank, the number of ranked users",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPercentile": "Top {percent}% of {users} travellers this year",
+  "@dashboardPercentile": {
+    "description": "Dashboard, ranking: where the user stands by distance among all users for the chosen year",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "users": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoRanking": "No ranking for this period.",
+  "@dashboardNoRanking": {
+    "description": "Dashboard, ranking: nothing to rank"
+  },
+  "dashboardTopOperators": "Operators",
+  "@dashboardTopOperators": {
+    "description": "Dashboard, highlights: title of the top operators"
+  },
+  "dashboardTopRoutes": "Routes",
+  "@dashboardTopRoutes": {
+    "description": "Dashboard, highlights: title of the most travelled routes"
+  },
+  "dashboardTopCountries": "Countries",
+  "@dashboardTopCountries": {
+    "description": "Dashboard, highlights: title of the most travelled countries"
+  },
+  "dashboardTripCount": "{count, plural, =1 {1 trip} other {{count} trips}}",
+  "@dashboardTripCount": {
+    "description": "Dashboard: a number of trips",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoHighlights": "Nothing to highlight for this period.",
+  "@dashboardNoHighlights": {
+    "description": "Dashboard, highlights: empty"
+  },
+  "dashboardLongestTrip": "Longest",
+  "@dashboardLongestTrip": {
+    "description": "Dashboard, records: the longest trip"
+  },
+  "dashboardFastestTrip": "Fastest",
+  "@dashboardFastestTrip": {
+    "description": "Dashboard, records: the fastest trip (average speed)"
+  },
+  "dashboardLongestStreak": "Streak",
+  "@dashboardLongestStreak": {
+    "description": "Dashboard, records: the longest run of days with a trip"
+  },
+  "dashboardSpeed": "{speed} km/h",
+  "@dashboardSpeed": {
+    "description": "Dashboard, records: an average speed",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardDays": "{count, plural, =1 {1 day} other {{count} days}}",
+  "@dashboardDays": {
+    "description": "Dashboard, records: a number of days in a row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardNoRecords": "No record for this period.",
+  "@dashboardNoRecords": {
+    "description": "Dashboard, records: empty"
+  },
+  "dashboardMoneySpent": "Spent",
+  "@dashboardMoneySpent": {
+    "description": "Dashboard, money: label of the total spent"
+  },
+  "dashboardNoMoney": "No price recorded for this period.",
+  "@dashboardNoMoney": {
+    "description": "Dashboard, money: empty"
+  },
+  "dashboardModeLine": "{trips} · {km} km",
+  "@dashboardModeLine": {
+    "description": "Dashboard, by mode: a type's number of trips (already worded) and kilometres",
+    "placeholders": {
+      "trips": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoModes": "No trip for this period.",
+  "@dashboardNoModes": {
+    "description": "Dashboard, by mode: empty"
+  },
+  "dashboardLoadFailed": "Couldn't load this section.",
+  "@dashboardLoadFailed": {
+    "description": "Dashboard: a block failed to load"
+  },
+  "dashboardRetry": "Retry",
+  "@dashboardRetry": {
+    "description": "Dashboard: button loading a failed block again"
+  },
+  "dashboardRefresh": "Refresh",
+  "@dashboardRefresh": {
+    "description": "Dashboard: refresh button tooltip (iOS)"
+  },
+  "dashboardTripNotSynced": "This trip is not on this phone yet. Refresh the trips to open it.",
+  "@dashboardTripNotSynced": {
+    "description": "Dashboard: a trip tapped in the lists is not in the local database"
   }
 }

@@ -2107,4 +2107,258 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editTripSoonBadge => 'Soon';
+
+  @override
+  String get dashboardSectionTrips => 'Trips';
+
+  @override
+  String get dashboardSectionFriends => 'Friends';
+
+  @override
+  String get dashboardSectionSummary => 'Summary';
+
+  @override
+  String get dashboardSectionRanking => 'Ranking';
+
+  @override
+  String get dashboardSectionHighlights => 'Highlights';
+
+  @override
+  String get dashboardSectionRecords => 'Records';
+
+  @override
+  String get dashboardSectionMoney => 'Money';
+
+  @override
+  String get dashboardSectionModes => 'By Mode';
+
+  @override
+  String get dashboardAllTime => 'All time';
+
+  @override
+  String get dashboardTotalTrips => 'trips';
+
+  @override
+  String get dashboardTotalKm => 'km';
+
+  @override
+  String get dashboardTotalCountries => 'countries';
+
+  @override
+  String get dashboardTotalHours => 'hours';
+
+  @override
+  String get dashboardOnTheWay => 'On the Way';
+
+  @override
+  String dashboardShowStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See the $count stops',
+      one: 'See the stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardHideStops => 'Hide the stops';
+
+  @override
+  String get dashboardLiveDelays => 'Live delays';
+
+  @override
+  String get dashboardLiveFailed => 'Couldn\'t load the live delays.';
+
+  @override
+  String get dashboardOnTime => 'On time';
+
+  @override
+  String dashboardDelayMinutes(int minutes) {
+    return '+$minutes min';
+  }
+
+  @override
+  String dashboardEarlyMinutes(int minutes) {
+    return '−$minutes min';
+  }
+
+  @override
+  String dashboardProgress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get dashboardUpcoming => 'Upcoming';
+
+  @override
+  String get dashboardRecent => 'Recent';
+
+  @override
+  String get dashboardNoUpcoming => 'No trip planned.';
+
+  @override
+  String get dashboardNoRecent => 'No trip yet.';
+
+  @override
+  String dashboardShowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See $count more',
+      one: 'See 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardShowLess => 'See less';
+
+  @override
+  String dashboardFriendsOnTheirWay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count on the way',
+      one: '1 on the way',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoFriends => 'Add friends to see their trips here.';
+
+  @override
+  String get dashboardFriendsNoTrips => 'Your friends have no trip to show.';
+
+  @override
+  String get dashboardPeriod => 'Period';
+
+  @override
+  String get dashboardThisYear => 'This Year';
+
+  @override
+  String get dashboardYearTotal => 'Total';
+
+  @override
+  String get dashboardVsLastYear => 'vs. the same time last year';
+
+  @override
+  String get dashboardBusiestMonth => 'Busiest month';
+
+  @override
+  String dashboardMonthTrips(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$month · $_temp0';
+  }
+
+  @override
+  String get dashboardRankAll => 'All';
+
+  @override
+  String get dashboardRankByKm => 'By distance';
+
+  @override
+  String get dashboardRankByTrips => 'By trips';
+
+  @override
+  String dashboardRankValue(String rank) {
+    return '#$rank';
+  }
+
+  @override
+  String dashboardRankOutOf(String total) {
+    return '/ $total';
+  }
+
+  @override
+  String dashboardPercentile(int percent, String users) {
+    return 'Top $percent% of $users travellers this year';
+  }
+
+  @override
+  String get dashboardNoRanking => 'No ranking for this period.';
+
+  @override
+  String get dashboardTopOperators => 'Operators';
+
+  @override
+  String get dashboardTopRoutes => 'Routes';
+
+  @override
+  String get dashboardTopCountries => 'Countries';
+
+  @override
+  String dashboardTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoHighlights => 'Nothing to highlight for this period.';
+
+  @override
+  String get dashboardLongestTrip => 'Longest';
+
+  @override
+  String get dashboardFastestTrip => 'Fastest';
+
+  @override
+  String get dashboardLongestStreak => 'Streak';
+
+  @override
+  String dashboardSpeed(String speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String dashboardDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardNoRecords => 'No record for this period.';
+
+  @override
+  String get dashboardMoneySpent => 'Spent';
+
+  @override
+  String get dashboardNoMoney => 'No price recorded for this period.';
+
+  @override
+  String dashboardModeLine(String trips, String km) {
+    return '$trips · $km km';
+  }
+
+  @override
+  String get dashboardNoModes => 'No trip for this period.';
+
+  @override
+  String get dashboardLoadFailed => 'Couldn\'t load this section.';
+
+  @override
+  String get dashboardRetry => 'Retry';
+
+  @override
+  String get dashboardRefresh => 'Refresh';
+
+  @override
+  String get dashboardTripNotSynced =>
+      'This trip is not on this phone yet. Refresh the trips to open it.';
 }
