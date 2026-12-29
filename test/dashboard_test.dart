@@ -11,6 +11,7 @@ import 'package:trainlog_app/core/services/api/dashboard_api.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/dashboard/cupertino/dashboard_cupertino_view.dart';
 import 'package:trainlog_app/features/dashboard/dashboard_controller.dart';
+import 'package:trainlog_app/features/dashboard/dashboard_format.dart';
 import 'package:trainlog_app/features/dashboard/material/dashboard_material_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
@@ -485,6 +486,26 @@ void main() {
       expect(found, [3]);
       c.dispose();
     });
+  });
+
+  testWidgets('money keeps the decimals of its currency', (t) async {
+    late DashboardFormat format;
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(builder: (context) {
+          format = DashboardFormat.of(context);
+          return const SizedBox();
+        }),
+      ),
+    );
+    String plain(String s) => s.replaceAll(RegExp(r'[\u00a0\u202f ]'), ' ');
+    expect(plain(format.money(829.84, 'JPY')), '830 ¥');
+    expect(plain(format.money(829.84, 'EUR')), '829,84 €');
+    expect(plain(format.money(1500.5, 'EUR')), '1 501 €');
+    expect(plain(format.money(158012, 'JPY')), '158 012 ¥');
   });
 
   group('Dashboard views', () {

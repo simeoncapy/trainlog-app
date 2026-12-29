@@ -116,12 +116,16 @@ class DashboardFormat {
     return (1 - (rank - 1) / (total - 1)).clamp(0.0, 1.0);
   }
 
+  /// [amount] in [currency], with the currency's own decimals (none for the
+  /// yen), and none from 1,000 up.
   String money(double amount, String currency) {
     try {
+      final format = NumberFormat.simpleCurrency(locale: _locale, name: currency);
+      if (amount < 1000) return format.format(amount);
       return NumberFormat.simpleCurrency(
         locale: _locale,
         name: currency,
-        decimalDigits: amount >= 1000 ? 0 : 2,
+        decimalDigits: 0,
       ).format(amount);
     } catch (_) {
       return '${number(amount)} $currency';
