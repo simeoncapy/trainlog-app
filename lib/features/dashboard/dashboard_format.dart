@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:trainlog_app/core/data/models/dashboard.dart';
 import 'package:trainlog_app/core/data/models/trips.dart';
+import 'package:trainlog_app/core/providers/settings_provider.dart';
 import 'package:trainlog_app/features/dashboard/dashboard_controller.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/utils/map_color_palette.dart';
@@ -16,12 +18,15 @@ class DashboardFormat {
   final AppLocalizations loc;
   final String _locale;
 
-  static final Map<VehicleType, Color> _palette =
-      MapColorPaletteHelper.getPalette(MapColorPalette.trainlogApp);
-
-  /// The badge colour of a vehicle type (the app's `AppColors.mode*`).
-  static Color colorOf(VehicleType type) =>
-      _palette[type] ?? _palette[VehicleType.unknown]!;
+  /// The colour of a vehicle type in the palette the user chose in the
+  /// settings, as on the map, the trips and the ranking. Call it from a
+  /// build method: the widget is rebuilt when the palette changes.
+  static Color colorOf(BuildContext context, VehicleType type) {
+    final palette = MapColorPaletteHelper.getPalette(
+      Provider.of<SettingsProvider>(context).mapColorPalette,
+    );
+    return palette[type] ?? palette[VehicleType.unknown]!;
+  }
 
   String number(num value) => NumberFormat('#,##0', _locale).format(value);
 

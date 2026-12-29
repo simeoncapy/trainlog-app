@@ -11,11 +11,11 @@ import 'package:trainlog_app/core/services/api/dashboard_api.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/dashboard/cupertino/dashboard_cupertino_view.dart';
 import 'package:trainlog_app/features/dashboard/dashboard_controller.dart';
-import 'package:trainlog_app/features/dashboard/dashboard_format.dart';
 import 'package:trainlog_app/features/dashboard/material/dashboard_material_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
 import 'package:trainlog_app/ui/tokens/app_theme.dart';
+import 'package:trainlog_app/utils/map_color_palette.dart';
 import 'package:trainlog_app/utils/platform_utils.dart';
 import 'package:trainlog_app/widgets/section_pill_bar.dart';
 
@@ -462,6 +462,18 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    Color trainColour() => MapColorPaletteHelper.getPalette(
+          settings.mapColorPalette,
+        )[VehicleType.train]!;
+
+    Finder badges(Color colour) => find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration! as BoxDecoration).shape == BoxShape.circle &&
+              (w.decoration! as BoxDecoration).color == colour,
+        );
+
     Finder pill(String label) => find.descendant(
           of: find.byType(SectionPillBar<DashboardSection>),
           matching: find.text(label),
@@ -503,6 +515,21 @@ void main() {
         expect(y, inInclusiveRange(0, 844));
       });
 
+      testWidgets('${design.name}: the modes take the colours of the palette chosen in the settings',
+          (t) async {
+        await pump(t, design);
+        final before = trainColour();
+        expect(badges(before), findsWidgets);
+        await t.runAsync(
+          () async => settings.setMapColorPalette(MapColorPalette.colorBlind),
+        );
+        await t.pumpAndSettle();
+        final after = trainColour();
+        expect(after, isNot(before));
+        expect(badges(after), findsWidgets);
+        expect(badges(before), findsNothing);
+      });
+
       testWidgets('${design.name}: the money bar has its height', (t) async {
         final c = await pump(t, design);
         c.selectYear(null);
@@ -511,7 +538,7 @@ void main() {
           (w) =>
               w is ColoredBox &&
               w.child == null &&
-              w.color == DashboardFormat.colorOf(VehicleType.train),
+              w.color == trainColour(),
         );
         await t.ensureVisible(bar.first);
         await t.pumpAndSettle();

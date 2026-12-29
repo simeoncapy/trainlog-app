@@ -360,7 +360,7 @@ class _ModeBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: DashboardFormat.colorOf(type),
+          color: DashboardFormat.colorOf(context, type),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -517,7 +517,7 @@ class _CurrentTripCard extends StatelessWidget {
     final trip = c.currentTrip.data;
     if (trip == null) return const SizedBox.shrink();
     final f = DashboardFormat.of(context);
-    final colour = DashboardFormat.colorOf(trip.type);
+    final colour = DashboardFormat.colorOf(context, trip.type);
     final progress = trip.progressAt(c.now);
     final delay = f.delay(trip);
     final meta = f.operatorAndLine(trip);
@@ -990,7 +990,7 @@ class _RankingCard extends StatelessWidget {
                         label: type == null ? f.loc.dashboardRankAll : type.label(context),
                         selected: type == c.rankType,
                         selectedColor:
-                            type == null ? null : DashboardFormat.colorOf(type),
+                            type == null ? null : DashboardFormat.colorOf(context, type),
                         onTap: () => c.selectRankType(type),
                       );
                     },
@@ -1213,7 +1213,7 @@ class _MoneyCard extends StatelessWidget {
                       for (final e in money.byType.entries)
                         Expanded(
                           flex: (e.value / money.total * 1000).round().clamp(1, 1000),
-                          child: ColoredBox(color: DashboardFormat.colorOf(e.key)),
+                          child: ColoredBox(color: DashboardFormat.colorOf(context, e.key)),
                         ),
                     ],
                   ),
@@ -1231,7 +1231,7 @@ class _MoneyCard extends StatelessWidget {
                         Icon(
                           CupertinoIcons.circle_fill,
                           size: 10,
-                          color: DashboardFormat.colorOf(e.key),
+                          color: DashboardFormat.colorOf(context, e.key),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -1286,7 +1286,7 @@ class _Modes extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: _Bar(
                     value: maxKm <= 0 ? 0 : m.km / maxKm,
-                    color: DashboardFormat.colorOf(m.type),
+                    color: DashboardFormat.colorOf(context, m.type),
                   ),
                 ),
               ),
