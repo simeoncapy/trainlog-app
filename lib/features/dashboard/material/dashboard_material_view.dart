@@ -80,7 +80,7 @@ class _DashboardMaterialViewState extends State<DashboardMaterialView> {
           selected: c.activeSection,
           onSelected: _anchors.scrollTo,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 12),
         Expanded(
           child: RefreshIndicator(
             onRefresh: c.refresh,

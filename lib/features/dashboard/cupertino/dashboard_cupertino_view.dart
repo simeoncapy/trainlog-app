@@ -115,7 +115,7 @@ class _DashboardCupertinoViewState extends State<DashboardCupertinoView> {
             selected: c.activeSection,
             onSelected: _anchors.scrollTo,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
           Expanded(
             child: CustomScrollView(
               key: _anchors.viewportKey,
