@@ -450,7 +450,13 @@ class _TotalsCard extends StatelessWidget {
 
     Widget figure(int? value, String caption) => Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            // The end padding keeps two figures apart when a long one
+            // (13,615 km) is scaled down to its column.
+            padding: const EdgeInsetsDirectional.only(
+              top: 8,
+              bottom: 8,
+              end: 8,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1199,7 +1205,10 @@ class _MoneyCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 child: SizedBox(
                   height: 12,
+                  // Stretched: a ColoredBox without a child is as small as
+                  // it is allowed to be, so the bar would not show.
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final e in money.byType.entries)
                         Expanded(

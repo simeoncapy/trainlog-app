@@ -11,6 +11,7 @@ import 'package:trainlog_app/core/services/api/dashboard_api.dart';
 import 'package:trainlog_app/core/services/api/trainlog_http_client.dart';
 import 'package:trainlog_app/features/dashboard/cupertino/dashboard_cupertino_view.dart';
 import 'package:trainlog_app/features/dashboard/dashboard_controller.dart';
+import 'package:trainlog_app/features/dashboard/dashboard_format.dart';
 import 'package:trainlog_app/features/dashboard/material/dashboard_material_view.dart';
 import 'package:trainlog_app/l10n/app_localizations.dart';
 import 'package:trainlog_app/ui/design.dart';
@@ -495,6 +496,21 @@ void main() {
         expect(empty, findsOneWidget);
         final y = t.getTopLeft(empty).dy;
         expect(y, inInclusiveRange(0, 844));
+      });
+
+      testWidgets('${design.name}: the money bar has its height', (t) async {
+        final c = await pump(t, design);
+        c.selectYear(null);
+        await t.pumpAndSettle();
+        final bar = find.byWidgetPredicate(
+          (w) =>
+              w is ColoredBox &&
+              w.child == null &&
+              w.color == DashboardFormat.colorOf(VehicleType.train),
+        );
+        await t.ensureVisible(bar.first);
+        await t.pumpAndSettle();
+        expect(t.getSize(bar.first).height, 12);
       });
     }
 
